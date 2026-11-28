@@ -458,8 +458,11 @@ class OverlayRuntimeDelivery(unittest.TestCase):
         with mock.patch.object(hr, '_emit_compact_reentry', side_effect=reentry):
             rc, out, err = self.call(hr.run_session_start_snapshot, io_claude,
                                     {'session_id': 's', 'source': 'compact'})
-        self.assertEqual(rc, 2)
-        self.assertEqual(out, '')
+        self.assertEqual(rc, 0)
+        text = self.context(out, 'SessionStart')
+        self.assertIn('SAGE_OVERLAY_UNAVAILABLE_V1', text)
+        self.assertIn('복구 문맥 불완전', text)
+        self.assertNotIn('r' * 100, text)
         self.assertIn('host_context_too_large', err)
 
     def test_session_overlay_warning_does_not_hide_baseline_failure(self):

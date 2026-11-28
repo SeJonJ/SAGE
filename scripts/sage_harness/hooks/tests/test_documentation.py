@@ -19,6 +19,7 @@ REFERENCE_PAIRS = (
     ("docs/ARTIFACTS.md", "docs/ARTIFACTS.en.md"),
     ("docs/ARCHITECTURE.md", "docs/ARCHITECTURE.en.md"),
     ("docs/cross-review.md", "docs/cross-review.en.md"),
+    ("docs/context-recovery.md", "docs/context-recovery.en.md"),
 )
 
 

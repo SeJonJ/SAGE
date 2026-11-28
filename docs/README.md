@@ -12,6 +12,7 @@
 | 표준·Fast overlay의 자동 공급과 한도를 확인하는 개발자 | [대상별 문맥 공급](ARCHITECTURE.md#대상별-overlay-문맥-공급) |
 | 프로젝트 정책을 설정하는 관리자 | [Profile 레퍼런스](profile-reference.md) |
 | Phase 05 리뷰 방식과 비용을 이해하려는 개발자 | [교차 리뷰](cross-review.md) |
+| 사이클 연속 실행과 압축 후 복구를 확인하는 개발자 | [상태 보존·압축 복구](context-recovery.md) |
 | 설치·실행 오류를 해결하는 사용자 | [문제 해결](troubleshooting.md) |
 | SAGE에 기여하는 개발자 | [Architecture](ARCHITECTURE.md) |
 | 생성물 위치·소유권과 커밋 대상을 확인하는 개발자 | [Artifacts](ARTIFACTS.md) |
@@ -41,3 +42,7 @@
 ## 1.3.9: 계획 맥락 검토
 
 구현 전 계획과 명시 원천을 새 맥락에서 대조하는 선택 기능입니다. [CLI 사용법](cli-reference.md#구현-전-계획-맥락-검토), [공유 설정](profile-reference.md), [개발 완료·검증 범위](plan_docs/06/egm-plan-review.md)를 확인하세요. 기본 OFF이며 기존 Phase05 독립 리뷰를 대체하지 않습니다. 1.3.9에 포함됩니다.
+
+## 1.3.10: 연속 실행과 압축 복구
+
+정상 Phase04→05에서 추가 입력을 기다리지 않고, 호스트 압축 후 기존 문서·snapshot을 검증해 현재 workflow를 이어갑니다. [사용법](context-recovery.md)과 [플랫폼별 검증·잔여 제한](plan_docs/06/compact-continuity.md)을 구분해 확인하세요.

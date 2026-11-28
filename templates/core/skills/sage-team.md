@@ -46,6 +46,35 @@ ownership. SAGE owns the deterministic gates; this skill only ensures they are i
 - When the user says "/sage-team" (Claude), "$sage-team" (Codex), "팀 개발",
   "팀 오케스트레이션", "run the team", or asks to drive the team through implementation→review
 
+## Compaction recovery (preserve the active workflow)
+
+Compaction is host-managed; this skill never requires a manual `/compact` at a
+phase boundary. During an active turn, continue after automatic compaction without
+waiting for user input solely because compaction occurred. An idle manual compact
+may still require the host's next request; do not require a special `continue` phrase.
+
+- First establish which SAGE workflow was already active, then re-evaluate evidence
+  inside that workflow. A leftover cycle declaration or snapshot does not start a
+  workflow or authorize switching to another one. Leave unrelated work alone; if
+  the active task/cycle is unclear, stop and report the ambiguity.
+- Read the current catalog and phase documents. If a snapshot exists, run the supplied
+  `sage context restore --snapshot <path>` and read its verified briefing. Its
+  `Next-Phase` is a historical boundary hint, never a completed-work verdict.
+  A stale, corrupt, unsafe or rejected packet is a hard stop: never delete it,
+  regenerate it to bypass rejection, or treat it as absent. Only genuine absence
+  permits document-based recovery without a packet; never guess unwritten decisions.
+- When compaction snapshots are enabled, refresh the snapshot for the last genuinely
+  completed boundary immediately after modifying a bound document, before the next
+  work step, and after each completed review rework round. This refresh is not QA
+  completion or review approval. If no boundary has completed, do not invent one.
+  A failed snapshot/restore is a reported failure, not a request to compact or continue.
+- Keep ownership and running workers; do not duplicate dispatches or open review runs.
+  Retain verification failures, BLOCKED, pending ASK, budgets and all existing gates.
+  Compaction never approves work, chooses Fast, or changes host/global settings.
+- A 06 document alone is not completion. Resume only missing write-back, depth review,
+  retro/check, closing snapshots and declaration cleanup under the existing Done
+  contract; once closing evidence is complete, report rather than restarting work.
+
 ## procedure
 0. Resolve the conversation language once: an explicit `--lang ko|en` on this skill's
    invocation, then `interface.language` in `sage/project-profile.local.yaml`, then `ko`.
@@ -172,15 +201,13 @@ ownership. SAGE owns the deterministic gates; this skill only ensures they are i
    has been applied.
 11. When `context_management.compaction.enabled: true`, run
    `sage context snapshot --cycle-stem <stem> --phase <id>` after each completed 03,
-   04, 05, and 06 boundary and include the packet paths in the artifact inventory. After the
-   Phase 04 snapshot, prompt the user once to `/compact` and then `continue` (or just `continue`
-   to skip) — the agent cannot compact on either host. After a compaction the SessionStart hook
-   injects a re-entry note; run the `sage context restore` it names, read the briefing, and resume
-   from disk state. If no note appears (untrusted hook), re-invoking `/sage-team` resumes the same
-   way. Decisions from conversation are written into the current phase document where they are
-   made, never batched at a boundary.
-   Snapshot only after that phase's evidence anchor is complete; a file's mere presence
-   is not a phase boundary.
+   04, 05 and 06 boundary and report packet paths. After the 04 snapshot, hand off to
+   `/sage-review` without waiting for user input. Do not end the turn for `/compact`
+   or require a `continue` phrase. With snapshots disabled, continue from the same
+   document evidence. Snapshot failure stops progress with the error, never a
+   compaction prompt. Write conversation decisions when they are made, not in a batch.
+   A boundary requires completed evidence, never file presence. For 06, account for
+   the existing closing work before the final snapshot and declaration cleanup.
 
 ## advisory_scope
 - role_boundary: does not implement code; orchestrates leader/implementers/qa/reviewer

@@ -1,4 +1,4 @@
-<!-- sage-doc-source: profile-reference.md sha256:c2bd0219f47415d6775069cf5fa082d8f6d783b16b2e4be00c57ef4406184f7a -->
+<!-- sage-doc-source: profile-reference.md sha256:772f17bb33c304aa85fc435d6dde5a56965a1c668a18606b86ba473facd9c67e -->
 # SAGE Profile Reference
 
 [한국어](profile-reference.md) | [Documentation index](README.en.md)
@@ -373,6 +373,11 @@ matched exactly to the cycle and requirement ID; there is no silent pass.
 | `context_management.compaction` | `enabled: true` | What to preserve on session compaction (`architectural_decisions`, `open_bugs`, etc.) and the max snapshot size |
 | `hooks.register` | `[claude]` | Which hosts register hooks. Cross-model projects use `[claude, codex]` |
 
+`context_management.compaction.enabled` controls phase snapshot preservation. It does not require manual `/compact` or a `continue` message at Phase04→05. The host runtime controls compaction; recovery checks the active workflow, current documents and verified snapshot. Stale/corrupt data and existing ASK/BLOCKED conditions still stop progress.
+
+
 ## Runner outcomes and ownership
 
 Runner PASS means that checks which ran succeeded, not that every requirement passed. Zero executions or a missing profile yield `NO_EVIDENCE`; a failed command remains FAIL. Existing exits remain 0 for success/skip, 1 for command failure, and 2 for an invalid level when a profile exists. Map missing required evidence to the affected ID's `NOT TESTED`, retaining raw observations in evidence/notes. When `verification.project_local_script` declares `sage_harness/verify-changes.sh` or legacy `scripts/verify-changes.sh` and the target exists, even force installation preserves it. Use `/` in shared YAML. Windows also recognizes native spelling of these two supported paths; arbitrary paths are not normalized.
+
+See the [recovery procedure](context-recovery.en.md) for recovery conditions, standalone planning confirmation and Windows shell limits.

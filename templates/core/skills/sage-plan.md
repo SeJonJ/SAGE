@@ -48,6 +48,35 @@ L2/L3 code is written. Hands back an ownership map; `/sage-team` drives 03–06.
   "기획", "설계 시작", "계획 세워", or asks to scope/plan a change before implementation
 - Invoked by `/sage-cycle` as the 00–02 half of the full-cycle umbrella
 
+## Compaction recovery (preserve the active workflow)
+
+Compaction is host-managed; this skill never requires a manual `/compact` at a
+phase boundary. During an active turn, continue after automatic compaction without
+waiting for user input solely because compaction occurred. An idle manual compact
+may still require the host's next request; do not require a special `continue` phrase.
+
+- First establish which SAGE workflow was already active, then re-evaluate evidence
+  inside that workflow. A leftover cycle declaration or snapshot does not start a
+  workflow or authorize switching to another one. Leave unrelated work alone; if
+  the active task/cycle is unclear, stop and report the ambiguity.
+- Read the current catalog and phase documents. If a snapshot exists, run the supplied
+  `sage context restore --snapshot <path>` and read its verified briefing. Its
+  `Next-Phase` is a historical boundary hint, never a completed-work verdict.
+  A stale, corrupt, unsafe or rejected packet is a hard stop: never delete it,
+  regenerate it to bypass rejection, or treat it as absent. Only genuine absence
+  permits document-based recovery without a packet; never guess unwritten decisions.
+- When compaction snapshots are enabled, refresh the snapshot for the last genuinely
+  completed boundary immediately after modifying a bound document, before the next
+  work step, and after each completed review rework round. This refresh is not QA
+  completion or review approval. If no boundary has completed, do not invent one.
+  A failed snapshot/restore is a reported failure, not a request to compact or continue.
+- Keep ownership and running workers; do not duplicate dispatches or open review runs.
+  Retain verification failures, BLOCKED, pending ASK, budgets and all existing gates.
+  Compaction never approves work, chooses Fast, or changes host/global settings.
+- A 06 document alone is not completion. Resume only missing write-back, depth review,
+  retro/check, closing snapshots and declaration cleanup under the existing Done
+  contract; once closing evidence is complete, report rather than restarting work.
+
 ## procedure
 0. Resolve the conversation language once: an explicit `--lang ko|en` on this skill's
    invocation, then `interface.language` in `sage/project-profile.local.yaml`, then `ko`.
@@ -141,3 +170,10 @@ packet, alongside the role's shared guidance. Never read raw personal files afte
 For `sage review` / `sage cross-check`, never preappend shared or personal reviewer additions:
 the CLI loads them once and emits `SAGE_LOCAL_OVERLAY_REF`. This role-specific CLI path does
 not replace automatic delivery of this root skill's shared/personal sources.
+
+### Planning recovery boundary
+Before handing off, recheck the 00–02 identity, risk, Done Criteria/revision and any
+required plan-review result/dispositions. File presence or snapshot next=03 does
+not prove planning completion. A standalone sage-plan retains its existing user
+confirmation before implementation; an already-authorized sage-cycle continues
+into sage-team without an extra transition prompt.

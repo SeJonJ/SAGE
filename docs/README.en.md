@@ -1,4 +1,4 @@
-<!-- sage-doc-source: README.md sha256:4b95f1e12a9225fe44cadd52ac1f5fa71e601f550830d13332f51d2d2ce589c0 -->
+<!-- sage-doc-source: README.md sha256:07fef86c67826c10f41c4303f97ed07b5be0b1fb6ed96cabc9275c68dc8667a4 -->
 # SAGE Documentation
 
 [한국어](README.md) | [Project README](../README.en.md)
@@ -13,6 +13,7 @@ Start with the document that matches your task.
 | Developer checking automatic Standard/Fast overlay delivery and limits | [Target-specific context delivery](ARCHITECTURE.en.md#target-specific-overlay-context-delivery) |
 | Maintainer configuring project policy | [Profile reference](profile-reference.en.md) |
 | Developer who wants to understand Phase 05 review modes and cost | [Cross review](cross-review.en.md) |
+| Developer checking cycle continuity and recovery after compaction | [State preservation and recovery](context-recovery.en.md) |
 | User resolving installation or runtime errors | [Troubleshooting](troubleshooting.en.md) |
 | Contributor changing SAGE internals | [Architecture](ARCHITECTURE.en.md) |
 | Developer locating generated artifacts and deciding what to commit | [Artifacts](ARTIFACTS.en.md) |
@@ -44,3 +45,7 @@ See the [cycle records](plan_docs/README.md) for the focused Q00 adoption, Windo
 ## 1.3.9: plan-context review
 
 An optional fresh-context comparison of plans with explicit sources before implementation. See [CLI usage](cli-reference.en.md#preimplementation-plan-context-review), [shared settings](profile-reference.en.md), and [completion evidence](plan_docs/06/egm-plan-review.md). It defaults OFF and does not replace independent Phase05 review. Available in 1.3.9.
+
+## 1.3.10: continuity and compaction recovery
+
+Normal Phase04→05 no longer waits for another message. After host compaction, verify existing documents and snapshots to resume the active workflow. Read [usage](context-recovery.en.md) separately from [platform evidence and remaining limits](plan_docs/06/compact-continuity.md).

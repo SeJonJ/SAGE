@@ -1,7 +1,7 @@
 """compact_reentry — 컨텍스트 압축 직후 모델에 넣을 재진입 문맥.
 
-에이전트는 압축을 직접 못 한다(Claude Code·codex 모두). 압축은 사용자 `/compact` 나 자동 압축이고,
-그 직후 `SessionStart`(source `compact`)가 발화한다. 이 모듈은 그때 넣을 짧은 글을 만든다.
+압축 시점은 호스트에 맡긴다. 사용자 `/compact` 또는 자동 압축 후 호스트가 보내는
+`SessionStart`(source `compact`)에 짧은 복구 안내를 제공하며 압축을 직접 요청하지 않는다.
 
 원칙은 하나다. **압축 요약을 믿지 않고 문서에서 다시 읽은 것이 상태를 정한다.** 그래서 이 글은
 상태 자체가 아니라 상태가 있는 곳(사이클·snapshot·briefing 을 만드는 명령·루프 run)을 가리킨다.
@@ -13,10 +13,14 @@
 - 실패를 삼키지 않는다. 각 항목이 실패하면 그 사유를 그 자리에 적는다.
 - 크기는 UTF-8 2048 바이트 이하다(codex 의 문맥 주입 한도 아래).
 """
-import glob
+import json
 import os
 import re
+import shlex
+import stat
+import unicodedata
 
+import cycle_binding
 import cycle_state
 import loop_audit
 
@@ -27,6 +31,24 @@ except ImportError:
 
 MAX_BYTES = 2048
 _SNAPSHOT_NAME = re.compile(r"^(?P<phase>[0-9A-Za-z_-]+?)-ctx-[0-9a-f]+\.json$")
+_RUN_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,159}$")
+
+
+def _safe_stem(value):
+    stem = cycle_binding.normalize_stem(value)
+    if stem is None or any(unicodedata.category(ch) in ("Cc", "Cf", "Zl", "Zp") for ch in stem):
+        raise ValueError("invalid cycle identifier")
+    return stem
+
+
+def failure_notice(root=None, language=None):
+    """Fixed, field-free fallback; retain the conversation language on overflow."""
+    if language is None:
+        try:
+            language = _i18n.context.resolve(root or os.curdir)[0]
+        except Exception:  # noqa: BLE001
+            language = _i18n.DEFAULT_LANGUAGE
+    return _i18n.tr(language, "hook.compact.incomplete")
 
 
 def _phase_order(profile):
@@ -41,15 +63,28 @@ def _latest_snapshot(root, stem, order):
     """(상대 경로, 완료 phase, 다음 phase) 또는 None. 내용은 읽지 않는다 — 검증은 restore 가 한다."""
     root_real = os.path.realpath(root)
     directory = os.path.join(root_real, ".sage", "context", "snapshots", stem)
-    if os.path.islink(directory) or not os.path.isdir(directory):
-        return None
+    cursor = root_real
+    for part in (".sage", "context", "snapshots", stem):
+        cursor = os.path.join(cursor, part)
+        try:
+            mode = os.lstat(cursor).st_mode
+        except FileNotFoundError:
+            return None
+        if stat.S_ISLNK(mode):
+            raise ValueError("unsafe snapshot directory")
+        if not stat.S_ISDIR(mode):
+            raise ValueError("snapshot storage is not a directory")
     best = None
-    for path in glob.glob(os.path.join(glob.escape(directory), "*.json")):
+    # glob silently swallows directory access errors, which would turn a damaged
+    # existing checkpoint into the no-snapshot recovery path.
+    with os.scandir(directory) as entries:
+        paths = [entry.path for entry in entries if entry.name.endswith(".json")]
+    for path in paths:
         if os.path.islink(path) or not os.path.isfile(path):
-            continue
+            raise ValueError("unsafe snapshot entry")
         match = _SNAPSHOT_NAME.match(os.path.basename(path))
         if not match:
-            continue
+            raise ValueError("invalid snapshot filename")
         phase = match.group("phase")
         rank = order.index(phase) if phase in order else -1
         key = (rank, os.path.getmtime(path))
@@ -85,11 +120,15 @@ def _cycle_choice(root, environ, records, problems):
 
     선언 파일이 깨졌으면 `problems` 에 적는다 — 「선언 없음」으로 보이면 손상이 묻힌다.
     """
-    env_stem = (environ.get("SAGE_CYCLE_STEM") or "").strip()
+    raw_env = environ.get("SAGE_CYCLE_STEM")
+    env_stem = _safe_stem(raw_env) if raw_env else ""
     file_stem, error = cycle_state.read_declaration(root)
     if error:
         problems.append(_declaration_problem(error))
-    run_stems = sorted({r.get("cycle_stem") for r in _open_runs(records)
+        return None, []
+    if file_stem:
+        file_stem = _safe_stem(file_stem)
+    run_stems = sorted({_safe_stem(r.get("cycle_stem")) for r in _open_runs(records)
                         if isinstance(r.get("cycle_stem"), str) and r.get("cycle_stem")})
     values = []
     if env_stem:
@@ -120,6 +159,8 @@ def _loop_lines(language, records, stem, profile):
         if opened.get("cycle_stem") != stem:
             continue
         rid = opened.get("run_id")
+        if not isinstance(rid, str) or not _RUN_ID.fullmatch(rid):
+            raise ValueError("invalid review run identifier")
         rounds = [r for r in records if r.get("event") == "round" and r.get("run_id") == rid]
         state = loop_audit.run_cycle_state(records, rid)
         # `next` 와 같은 판정이다. 상한 도달만 보면 예산·아키텍처 STOP 을 ASK 로 보여 준다.
@@ -165,17 +206,20 @@ def build(root, profile=None, environ=None, language=None):
             language = _i18n.context.resolve(root)[0]
         except Exception:  # noqa: BLE001
             language = _i18n.DEFAULT_LANGUAGE
-    head = [_i18n.tr(language, "hook.compact.head")]
-    tail = [_i18n.tr(language, "hook.compact.decisions_warning"),
+    head = [_i18n.tr(language, "hook.compact.head"),
             _i18n.tr(language, "hook.compact.next")]
+    tail = [_i18n.tr(language, "hook.compact.decisions_warning")]
     body = []
+    audit_read_ok = True
     try:
         _state, records, issues = loop_audit._read_status_unlocked(loop_audit.audit_path(root))
         if issues:
+            audit_read_ok = False
             body.append(_i18n.tr(language, "hook.compact.item_failed",
                             item=_i18n.tr(language, "hook.compact.label_loop"),
                             error="; ".join(str(i) for i in issues[:2])[:200]))
     except Exception as exc:  # noqa: BLE001
+        audit_read_ok = False
         records = []
         body.append(_i18n.tr(language, "hook.compact.item_failed",
                         item=_i18n.tr(language, "hook.compact.label_loop"),
@@ -190,13 +234,15 @@ def build(root, profile=None, environ=None, language=None):
         body.append(_i18n.tr(language, "hook.compact.item_failed",
                         item=_i18n.tr(language, "hook.compact.label_cycle"), error=problem))
     if ambiguous:
-        listed = ", ".join(f"{origin}={value}" for origin, value in ambiguous)
+        listed = ", ".join(f"{origin}={json.dumps(value, ensure_ascii=False)}"
+                           for origin, value in ambiguous)
         body.append(_i18n.tr(language, "hook.compact.cycle_ambiguous", values=listed))
     elif choice is None:
-        body.append(_i18n.tr(language, "hook.compact.cycle_none"))
+        if not declaration_problems:
+            body.append(_i18n.tr(language, "hook.compact.cycle_none"))
     else:
         stem, origin = choice
-        body.append(_i18n.tr(language, "hook.compact.cycle", stem=stem,
+        body.append(_i18n.tr(language, "hook.compact.cycle", stem=json.dumps(stem, ensure_ascii=False),
                         origin=_origin_label(language, origin)))
         order = _phase_order(profile)
 
@@ -207,24 +253,21 @@ def build(root, profile=None, environ=None, language=None):
             path, phase, following = found
             return [_i18n.tr(language, "hook.compact.snapshot", path=path, phase=phase,
                         next=following or "-"),
-                    _i18n.tr(language, "hook.compact.restore", path=path)]
+                    _i18n.tr(language, "hook.compact.restore", path=shlex.quote(path))]
         body += _guarded(language, _i18n.tr(language, "hook.compact.label_snapshot"),
                          _snapshot_lines)
-        body += _guarded(language, _i18n.tr(language, "hook.compact.label_loop"),
-                         lambda: _loop_lines(language, records, stem, profile))
-        body.append(_i18n.tr(language, "hook.compact.ledger", stem=stem))
-    return _fit(head, body, tail)
+        if audit_read_ok:
+            body += _guarded(language, _i18n.tr(language, "hook.compact.label_loop"),
+                             lambda: _loop_lines(language, records, stem, profile))
+        body.append(_i18n.tr(language, "hook.compact.ledger", stem=shlex.quote(stem)))
+    return _fit(head, body, tail, language)
 
 
-def _fit(head, body, tail):
-    """2048 바이트 안으로. 경로·명령이 든 본문을 지키고, 넘치면 꼬리 경고를 먼저 줄인다."""
+def _fit(head, body, tail, language):
+    """Never truncate ASK/STOP or an executable argument; overflow is a fixed stop notice."""
     def _size(lines):
         return len("\n".join(lines).encode("utf-8"))
     lines = head + body + tail
     if _size(lines) <= MAX_BYTES:
         return "\n".join(lines)
-    lines = head + body + tail[-1:]
-    if _size(lines) <= MAX_BYTES:
-        return "\n".join(lines)
-    text = "\n".join(lines).encode("utf-8")[:MAX_BYTES - 16].decode("utf-8", "ignore")
-    return text + "\n…(truncated)"
+    return failure_notice(language=language)

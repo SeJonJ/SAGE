@@ -1,4 +1,4 @@
-<!-- sage-doc-source: quickstart.md sha256:43844bc96285e12513d32fab38e7500234245ec67cb4877ca04afe1a9ea07eed -->
+<!-- sage-doc-source: quickstart.md sha256:afcea7bc57ed52766261399aa475fbd5ceed51ab39df1a9e4f714c8bba4b7daa -->
 # SAGE Quickstart
 
 [한국어](quickstart.md) | [README](../README.en.md)
@@ -131,6 +131,8 @@ concrete outcomes written as `- [ ] ...`. Mark `[x]` only when evidence exists, 
 `[~] ... (N/A: reason)` only for a reasoned exclusion. When criterion text or scope changes, record
 the new revision, reason, and affected phases, then rerun those phases and Phase 05 review.
 
+Starting with 1.3.10, valid Phase04 QA preserves state and enters review without another `continue` message. After host automatic compaction, verify saved documents and resume the active workflow. Existing ASK, blocking, approvals and standalone planning confirmation remain ([recovery procedure](context-recovery.en.md)).
+
 ## Next
 
 - [CLI reference](cli-reference.md)
@@ -143,4 +145,4 @@ Keep the source of each requirement—user instruction, approved contract, repos
 
 ## Optional plan-context review (1.3.9)
 
-This development feature is not in the published 1.3.8 release. Enable plan_review.enabled under the existing shared profile's pdca mapping to opt actual L2/L3 plans in; the default is OFF. Select standard00/01/02 or Fast composite00 and sources authorized for transmission, then run one fresh process of the same host. Read FINDINGS/REVIEWED/UNVERIFIED, record human disposition in existing02, and continue ordinary implementation, verification and Phase05. Follow the [CLI reference](cli-reference.en.md#preimplementation-plan-context-review) for exact options and examples.
+This optional feature is included starting with 1.3.9. Enable plan_review.enabled under the existing shared profile's pdca mapping to opt actual L2/L3 plans in; the default is OFF. Select standard00/01/02 or Fast composite00 and sources authorized for transmission, then run one fresh process of the same host. Read FINDINGS/REVIEWED/UNVERIFIED, record human disposition in existing02, and continue ordinary implementation, verification and Phase05. Follow the [CLI reference](cli-reference.en.md#preimplementation-plan-context-review) for exact options and examples.
