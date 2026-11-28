@@ -3,6 +3,10 @@
 이 디렉터리는 개발 당시의 계획과 실행 근거를 보존합니다. 과거 기록의 `COMPLETE`나 `APPROVED`를
 다른 제품 hash의 승인으로 옮겨 쓰지 않습니다.
 
+## 1.3.10 연속 실행·압축 복구
+
+[완료·검증 범위](06/compact-continuity.md)는 #46의 정상 Phase04→05 대기 제거, snapshot 검증 후 현재 workflow 복구, macOS·Windows의 한정 native 관측과 잔여를 기록합니다. Windows 예제의 독립 리뷰 APPROVED는 SAGE 엔진이나 릴리스 승인이 아닙니다.
+
 ## 1.3.9 EGM 계획 맥락 검토 개발 기록
 
 [00](00/egm-plan-review.md) → [01](01/egm-plan-review.md) → [02](02/egm-plan-review.md) → [03](03/egm-plan-review.md) → [04](04/egm-plan-review.md) → [05](05/egm-plan-review.md) → [06](06/egm-plan-review.md).

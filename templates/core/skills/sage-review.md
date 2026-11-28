@@ -47,6 +47,35 @@ a structured review report for the current implementation cycle.
 - When the user says "/sage-review", "phase-05", "독립 검토", "Phase-05 리뷰",
   or "cross-model review"
 
+## Compaction recovery (preserve the active workflow)
+
+Compaction is host-managed; this skill never requires a manual `/compact` at a
+phase boundary. During an active turn, continue after automatic compaction without
+waiting for user input solely because compaction occurred. An idle manual compact
+may still require the host's next request; do not require a special `continue` phrase.
+
+- First establish which SAGE workflow was already active, then re-evaluate evidence
+  inside that workflow. A leftover cycle declaration or snapshot does not start a
+  workflow or authorize switching to another one. Leave unrelated work alone; if
+  the active task/cycle is unclear, stop and report the ambiguity.
+- Read the current catalog and phase documents. If a snapshot exists, run the supplied
+  `sage context restore --snapshot <path>` and read its verified briefing. Its
+  `Next-Phase` is a historical boundary hint, never a completed-work verdict.
+  A stale, corrupt, unsafe or rejected packet is a hard stop: never delete it,
+  regenerate it to bypass rejection, or treat it as absent. Only genuine absence
+  permits document-based recovery without a packet; never guess unwritten decisions.
+- When compaction snapshots are enabled, refresh the snapshot for the last genuinely
+  completed boundary immediately after modifying a bound document, before the next
+  work step, and after each completed review rework round. This refresh is not QA
+  completion or review approval. If no boundary has completed, do not invent one.
+  A failed snapshot/restore is a reported failure, not a request to compact or continue.
+- Keep ownership and running workers; do not duplicate dispatches or open review runs.
+  Retain verification failures, BLOCKED, pending ASK, budgets and all existing gates.
+  Compaction never approves work, chooses Fast, or changes host/global settings.
+- A 06 document alone is not completion. Resume only missing write-back, depth review,
+  retro/check, closing snapshots and declaration cleanup under the existing Done
+  contract; once closing evidence is complete, report rather than restarting work.
+
 ## procedure
 0. Resolve the conversation language once: an explicit `--lang ko|en` on this skill's
    invocation, then `interface.language` in `sage/project-profile.local.yaml`, then `ko`.

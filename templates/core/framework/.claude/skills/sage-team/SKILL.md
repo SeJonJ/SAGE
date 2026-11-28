@@ -52,6 +52,35 @@ makes sure the existing ones are actually invoked.
 > still passes the 06←05 gate. True enforcement (the gate also checking loop-audit +
 > test evidence) is a separate hardening step. State this limit if asked.
 
+## Compaction recovery (preserve the active workflow)
+
+Compaction is host-managed; this skill never requires a manual `/compact` at a
+phase boundary. During an active turn, continue after automatic compaction without
+waiting for user input solely because compaction occurred. An idle manual compact
+may still require the host's next request; do not require a special `continue` phrase.
+
+- First establish which SAGE workflow was already active, then re-evaluate evidence
+  inside that workflow. A leftover cycle declaration or snapshot does not start a
+  workflow or authorize switching to another one. Leave unrelated work alone; if
+  the active task/cycle is unclear, stop and report the ambiguity.
+- Read the current catalog and phase documents. If a snapshot exists, run the supplied
+  `sage context restore --snapshot <path>` and read its verified briefing. Its
+  `Next-Phase` is a historical boundary hint, never a completed-work verdict.
+  A stale, corrupt, unsafe or rejected packet is a hard stop: never delete it,
+  regenerate it to bypass rejection, or treat it as absent. Only genuine absence
+  permits document-based recovery without a packet; never guess unwritten decisions.
+- When compaction snapshots are enabled, refresh the snapshot for the last genuinely
+  completed boundary immediately after modifying a bound document, before the next
+  work step, and after each completed review rework round. This refresh is not QA
+  completion or review approval. If no boundary has completed, do not invent one.
+  A failed snapshot/restore is a reported failure, not a request to compact or continue.
+- Keep ownership and running workers; do not duplicate dispatches or open review runs.
+  Retain verification failures, BLOCKED, pending ASK, budgets and all existing gates.
+  Compaction never approves work, chooses Fast, or changes host/global settings.
+- A 06 document alone is not completion. Resume only missing write-back, depth review,
+  retro/check, closing snapshots and declaration cleanup under the existing Done
+  contract; once closing evidence is complete, report rather than restarting work.
+
 ## Conversation language (mandatory)
 
 Resolve it once, before the first turn, in this order:
@@ -225,27 +254,14 @@ not covered / intentionally excluded; recommended additional scenarios) + accept
 evidence (`PASS`/`FAIL`/`NOT TESTED`/`N/A`). Record in the 04 doc. **No verdict here** —
 that belongs to Phase 05.
 
-### Phase 05 entry — compact the context once
+### Phase 05 entry — continue directly
 
-The agent cannot compact its own context on either host; only the user's `/compact` (or the
-host's automatic compaction) can. When `context_management.compaction.enabled: true`, after the
-Phase 04 boundary snapshot, make sure every decision from the conversation is already in a phase
-document, then end the turn with this single prompt in the conversation language and wait:
-
-> Phase 05 is next. To shrink the context first, send `/compact`, then `continue`. To skip,
-> just send `continue`. If no SAGE note appears after compacting (for example an untrusted hook
-> on Codex), re-invoke `/sage-team` (Codex `$sage-team`).
-
-Korean: 「Phase 05 전에 컨텍스트를 줄입니다. `/compact` 입력 뒤 `계속` 이라고 보내 주세요.
-건너뛰려면 바로 `계속`. 압축 뒤 SAGE 안내가 보이지 않으면(codex 훅 미신뢰 등) `/sage-team`
-(codex `$sage-team`)을 다시 부르면 됩니다.」
-
-Skipping changes nothing but the context size — this is an optimisation, not a gate. After a
-compaction the SessionStart hook injects a short re-entry note (cycle, latest snapshot, the
-`sage context restore --snapshot <path>` command, the open loop run and any pending `ASK`). Run
-that restore, read the briefing it prints, then resume from disk state with the resume state
-machine above. The documents are canonical: where the compacted summary disagrees with them,
-the documents win. Do not reopen a loop run that is still open.
+Record QA evidence and all decisions in 04. When snapshots are enabled, create the
+04 boundary snapshot, then hand off to `/sage-review` without waiting for user input.
+Do not end the turn for `/compact` or ask for `continue`/`계속` to enter review.
+Snapshot failure stops progress with the error; it never becomes a compaction prompt.
+When snapshots are disabled, proceed from the same document evidence without one.
+Keep the Phase-00 Done Criteria recheck and all review/verification gates.
 
 ## Step 4 — Review (Phase 05) — via /sage-review (mandatory)
 

@@ -44,6 +44,35 @@ This skill owns the **planning half** of a PDCA cycle: it produces the plan doc
 completion (03–06) is `/sage-team`'s job; `/sage-cycle` is the umbrella that runs
 both in sequence.
 
+## Compaction recovery (preserve the active workflow)
+
+Compaction is host-managed; this skill never requires a manual `/compact` at a
+phase boundary. During an active turn, continue after automatic compaction without
+waiting for user input solely because compaction occurred. An idle manual compact
+may still require the host's next request; do not require a special `continue` phrase.
+
+- First establish which SAGE workflow was already active, then re-evaluate evidence
+  inside that workflow. A leftover cycle declaration or snapshot does not start a
+  workflow or authorize switching to another one. Leave unrelated work alone; if
+  the active task/cycle is unclear, stop and report the ambiguity.
+- Read the current catalog and phase documents. If a snapshot exists, run the supplied
+  `sage context restore --snapshot <path>` and read its verified briefing. Its
+  `Next-Phase` is a historical boundary hint, never a completed-work verdict.
+  A stale, corrupt, unsafe or rejected packet is a hard stop: never delete it,
+  regenerate it to bypass rejection, or treat it as absent. Only genuine absence
+  permits document-based recovery without a packet; never guess unwritten decisions.
+- When compaction snapshots are enabled, refresh the snapshot for the last genuinely
+  completed boundary immediately after modifying a bound document, before the next
+  work step, and after each completed review rework round. This refresh is not QA
+  completion or review approval. If no boundary has completed, do not invent one.
+  A failed snapshot/restore is a reported failure, not a request to compact or continue.
+- Keep ownership and running workers; do not duplicate dispatches or open review runs.
+  Retain verification failures, BLOCKED, pending ASK, budgets and all existing gates.
+  Compaction never approves work, chooses Fast, or changes host/global settings.
+- A 06 document alone is not completion. Resume only missing write-back, depth review,
+  retro/check, closing snapshots and declaration cleanup under the existing Done
+  contract; once closing evidence is complete, report rather than restarting work.
+
 ## Conversation language (mandatory)
 
 Resolve it once, before the first turn, in this order:
@@ -244,3 +273,10 @@ file presence alone and do not launch or switch hosts.
 > template, not via `sage generate`. Deploy location is runtime-specific: Claude
 > reads it from the repo (`.claude/skills/sage-plan/`); Codex reads it from the
 > user-global skills dir (`$CODEX_HOME/skills/sage-plan/`).
+
+### Planning recovery boundary
+Before handing off, recheck the 00–02 identity, risk, Done Criteria/revision and any
+required plan-review result/dispositions. File presence or snapshot next=03 does
+not prove planning completion. A standalone sage-plan retains its existing user
+confirmation before implementation; an already-authorized sage-cycle continues
+into sage-team without an extra transition prompt.

@@ -2122,9 +2122,18 @@ def run_session_start_snapshot(io, root, core_dir, raw_text, *, overlay_root=Non
             captured.getvalue(), context, catalog_root, raw_text, io.RUNTIME)
         if merged_issue:
             print(overlay_context.error_message(merged_issue, root=root), file=sys.stderr)
-            # Neither required reentry nor invalidation may be silently dropped.
-            # An independent producer that cannot fit the required state fails
-            # without emitting an unchecked envelope; baseline was still taken.
+            # On compaction the model may continue without another user prompt.
+            # Replace an oversized producer with a checked, body-free stop notice
+            # plus current invalidation, never a truncated command/catalog.
+            if isinstance(raw, dict) and raw.get("source") == "compact":
+                import compact_reentry
+                invalidation = overlay_context.unavailable(catalog_root, raw_text, merged_issue)
+                fallback = compact_reentry.failure_notice(root=root) + "\n\n" + invalidation
+                if not overlay_context.output_issue(fallback, io.RUNTIME):
+                    io.render_session_context(fallback)
+                    # A valid advisory envelope must reach the model. Preserve
+                    # the independent baseline failure, not the replaced size error.
+                    return rc
             return rc or 2
     if text:
         io.render_session_context(text)
@@ -2145,7 +2154,8 @@ def _emit_compact_reentry(io, root, raw_text):
         text = compact_reentry.build(root, load_profile_fail_open("session-start-snapshot"))
     except Exception as e:  # noqa: BLE001 - 문맥 생성 실패를 조용히 넘기지 않는다
         text = ("[SAGE] 재진입 문맥 생성 실패 / re-entry context failed: "
-                f"{type(e).__name__}: {str(e)[:200]} — /sage-team (codex: $sage-team)")
+                f"{type(e).__name__} — do not resume SAGE automatically; "
+                "report the failure / SAGE 자동 재개를 중단하고 오류를 보고하세요.")
     render(text)
 
 

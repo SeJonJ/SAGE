@@ -100,6 +100,22 @@ class TestContextPacket(unittest.TestCase):
             created_at="2026-07-17T06:00:00.000000Z",
         )
 
+    def test_rework_refresh_keeps_stale_rejection_without_completing_review(self):
+        self._write_phase("03", "03-implementation", "# Implementation\nTests: PASS\n")
+        self._write_phase("04", "04-analyze", "# QA\nEvidence: PASS\n")
+        before = create_snapshot(self.root, "sandbox-cycle", "04")
+        self._write_phase("05", "05-expert-review", "# Review\nStatus: IN_PROGRESS\n")
+        # Opening the next phase does not invalidate an earlier, unchanged boundary.
+        self.assertEqual(restore_snapshot(self.root, before["path"])["next_phase"], "05")
+        self._write_phase("03", "03-implementation", "# Implementation\nRework tests: PASS\n")
+        with self.assertRaisesRegex(ContextError, "binding changed"):
+            restore_snapshot(self.root, before["path"])
+        refreshed = create_snapshot(self.root, "sandbox-cycle", "04")
+        result = restore_snapshot(self.root, refreshed["path"])
+        self.assertEqual(result["next_phase"], "05")
+        self.assertNotIn("IN_PROGRESS", Path(result["path"]).read_text(encoding="utf-8"))
+        self.assertNotEqual(before["snapshot_id"], refreshed["snapshot_id"])
+
     def test_snapshot_and_restore_materialize_verified_preserved_context(self):
         made = self._snapshot()
         packet_path = Path(made["path"])

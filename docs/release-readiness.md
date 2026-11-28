@@ -21,7 +21,7 @@ POSIX에서는 `python3 scripts/ci/publish_preflight.py`, Windows에서는
 
 ## 릴리즈 노트 작성 원칙
 
-앞으로 모든 새 릴리즈 노트는 반드시 한글로 작성합니다. 제품명·명령·설정 키 등은 원래 표기를 유지할 수 있습니다. 이번 EGM 릴리즈 노트에는 구현 전 계획 맥락 검토 기능만 포함하고, 일반 CI와 배포 전 수동 macOS 검사를 분리한 운영 변경은 제외합니다. 이 제외는 변경 코드나 검증을 제거한다는 뜻이 아닙니다. 이전 버전의 과거 기록은 소급 번역하지 않습니다.
+앞으로 모든 새 릴리즈 노트는 반드시 한글로 작성합니다. 제품명·명령·설정 키 등은 원래 표기를 유지할 수 있습니다. 1.3.9 EGM 릴리즈 노트는 구현 전 계획 맥락 검토 기능만 포함하고, 일반 CI와 배포 전 수동 macOS 검사를 분리한 운영 변경은 제외했습니다. 이후 릴리즈는 각 변경의 사용자 영향을 기준으로 범위를 정합니다. 이 제외는 변경 코드나 검증을 제거한다는 뜻이 아닙니다. 이전 버전의 과거 기록은 소급 번역하지 않습니다.
 
 영어 PR 제목과 CI 항목이 자동으로 들어오지 않도록 태그 push 전에 CHANGELOG를 바탕으로 한글 본문을 확정하고 GitHub Release 초안에 작성합니다. 현재 게시 workflow는 기존 본문을 보존하지만 초안을 자동으로 공개하지는 않습니다. PyPI 게시 성공을 확인한 뒤 해당 초안을 별도로 공개하고 실제 본문이 승인한 한글 노트인지 확인합니다. 자동 생성 노트를 그대로 게시하지 않으며, 노트 준비만으로 배포 승인을 대신하지 않습니다.
 
@@ -40,7 +40,7 @@ POSIX에서는 `python3 scripts/ci/publish_preflight.py`, Windows에서는
 | `docs-pair` | 한쪽 언어만 갱신된 채 릴리스되면 두 문서가 갈린다 |
 | `inventory` | 인벤토리가 코드와 일치하고 catalog 미이관 사용자 표시 literal이 0건이어야 한다. 최신 목록은 완료를 뜻하지 않는다 |
 | `upgrade` | 실제 v0.9.84 소비자에 신규 managed CORE 파일과 receipt를 함께 배포해야 한다. 명령·테스트 등록만으로는 충분하지 않다 |
-| `mutation` | 저장소가 릴리스 준비 중에 바뀌었다면 승인 없이 version 이 올라간 것이다 |
+| `mutation` | 추적 파일에 미커밋 변경이 있으면 릴리스 근거의 대상이 어긋난다. 사용자 승인 여부는 별도로 확인한다 |
 | Windows 데스크톱 증거 | `publish_preflight`가 대신 세지 않는다. 그 SKU 에서 실제로 돈 기록이 없으면 자동 제거는 미검증이고, 문서가 말하는 지원 범위와 검증한 범위가 갈린다 |
 
 `publish`는 되돌릴 수 없다. PyPI 는 같은 버전을 다시 올릴 수 없고, tag 는 남의 clone 으로 이미
@@ -143,8 +143,9 @@ bitness·실제 removal 수·policy refusal 수·검증 대상 커밋이고, 이
 
 ## 릴리스 후보를 만드는 방법
 
-version 은 **임시 source copy 에서만** 바꾼다. 저장소 자체를 stamp 하면 승인 없이 version 을 올린
-것이고, 되돌리기 전까지 모든 후속 판정이 그 값을 사실로 읽는다.
+실험용 version 은 **임시 source copy 에서만** 바꿉니다. 실제 출하에서는 사용자 릴리스 승인 뒤
+`pyproject.toml`·`sage/__init__.py`·`templates/project-profile.yaml`의 버전을 함께 갱신해 커밋합니다.
+승인 전 실험용 stamp를 저장소에 남기면 후속 판정이 그것을 실제 버전으로 읽습니다.
 
 ```bash
 # 저장소를 건드리지 않는 후보 빌드
@@ -152,7 +153,7 @@ git archive HEAD | (mkdir -p /tmp/sage-candidate && tar -x -C /tmp/sage-candidat
 # /tmp/sage-candidate 안에서만 version 을 바꾸고 빌드한다
 ```
 
-`publish_preflight.py`의 `mutation` 검사가 이 규칙을 강제한다.
+`publish_preflight.py`의 `mutation` 검사는 미커밋 변경을 차단합니다. 사용자 승인 여부를 대신 판정하지는 않습니다.
 
 ## downgrade
 
@@ -166,6 +167,10 @@ git archive HEAD | (mkdir -p /tmp/sage-candidate && tar -x -C /tmp/sage-candidat
 
 이번 변경의 macOS 전체 회귀와 Windows 11 대상 검증은 [Q00 적용 완료 기록](plan_docs/06/q00-evidence-adoption.md)에 구분해 기록합니다. Windows 실기기 Python 3.10/3.11/3.12의 runner·설치·소유권 검증은 전체 Windows 회귀나 자동 제거의 새 전면 검증이 아닙니다. PR CI의 Windows self-hosted skip도 실기기 PASS로 바꾸지 않습니다. 릴리즈·PyPI 게시 결과는 tag workflow와 공개 배포물로 별도 확인합니다.
 
-## 1.3.9 EGM 릴리즈 후보
+## 1.3.9 EGM 게시 이력
 
-선택형 계획 맥락 검토의 [개발 cycle](plan_docs/06/egm-plan-review.md)은 종료됐으며 E01~E12와 독립 Phase05를 확인했습니다. 1.3.8에는 포함되지 않았으며 이번 게시 대상은 1.3.9입니다. 개발 당시 검토 입력과 릴리즈 commit은 구분합니다. 태그 전에 해당 commit의 문서·패키지·CI·수동 macOS 근거를 대조하고 실제 게시 성공은 GitHub Release와 PyPI에서 별도로 확인합니다.
+선택형 계획 맥락 검토의 [개발 cycle](plan_docs/06/egm-plan-review.md)은 종료됐으며 E01~E12와 독립 Phase05를 확인했습니다. 1.3.8에는 포함되지 않았으며 [1.3.9로 게시했습니다](https://github.com/SeJonJ/SAGE/releases/tag/v1.3.9). 개발 당시 검토 입력과 릴리즈 commit은 구분합니다. 태그 전에 해당 commit의 문서·패키지·CI·수동 macOS 근거를 대조하고 실제 게시 성공은 GitHub Release와 PyPI에서 별도로 확인합니다.
+
+## 1.3.10 연속 실행·압축 복구 후보
+
+[검증 기록](plan_docs/06/compact-continuity.md)은 정상 Phase04→05 대기 제거와 자동 압축 후 workflow 복구의 개발 근거를 구분합니다. macOS·Windows의 실제 모델 관측은 제한된 fixture의 결과이며 전체00~06/Fast·전체 Windows 회귀 통과가 아닙니다. Windows 예제 리뷰의 APPROVED는 엔진/릴리스 승인이 아닙니다. 최종 commit의 일반 CI·수동 macOS 검사, 독립 wheel 소비자 검사와 사용자 출하 승인 후 태그·게시를 진행합니다.

@@ -1,4 +1,4 @@
-<!-- sage-doc-source: README.md sha256:048e13575bae40838c188762987dfffb399231693fd3dd3e71b84af7619bcd2c -->
+<!-- sage-doc-source: README.md sha256:69daab4df67494fd608553f743dd7123e162525474ff6e3152430240e83bf155 -->
 # SAGE - System for Agentic Governance & Engineering
 
 [한국어](README.md)
@@ -26,6 +26,8 @@ These checks are not the AI's "judgment" — they are code that decides **determ
 **1.3.9: EGM-inspired plan-context review.** Review explicit plans and sources once in a fresh process of the same host, then let a human disposition findings. Default OFF; Phase05 remains required. See [usage](docs/cli-reference.en.md#preimplementation-plan-context-review) and [completion evidence](docs/plan_docs/06/egm-plan-review.md). Available in 1.3.9.
 
 **1.3.8: requirements and verification evidence.** Preserve requirement sources through planning and QA, and derive expected results from approved requirements and contracts. The runner reports executed/skipped scope and uses `NO_EVIDENCE` when no check runs; exit 0 alone is not acceptance PASS. On Windows, portable `/` declarations for the supported paths now preserve project-owned runners during force installation. See [verification and limits](docs/plan_docs/06/q00-evidence-adoption.md).
+
+**1.3.10: continue cycles without a compaction wait.** After valid Phase04 QA, preserve state and enter independent review without another `continue` message. The host runtime controls compaction; recovery verifies the active workflow and saved documents before resuming. Existing ASK, blocking and approval boundaries remain. See [usage and recovery conditions](docs/context-recovery.en.md) and [verification scope and limits](docs/plan_docs/06/compact-continuity.md).
 
 ## Quickstart
 
@@ -109,10 +111,7 @@ pipx install "sage-harness[schema]"
 sage doctor
 ```
 
-Set `SAGE_BASH` to the Git Bash path when running `.sh` tests on Windows.
-This change fixes Windows Phase 04 missing unfinished checklists because of path separators.
-Blocking was verified through Claude/Codex hooks on Windows 11 with Python 3.10, 3.11 and 3.12.
-Until the installed hooks include the fix, do not treat passage as completion evidence ([troubleshooting](docs/troubleshooting.en.md)).
+Set `SAGE_BASH` to the Git Bash path when running `.sh` tests on Windows. Windows Phase 04 checklist scanning handles path separator differences; blocking was verified through Claude/Codex hooks on Windows 11 with Python 3.10, 3.11 and 3.12. Until installed hooks include the fix, do not treat passage as completion evidence ([troubleshooting](docs/troubleshooting.en.md)).
 
 ## Upgrade
 
@@ -175,6 +174,7 @@ fail-open/fail-closed policy.
   Input problems report causes/limits for user adjustment; ordinary diagnosis and permitted repair remain available.
   Personal text stays out of shared renders ([delivery, limits, and recovery](docs/ARCHITECTURE.en.md#target-specific-overlay-context-delivery)).
 - **Fast Cycle** reduces document count only when enabled and records the transition in the audit.
+- **State preservation and compaction recovery** save decisions in documents and boundary snapshots, then verify them after host compaction to resume the current task. Normal QA→review has no manual compaction wait ([recovery procedure](docs/context-recovery.en.md)).
 - **Early completion** logs explicit user acceptance of residual risk, apart from normal approval.
 
 ## Documentation

@@ -1,4 +1,4 @@
-<!-- sage-doc-source: release-readiness.md sha256:b0088c61087f47c5cb37f05a7a6805749fabbd2e8a0ce8eaf83b5d77ec521325 -->
+<!-- sage-doc-source: release-readiness.md sha256:bd941f1dbd71c573ac3d28c9a4ed97010db90431ea0903a98464be1c0678c24f -->
 # Release readiness
 
 This document records **how readiness is decided**, not what it currently is. The current answer
@@ -20,7 +20,7 @@ human decision. A checking tool that crosses that line removes the approval step
 
 ## Release-note authoring policy
 
-All new release notes must be written in Korean. Product names, commands and configuration keys may retain their original spelling. The upcoming EGM release notes cover only preimplementation plan-context review and exclude the operational change that splits regular CI from manual pre-release macOS checks. This omission does not remove code or verification. Historical entries are not translated retroactively.
+All new release notes must be written in Korean. Product names, commands and configuration keys may retain their original spelling. The 1.3.9 EGM notes covered only preimplementation plan-context review and excluded the operational change that split regular CI from manual pre-release macOS checks. Determine subsequent release-note scope from each change's user impact. This omission does not remove code or verification. Historical entries are not translated retroactively.
 
 Before pushing a tag, finalize the Korean body from CHANGELOG and place it in a GitHub Release draft so English PR titles and CI entries do not enter through generated notes. The current publishing workflow preserves an existing body but does not publish a draft automatically. After confirming successful PyPI publication, explicitly publish that draft and verify its body matches the approved Korean notes. Do not publish automatically generated notes unchanged; preparing notes does not authorize a release.
 
@@ -40,7 +40,7 @@ item at a time.
 | `docs-pair` | Releasing with only one language updated lets the two documents drift apart |
 | `inventory` | The inventory must match the code and contain zero user-visible literals pending catalog migration. A current list is not completion |
 | `upgrade` | A real v0.9.84 consumer must receive each new managed CORE file and its receipt together. Command and test registration alone are insufficient |
-| `mutation` | A repository that changed during release preparation means a version was raised without approval |
+| `mutation` | Uncommitted tracked changes invalidate the evidence subject; user authorization is checked separately |
 | Windows desktop evidence | `publish_preflight` does not count this for you. Without a record of a real run on that SKU, automatic removal is unverified and the documented support scope diverges from the verified scope |
 
 `publish` cannot be undone. PyPI will not accept the same version twice, and a tag has already
@@ -153,8 +153,9 @@ either kind, automatic removal on that platform is unverified.
 
 ## Building a release candidate
 
-The version is changed **only in a temporary source copy**. Stamping the repository itself raises a
-version without approval, and until it is reverted every later judgement reads that value as fact.
+Change experimental versions only in a temporary source copy. For an actual release, after user authorization,
+update and commit `pyproject.toml`, `sage/__init__.py` and `templates/project-profile.yaml` together.
+Leaving an experimental stamp in the repository makes later checks treat it as the real version.
 
 ```bash
 # Build a candidate without touching the repository
@@ -162,7 +163,7 @@ git archive HEAD | (mkdir -p /tmp/sage-candidate && tar -x -C /tmp/sage-candidat
 # Change the version and build only inside /tmp/sage-candidate
 ```
 
-The `mutation` check in `publish_preflight.py` enforces this rule.
+The `mutation` check in `publish_preflight.py` blocks uncommitted changes. It does not decide whether the user authorized the release.
 
 ## Downgrade
 
@@ -177,6 +178,10 @@ that project's state.
 
 The [Q00 completion record](plan_docs/06/q00-evidence-adoption.md) separates full macOS regression from targeted Windows 11 checks. Runner, installation and ownership checks on Python 3.10/3.11/3.12 are not full Windows regression or a new comprehensive uninstall certification. A skipped Windows self-hosted PR job is not device PASS. Verify release and PyPI publication separately through the tag workflow and public artifacts.
 
-## 1.3.9 EGM release candidate
+## 1.3.9 EGM publication history
 
-The optional plan-context review [development cycle](plan_docs/06/egm-plan-review.md) is closed with E01-E12 and independent Phase05 evidence. It was not included in 1.3.8; the publication target is 1.3.9. Keep development review inputs separate from the release commit. Before tagging, reconcile documentation, package, CI and manual macOS evidence for that commit; confirm actual publication separately on GitHub Release and PyPI.
+The optional plan-context review [development cycle](plan_docs/06/egm-plan-review.md) is closed with E01-E12 and independent Phase05 evidence. It was not included in 1.3.8 and was [published in 1.3.9](https://github.com/SeJonJ/SAGE/releases/tag/v1.3.9). Keep development review inputs separate from the release commit. Before tagging, reconcile documentation, package, CI and manual macOS evidence for that commit; confirm actual publication separately on GitHub Release and PyPI.
+
+## 1.3.10 continuity and compaction recovery candidate
+
+The [verification record](plan_docs/06/compact-continuity.md) separates development evidence for normal Phase04→05 without a wait and recovery of the active workflow after compaction. Real macOS/Windows model observations cover bounded fixtures, not full00–06/Fast or full Windows regression. A Windows toy review APPROVED is not engine/release approval. Reconcile regular CI and manual macOS checks for the final commit, independent wheel consumers and user release authorization before tagging and publication.
