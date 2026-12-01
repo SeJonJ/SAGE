@@ -88,7 +88,7 @@ MESSAGES = {
     "hook.compact.restore": "  먼저 실행: sage context restore --snapshot {path} → 출력된 briefing 파일을 읽으세요.",
     "hook.compact.loop": "- review loop: {run_id} 열림 · run 라운드 {rounds} · 사이클 라운드 {cycle_rounds}/{cap} · 판정 대기: {waiting}",
     "hook.compact.ask_cycle_cap": "ASK CYCLE_CAP(사용자 결정 전 라운드 금지)",
-    "hook.compact.ask_critical_p2": "ASK CRITICAL_P2 — 크리티컬 P2({findings})를 개발자에게 보고하고 지적마다 `decide --finding` 으로 기록",
+    "hook.compact.ask_critical_p2": "ASK CRITICAL_P2 — 최종 미결 Critical P2({findings})를 보고하고 현재 next의 claim 토큰으로 항목마다 `decide --finding` 기록. 부분 결정은 나머지 ASK 유지; 압축은 승인·수정 권한이 아님",
     "hook.compact.wait_stop": "STOP {reason} — sage review-loop next 로 확인한 뒤 close(라운드 추가 금지)",
     "hook.compact.ask_none": "없음 — sage review-loop next 로 판정",
     "hook.compact.loop_none": "- 이 사이클의 열린 review loop run 없음",
@@ -98,6 +98,7 @@ MESSAGES = {
 # 판정 문장이 아니라 그 문장을 **감싸는 조각**이다. message_key 와 섞으면 build-time oracle
 # (core 가 낼 수 있는 key 집합과의 대조)이 조각까지 message_key 로 세어 무너진다.
 FRAGMENTS = {
+    'hook.loop_audit.critical_policy_invalid': 'run {run_id}의 Critical 정책/확인 증거가 유효하지 않습니다: {evidence}',
     "hook.overlay_delivery.repair_profile": "[SAGE overlay] {issue}\n외부 터미널에서 현재 프로젝트의 `sage generate --kind hook --write --target {target}`를 실행해 profile 산출물을 다시 생성하세요. 기존 설치 host를 유지하며, 양쪽 host를 쓰는 설치는 both를 선택하세요. 이후 렌더 동기화가 필요하면 외부에서 `sage sync-overlays`를 실행한 뒤 다시 요청하세요.",
     "hook.overlay_delivery.repair_render": "[SAGE overlay] {issue}\n현재 프로젝트에서 `sage sync-overlays`로 동기화한 뒤 다시 요청하세요.",
     "hook.overlay_delivery.repair_upgrade": "[SAGE overlay] {issue}\n구형 공유 지침을 보존했습니다. 외부 터미널에서 현재 프로젝트의 `sage upgrade --apply`로 CORE와 hook runtime을 함께 업그레이드한 뒤 다시 요청하세요.",

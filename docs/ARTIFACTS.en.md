@@ -1,4 +1,4 @@
-<!-- sage-doc-source: ARTIFACTS.md sha256:454aa2d3921a0ee48f270e213cbee1f74036970682abbbefb55bb769fdc83582 -->
+<!-- sage-doc-source: ARTIFACTS.md sha256:bcda16e665cfb4228556c1acceccc6e6bc41d00fd53b5791f7301269e7afe945 -->
 # SAGE Artifact Map
 
 [한국어](ARTIFACTS.md) | [Documentation index](README.en.md)
@@ -71,7 +71,7 @@ review value**. The "Tracking" column below is authoritative, and `.gitignore` e
 |---|:---:|---|---|
 | `.sage/plan_interview.md` | Local | Planning-interview output. In the first `sage-plan` or `sage-cycle` process, the leader records platform, feature, data/API, constraints, and completion criteria, then uses them to write PDCA 00 (CONTEXT) and 01 (CONTENT) | Output contract `templates/core/framework/docs/agent/plan-interview.md`; consumer `sage-plan/SKILL.md` |
 | `.sage/knowledge_scan.md` | Local | Pre-development report of related prior knowledge found in the Obsidian vault; an input to PDCA 00 | `sage.commands.knowledge._run_scan`, `_write_scan_report` |
-| `.sage/loop_audit.jsonl` | **Commit** | Source of truth for Loop A adversarial Phase 05 review rounds. Open, round, and close events are appended, and the per-run strict hash chain plus sequence integrity are validated. The vault dashboard is a derived view | `sage/commands/review_loop.py`, `scripts/sage_harness/hooks/runtime/loop_audit.py` |
+| `.sage/loop_audit.jsonl` | **Commit** | Source of truth for Loop A adversarial Phase 05 review rounds. Open, round, close and decision events are appended, and the per-run strict hash chain plus sequence integrity are validated. New blocking policy-2 active Critical inventories, confirmation receipts and final decision bindings use this same source. The vault dashboard is a derived view | `sage/commands/review_loop.py`, `scripts/sage_harness/hooks/runtime/loop_audit.py` |
 | `.sage/loop_audit.jsonl.lock` | Local | OS-owned process-lock sidecar for the Loop Audit writer. The `SAGE LOCAL STATE` gitignore block installed by SAGE excludes it; a file left after process exit is neither authority nor audit evidence | `loop_audit._audit_lock`, `sage.commands.install._render_local_profile_gitignore` |
 | `.sage/fast_cycle.jsonl` | **Commit** | Fast Cycle open/review/close/abort source of truth. Its per-run strict hash chain binds actual risk, Fast level, reason, minimum rounds, lenses, Phase 00 hashes, Loop run, and Phase 05/06 evidence for local and server checks | `sage fast-cycle`, `scripts/sage_harness/hooks/runtime/fast_cycle_audit.py` |
 | `.sage/fast_cycle.jsonl.lock` | Local | OS-lock sidecar used by the Fast audit writer. It is neither authority nor audit evidence and remains ignored by the wildcard rule | `fast_cycle_audit`, `loop_audit._audit_lock` |
@@ -81,6 +81,14 @@ review value**. The "Tracking" column below is authoritative, and `.gitignore` e
 | `.sage/acceptance-waivers.jsonl` | **Commit** | Explicit `NOT TESTED` waivers for exact L3 cycle and required acceptance IDs. Grant, use, and revoke events include reason, scope, remaining evidence, and confirmer. Malformed, duplicate, and conflicting records fail closed | `sage/commands/acceptance_waiver.py` to `scripts/sage_harness/hooks/runtime/acceptance_waiver.py` |
 | `.sage/context/snapshots/<stem>/*.json` | Local | Cross-session source-of-truth packet binding completed-phase profile, manifest, exact Cycle-Stem document paths, and hashes. It does not contain document bodies | `sage context snapshot` |
 | `.sage/context/restored/*.md` | Local | Resume briefing generated after validating both the packet and current sources; reproducible derivative | `sage context restore` |
+
+New blocking runs in 1.3.11 pin their policy with `loop_open.critical_p2_policy_version: 2`.
+The existing round receipt's `critical_inventory` retains active and terminal findings;
+`critical_confirmation` retains coverage of the complete baseline and follow-up confirmation.
+Five-field sidecar origins and the final claim@round binding prevent an empty later list or a
+stale user reply from erasing an active Critical. This adds no storage location or tracking
+policy; legacy, `all`, all-P2 blocking records and budgets/caps retain their existing meanings.
+See the [CLI reference](cli-reference.en.md#reviews-and-loops) for fields and commands.
 
 An ignore rule does not remove `.sage/retro_audit.jsonl` from the index of an existing installation.
 After reviewing the warning from `sage install`, run this command from the project root:

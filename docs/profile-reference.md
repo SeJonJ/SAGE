@@ -180,11 +180,25 @@ Phase 05의 find→refute→triage→rework 적대적 반복 루프입니다. �
 `converge_on`은 수렴 기준입니다. 기본 `all`은 생존 지적이 0 이어야 수렴합니다. `blocking`(opt-in)은
 차단 지적 — P0·P1(항상)과 그 밖의 `severity_block` 심각도, 판단 안 된 크리티컬 P2 — 이 0 이면 비차단 잔여를 기록하고
 `CONVERGED_RESIDUAL`로 승인하며, 그 승인은 보증 저하 `REDUCED_BY_POLICY`로 남습니다. 크리티컬 P2 는
-자동으로 고치지 않고 지적마다 개발자에게 묻습니다(`decide --finding`). 분류는 `critical_p2`(소문자 id
+자동으로 고치지 않습니다. 신규 blocking CLI run은 내부 정책2로 열립니다. P0/P1과 다른 자동 재작업 차단이
+0인 완전한 라운드 뒤 완전한 확인 라운드 1회를 수행한 후 최종 미해결 목록을 묻습니다. 새 P0/P1은 재작업으로
+돌아가며 새 Critical만으로 확인을 반복하지 않습니다. 신규 발견 dedup과 이전 활성 Critical 재검토를 구분하고
+5필드 origin을 이월합니다. 중간에는 Critical 사용자 응답을 요구하지 않습니다. 최종 `ASK CRITICAL_P2`에서
+표시된 `--claim <claimprefix>@<finalroundhashprefix>`(12@12, round prefix 최소 12)를 복사해 기존
+`decide --finding`으로 항목마다 결정합니다. 부분 결정은 나머지 ASK를 유지하며 승인/임의 다음 라운드를 열지
+않습니다. fix는 해결 증거가 아니므로 재검증하고, accept는 같은 origin·주장·영향에만 적용합니다. 확인 전
+상한에서는 partial 목록·미검증 범위를 보고하고 BLOCKED BUDGET_ITER/CYCLE_CAP으로 닫을 수 있습니다.
+Fast 하한과 예산/상한은 면제·자동 연장하지 않습니다. 버전 없는 legacy run은 즉시 ASK와 plain claim prefix를
+유지하며 소급 변환하지 않습니다. 새 사용자 설정은 없습니다. 분류는 `critical_p2`(소문자 id
 목록)로 바꿀 수 있고, 없으면 `unauthenticated_crash`·`exposure_or_traversal`·`wrong_content_served`·
 `deploy_breakage`·`security_setting_regression`·`silent_data_corruption` 여섯 개입니다. 두 키는 run 을 열 때의
 값이 그 run 끝까지 적용됩니다. `blocking`은 **실험적**입니다 — 리뷰를 덜 하게 만드는 규칙이라, 실제 L3
 사이클에서 결함을 놓치지 않는지 확인하기 전까지는 기본값으로 바꾸지 않습니다.
+정책2의 이월 Critical 수정확인만 `status: fixed`와 `critical_review.resolution`을 사용합니다.
+정확한 사용자 fix 결정·변경 근거·고유 검증자의 엄격 과반이 필요하며, 단순 fix 선택이나 부수효과 설명만으로
+자동 해소하지 않습니다. 근거가 없으면 활성으로 보존해 최종 판단을 받습니다. 일반 finding/legacy는 유지합니다.
+감사-only 승인도 close 직전 공통 verdict를 검산합니다. [수정확인 입력·검산 계약](cli-reference.md)을 따르십시오.
+
 `termination_enforce`/`report_gate_enforce`는 `off | advisory | enforce`이며, `enforce`는 06 작성을
 실제로 차단합니다. 표준 사이클의 정식 절차이고, 명시적으로 허용된 L2/L3에서만 쓰는 축약판은 아래
 Fast Cycle입니다.

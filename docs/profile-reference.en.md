@@ -1,4 +1,4 @@
-<!-- sage-doc-source: profile-reference.md sha256:772f17bb33c304aa85fc435d6dde5a56965a1c668a18606b86ba473facd9c67e -->
+<!-- sage-doc-source: profile-reference.md sha256:40dae14746420e80e42cbb56833109ee71e5a67bc091abc024e27089fdf25357 -->
 # SAGE Profile Reference
 
 [한국어](profile-reference.md) | [Documentation index](README.en.md)
@@ -192,12 +192,31 @@ or stop. Without the key the default (L3 5 · L2 3) applies. `converge_on` is th
 default `all` converges only when no finding survives. `blocking` (opt-in) records the non-blocking
 residuals and approves with `CONVERGED_RESIDUAL` once no blocking finding is left — survivors at P0/P1
 (always) or another `severity_block` severity and undecided critical P2 — and that approval is kept as reduced assurance
-`REDUCED_BY_POLICY`. A critical P2 is never fixed automatically; the developer decides each one
-(`decide --finding`). `critical_p2` (a list of lowercase ids) replaces the categories; without it they
+`REDUCED_BY_POLICY`. Critical P2 is never auto-fixed. New blocking CLI runs pin internal policy 2:
+continue automatic rework without demanding Critical user input; after a complete round with P0/P1
+and other automatic-rework blockers zero, perform one complete confirmation round, then ask for
+the final pending list. New P0/P1/other blockers return to rework; new Critical does not restart
+confirmation. New-discovery dedup never removes active Critical; carry/review all five origin fields.
+At final ASK, copy `--claim <claimprefix>@<finalroundhashprefix>` (displayed 12@12; round prefix
+minimum 12) into each existing `decide --finding`. Partial answers keep the remaining ASK open
+and forbid arbitrary rounds/approval. Fix authorization needs independent verification; accept
+applies only to the same origin/claim/impact. Before confirmation a cap exit reports partial inventory
+and unverified areas, with BLOCKED BUDGET_ITER/CYCLE_CAP available. Fast minimums and budgets/caps
+are not waived or automatically extended. Version-absent legacy runs retain immediate ASK/plain
+claim prefixes and are not rewritten. No new public configuration is added. `critical_p2` (a list of lowercase ids) replaces the categories; without it they
 are `unauthenticated_crash`, `exposure_or_traversal`, `wrong_content_served`, `deploy_breakage`,
 `security_setting_regression` and `silent_data_corruption`. Both keys apply to a run as they were when
 it opened. `blocking` is **experimental**: it makes the review do less, so it stays opt-in until real L3
-cycles show it does not miss defects. `termination_enforce`/`report_gate_enforce` are
+cycles show it does not miss defects.
+
+Only verified repair of a carried policy-2 Critical uses `status: fixed` and
+`critical_review.resolution`: exact user fix authority, actual change evidence and a strict
+majority of unique verifiers are required. Fix selection or an incidental-repair claim alone
+cannot resolve it; preserve it as active for final user judgment. Ordinary findings and legacy
+behavior stay unchanged. Audit-only approval also checks the common verdict immediately before
+close. Follow the [repair-input and validation contract](cli-reference.en.md).
+
+`termination_enforce`/`report_gate_enforce` are
 `off | advisory | enforce`; `enforce` actually blocks writing Phase 06. This is the standard cycle's
 full procedure — the compressed variant for explicitly allowed L2/L3 work is Fast Cycle, below.
 

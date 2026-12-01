@@ -373,6 +373,13 @@ def _converted_snapshot_reasons(opened, reviewed, selected):
     return []
 
 
+def _critical_policy_evidence(records, run_id, loop_audit):
+    """Consume the runtime's audit-only policy checks; never reconstruct its policy here."""
+    run = loop_audit.summarize_records(records, []).get("runs", {}).get(run_id) or {}
+    return [f"Loop run {run_id!r} has invalid critical review evidence: {issue}"
+            for issue in run.get("critical_policy_issues") or []]
+
+
 def _fast_evidence_reasons(request, selected, cycle_stem):
     """Verify committed Fast and Loop audit evidence against the selected plan/review."""
     plan_doc = selected.get("00") if isinstance(selected, dict) else None
@@ -474,6 +481,7 @@ def _fast_evidence_reasons(request, selected, cycle_stem):
         reasons.append(f"Loop run {loop_run!r} strict hash-chain is invalid or legacy")
     if loop_audit._seq_ok([record.get("seq") for record in loop]) is not True:
         reasons.append(f"Loop run {loop_run!r} seq is not strict and continuous")
+    reasons.extend(_critical_policy_evidence(loop_records, loop_run, loop_audit))
     loop_open = next(record for record in loop if record.get("event") == "loop_open")
     loop_close = loop[-1]
     rounds = [record for record in loop if record.get("event") == "round"]
@@ -591,6 +599,7 @@ def _done_criteria_evidence(request, selected, cycle_stem, profile):
                           or loop_audit._seq_ok([record.get("seq") for record in run]) is not True):
                         diagnostics.append(f"Loop run {run_id!r} lacks strict chain/sequence integrity")
                     else:
+                        diagnostics.extend(_critical_policy_evidence(records, run_id, loop_audit))
                         opened = next(record for record in run if record.get("event") == "loop_open")
                         if (opened.get("cycle_stem") != cycle_stem
                                 or close.get("result") != "APPROVED"
@@ -657,6 +666,9 @@ def _loop_run_binding(request, review_text, core):
     if (loop_audit._chain_states(records).get(run_id) is not True
             or loop_audit._seq_ok([record.get("seq") for record in run]) is not True):
         return None, f"Loop run {run_id!r} lacks strict chain/sequence integrity"
+    policy_issues = _critical_policy_evidence(records, run_id, loop_audit)
+    if policy_issues:
+        return None, "; ".join(policy_issues)
     opened, closed = run[0], run[-1]
     expected_stem = request.get("cycle_stem")
     if opened.get("cycle_stem") != expected_stem:

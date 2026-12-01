@@ -448,6 +448,10 @@ echo "### 85. Phase 05 리뷰 규칙 2단계 (차단 기준 수렴·크리티컬
 python3 "$HERE/test_review_blocking_convergence.py" || rc=1
 
 echo ""
+echo "### 85a. Critical P2 final review policy 2 (inventory, confirmation, final snapshot)"
+python3 "$HERE/test_critical_p2_final_review.py" || rc=1
+
+echo ""
 echo "### 86. personal overlay consumer behavior"
 python3 "$HERE/test_overlay_local.py" || rc=1
 python3 "$HERE/test_overlay_delivery.py" || rc=1

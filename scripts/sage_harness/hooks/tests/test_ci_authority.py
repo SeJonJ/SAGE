@@ -264,7 +264,8 @@ class PureAuthorityTests(unittest.TestCase):
                 document = entries[0]
                 target = _Path(root, document["path"])
                 target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text(document["content"], encoding="utf-8")
+                # The snapshot describes these exact UTF-8 bytes, including LF on Windows.
+                target.write_bytes(document["content"].encode("utf-8"))
             fca.convert_fast(root, profile=profile,
                              cycle_stem=STEM, current_phase=current_phase, actual_risk="L3",
                              fast_review_level="L2", reason="긴급", confirmed_by="sejon",
@@ -632,6 +633,55 @@ class PureAuthorityTests(unittest.TestCase):
         level, reasons = self._assurance(head + self._EARLY_MARKERS, tampered)
         self.assertEqual(level, "UNKNOWN")
         self.assertNotEqual(reasons, [])
+
+    def _critical_policy_audit(self, text, version=2):
+        """Valid hash chain with deliberately incomplete/unsupported policy evidence."""
+        ci_authority._trusted_gate_modules()
+        import loop_audit as la
+        records = [json.loads(line) for line in text.splitlines()]
+        records[0]["critical_p2_policy_version"] = version
+        records[0]["cfg"] = {
+            "converge_on": "blocking", "refuters": 2,
+            "lenses": ["correctness", "error_handling"], "severity_block": ["P0", "P1"]}
+        stamped = []
+        for record in records:
+            stamped.append(la._stamp_record(stamped, record))
+        return "\n".join(json.dumps(record) for record in stamped) + "\n"
+
+    def test_critical_policy_evidence_is_required_for_ci_assurance(self):
+        for version in (2, 99):
+            with self.subTest(version=version):
+                text = self._critical_policy_audit(self._loop_audit_text(), version)
+                level, reasons = self._assurance(
+                    "Loop-Run: rl-aa01\nFinal Status: APPROVED\n", text)
+                self.assertEqual(level, "UNKNOWN")
+                self.assertTrue(any("critical" in str(reason).lower() for reason in reasons), reasons)
+
+    def test_critical_policy_evidence_is_required_for_done_criteria(self):
+        request = self._done_request()
+        request["loop_audit"] = self._critical_policy_audit(request["loop_audit"])
+        selected = {phase: docs[0] for phase, docs in request["phase_docs"].items()}
+        reasons, _ = ci_authority._done_criteria_evidence(
+            request, selected, STEM, request["head_profile"])
+        self.assertTrue(any("critical" in str(reason).lower() for reason in reasons), reasons)
+
+    def test_critical_policy_evidence_is_required_for_fast_authority(self):
+        import hashlib
+        request = _request()
+        docs = request["phase_docs"]
+        selected = {phase: docs[phase][0] for phase in ("00", "01", "02", "03", "04", "05")}
+        snapshot = {}
+        for phase in ("00", "01", "02", "03", "04"):
+            document = selected[phase]
+            payload = document["content"].encode("utf-8")
+            snapshot[phase] = {"path": document["path"], "size": len(payload),
+                               "sha256": "sha256:" + hashlib.sha256(payload).hexdigest()}
+        fast, loop = self._complete_converted_run(review_snapshot=snapshot, phase_docs=docs)
+        selected["05"] = {**selected["05"], "content": selected["05"]["content"]
+                          + "Fast-Run: fc-cc01\nLoop-Run: rl-cc01\n"}
+        request.update(fast_cycle_audit=fast, loop_audit=self._critical_policy_audit(loop))
+        reasons = ci_authority._fast_evidence_reasons(request, selected, STEM)
+        self.assertTrue(any("critical" in str(reason).lower() for reason in reasons), reasons)
 
     def _done_request(self, mode="enforce", unresolved=False, revision=1,
                       phase05_revision=None, approve_marker="APPROVED"):

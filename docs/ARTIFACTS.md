@@ -67,7 +67,7 @@ PDCA를 돌리는 동안 남는 정본 데이터입니다. 프로젝트 루트(�
 |---|:---:|---|---|
 | `.sage/plan_interview.md` | 로컬 | 기획 인터뷰 결과. `sage-plan`/`sage-cycle`의 첫 프로세스에서 leader가 사용자와의 인터뷰(플랫폼·기능·데이터/API·제약·완료기준)를 정리해 남기고, 이를 근거로 PDCA 00(CONTEXT)/01(CONTENT)을 작성 | 출력 규약 `templates/core/framework/docs/agent/plan-interview.md`, 사용처 `sage-plan/SKILL.md` |
 | `.sage/knowledge_scan.md` | 로컬 | 개발 착수 전 Obsidian vault에서 관련 선행지식을 조회한 스캔 리포트. PDCA 00의 prior-knowledge 입력 | `sage.commands.knowledge._run_scan`, `_write_scan_report` |
-| `.sage/loop_audit.jsonl` | **커밋** | Loop A(적대적 Phase 05 리뷰) 라운드 감사의 **정본**. open/round/close가 append되고 run별 strict hash-chain과 시퀀스 무결성을 검증. vault 대시보드는 이 파일의 파생 뷰 | `sage/commands/review_loop.py`, `scripts/sage_harness/hooks/runtime/loop_audit.py` |
+| `.sage/loop_audit.jsonl` | **커밋** | Loop A(적대적 Phase 05 리뷰) 라운드 감사의 **정본**. open/round/close와 결정을 append하고 run별 strict hash-chain과 시퀀스 무결성을 검증. 신규 blocking 정책2의 활성 Critical 목록·확인 receipt·최종 결정 결속도 이 정본에 기록. vault 대시보드는 파생 뷰 | `sage/commands/review_loop.py`, `scripts/sage_harness/hooks/runtime/loop_audit.py` |
 | `.sage/loop_audit.jsonl.lock` | 로컬 | Loop Audit writer의 OS 소유 프로세스 lock sidecar. install이 배치하는 `SAGE LOCAL STATE` gitignore 블록으로 제외하며, 프로세스 종료 후 파일이 남아도 권한이나 감사 증거가 아니다 | `loop_audit._audit_lock`, `sage.commands.install._render_local_profile_gitignore` |
 | `.sage/fast_cycle.jsonl` | **커밋** | Fast Cycle open/review/close/abort 정본. 실제 risk, Fast level, 사유, 최소 라운드, 렌즈, 00 hash, Loop run과 05/06 결속을 run별 strict hash-chain으로 기록하며 로컬 hook과 서버 authority가 검증 | `sage fast-cycle`, `scripts/sage_harness/hooks/runtime/fast_cycle_audit.py` |
 | `.sage/fast_cycle.jsonl.lock` | 로컬 | Fast 감사 writer의 OS lock sidecar. 감사나 권한이 아니며 wildcard ignore에 남음 | `fast_cycle_audit`, `loop_audit._audit_lock` |
@@ -77,6 +77,13 @@ PDCA를 돌리는 동안 남는 정본 데이터입니다. 프로젝트 루트(�
 | `.sage/acceptance-waivers.jsonl` | **커밋** | exact L3 cycle/required acceptance ID의 명시적 `NOT TESTED` 유예. grant/use/revoke와 reason/scope/remaining evidence/confirmed_by를 append-only로 기록하며 malformed/중복/충돌은 fail-closed | `sage/commands/acceptance_waiver.py` → `scripts/sage_harness/hooks/runtime/acceptance_waiver.py` |
 | `.sage/context/snapshots/<stem>/*.json` | 로컬 | 완료 phase의 profile/manifest/exact Cycle-Stem 문서 경로·hash를 결속한 cross-session 정본 packet. 문서 본문은 포함하지 않음 | `sage context snapshot` |
 | `.sage/context/restored/*.md` | 로컬 | packet과 현재 source를 모두 검증한 뒤 생성되는 resume briefing. 재생성 가능한 파생물 | `sage context restore` |
+
+1.3.11의 신규 blocking run은 `loop_open.critical_p2_policy_version: 2`로 정책을 고정합니다.
+기존 round receipt의 `critical_inventory`는 활성·종결 목록을, `critical_confirmation`은 완전한 기준
+라운드와 후속 확인의 coverage를 보존합니다. 사이드카의 5필드 origin과 최종 claim@round 결속으로
+다음 라운드의 빈 목록이나 낡은 사용자 답변이 활성 Critical을 지우지 못하게 합니다. 새 저장 위치나
+추적 정책은 만들지 않으며 legacy·`all`·전 P2 차단 기록과 예산/상한은 그대로 유지합니다.
+필드와 명령은 [CLI 레퍼런스](cli-reference.md#리뷰와-루프)를 따릅니다.
 
 기존 설치에서 `.sage/retro_audit.jsonl`이 이미 추적 중이면 새 ignore 규칙만으로 index에서 빠지지
 않습니다. `sage install`의 경고를 확인한 뒤 프로젝트 루트에서 다음을 실행합니다:

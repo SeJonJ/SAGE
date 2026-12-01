@@ -1,4 +1,4 @@
-<!-- sage-doc-source: README.md sha256:07fef86c67826c10f41c4303f97ed07b5be0b1fb6ed96cabc9275c68dc8667a4 -->
+<!-- sage-doc-source: README.md sha256:b2dbd1091319bcce20274a240f08bcbd8c4fe2a57db424fb12df067633287c0c -->
 # SAGE Documentation
 
 [한국어](README.md) | [Project README](../README.en.md)
@@ -49,3 +49,7 @@ An optional fresh-context comparison of plans with explicit sources before imple
 ## 1.3.10: continuity and compaction recovery
 
 Normal Phase04→05 no longer waits for another message. After host compaction, verify existing documents and snapshots to resume the active workflow. Read [usage](context-recovery.en.md) separately from [platform evidence and remaining limits](plan_docs/06/compact-continuity.md).
+
+## 1.3.11: final Critical P2 decisions
+
+Keep Critical P2 automatic fixes forbidden while continuing P0/P1 rework, one complete confirmation round and a single final decision on unresolved findings. See [review flow](cross-review.en.md), [shared policy](profile-reference.en.md), [progress and final-decision CLI](cli-reference.en.md), and [completion evidence](plan_docs/06/critical-p2-final-review.md).

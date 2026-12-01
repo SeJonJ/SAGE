@@ -225,7 +225,8 @@ out-of-scope decision or a known pre-existing defect (for example a Phase 04 `F-
 `sage review-loop ledger add --kind out_of_scope|preexisting --source <doc or F-n> --reason <...>`
 instead of retyping it into a new packet. Capture the `REVIEWER_ACTUAL: <mode>` line as `ACTUAL`
 and the `REVIEWER_TOKENS:` line as `PEER_TOKENS`. Use the
-**FIND prompt** (§ skeletons) for host lenses. Collect findings. **Dedup**: drop any finding whose key `(norm(file), line_bucket, lens, sha(norm(claim)))`
+**FIND prompt** (§ skeletons) for host lenses. Collect findings. Re-review carried active
+Critical findings separately; the following dedup applies only to new discoveries. **Dedup**: drop any finding whose key `(norm(file), line_bucket, lens, sha(norm(claim)))`
 is already in `seen` (prevents tail/resurfacing churn).
 
 ### 2. REFUTE (adversarial false-positive filter)
@@ -272,7 +273,12 @@ Evaluation order it uses (highest precedence first — budget/iteration limits w
 convergence, matching what `close` accepts):
 1. architecture escalation recorded (`arch > 0`) → **BLOCKED** (`BLOCKED_ARCH`)
 2. cumulative tokens ≥ `cfg.budget_tokens[risk]` → **BLOCKED** (`BUDGET_TOK`)
-3. (`converge_on: blocking` only) a critical P2 in the last round has no decision → **ASK** (`CRITICAL_P2`)
+3. Legacy blocking runs (no policy version) keep immediate **ASK** (`CRITICAL_P2`). New
+   blocking CLI runs pin internal `critical_p2_policy_version: 2`: only a complete confirmation
+   after a complete Critical-only baseline, with the Fast minimum met, permits final **ASK**.
+   Before confirmation, caps/budgets win and the Critical inventory is reported as partial;
+   policy 2 permits BLOCKED `BUDGET_ITER` / `CYCLE_CAP`. A completed final ASK takes precedence
+   over a simultaneous cycle cap; report any extension needed for later fix verification.
 4. iteration ≥ `cfg.max_iterations[risk]` → **APPROVED** if the loop has converged (below), else **BLOCKED** (`BUDGET_ITER`)
 5. cycle rounds (every run of this cycle) ≥ the cycle cap → **APPROVED** if converged, else **ASK** (`CYCLE_CAP`) — also on a fresh run with no round yet
 6. converged → **APPROVED** (`CONVERGED` when nothing survived; `CONVERGED_RESIDUAL` when only non-blocking findings survived under `converge_on: blocking`)
@@ -308,15 +314,60 @@ mid-run changes nothing), these rules apply on top:
   `unauthenticated_crash`, `exposure_or_traversal`, `wrong_content_served`, `deploy_breakage`,
   `security_setting_regression`, `silent_data_corruption`) is marked `critical: true` with its
   `critical_category`. Refuters may dispute the category. `critical` is for P2 only.
-- **`NEXT: ASK kind=CRITICAL_P2`.** Do not rework. Report each listed finding to the developer —
-  the verbatim claim, the evidence and the expected fix scope — and let them choose per finding.
-  Record each answer in that turn with the user's own words, passing the `[claim <hash>]` shown
-  next to that finding so an answer never lands on a claim that changed since:
-  `sage review-loop decide --run-id $RUN_ID --finding <id> --claim <hash> --fix|--accept
-  --reason "<…>" --decided-by "<…>"`. `--fix` → rework, then the next round. `--accept` → the finding becomes an
-  accepted residual. A decision binds to that round's finding text; if the same critical
-  survives the next round, it is asked again.
-- **Convergence.** Nothing surviving is still a normal `CONVERGED` close (no receipt needed).
+- **Policy 2 review before final ASK.** Never auto-fix Critical findings. Continue P0/P1 and
+  other automatic-rework blockers without requiring a user reply about Critical findings.
+  Once they are zero in a complete round, perform exactly one complete confirmation round.
+  A new P0/P1 or another blocker returns to rework and resets the baseline; a new Critical
+  completes this round's FIND/REFUTE and joins the final list without another automatic round.
+  Partial lenses, timeout, unexplored areas and pending refutation cannot complete confirmation.
+  Fast minimum rounds and existing budgets/caps remain mandatory.
+- **Active coverage is separate from new-discovery dedup.** Carry every active Critical in
+  each sidecar with `critical_review.origin`: `cycle_stem`, `origin_run_id`,
+  `origin_sidecar_sha256`, `origin_finding_id`, `original_claim_sha256`. An empty new-discovery
+  list or counts-only round cannot erase it. `critical_inventory.active` preserves active items;
+  `terminal` records this round's evidenced transitions. Defect refutation needs the existing
+  REFUTE strict majority with evidence; reclassification to ordinary P2 needs distinct refuters'
+  evidenced `noncritical` strict majority plus a reason, and preserves the P2 residual.
+  Neither dedup nor uncertainty is evidence of resolution or reclassification.
+- **`NEXT: ASK kind=CRITICAL_P2`.** Keep the run open; do not write `Final Status: APPROVED`.
+  Show the final round/hash, completed rounds/caps, each claim, category, location, exposure,
+  impact, fix scope and origin, first/follow-up review, terminal history and unverified areas.
+  Ask once for the final list, then record each actual answer using existing per-item commands:
+  `sage review-loop decide --run-id $RUN_ID --finding <id>
+  --claim <claimprefix>@<finalroundhashprefix> --fix|--accept --reason "<user's words>"
+  --decided-by "<user's name>"`. Copy the displayed 12@12 token; the final-round prefix must
+  contain at least 12 characters. Decisions bind the exact origin, claim and final round hash;
+  stale snapshots are refused. Version-absent legacy runs retain plain claim prefixes (8+),
+  immediate ASK and their existing decisions; do not rewrite old audits. There is no new
+  public policy setting, command or bulk decision option. `all` and all-P2 blocking keep their rules.
+- **Partial answers and later work.** A partial answer leaves the other items at final ASK:
+  no arbitrary extra round or approval. `--fix` authorizes that Critical's rework, not resolution;
+  independent follow-up evidence must verify closure. `--accept` preserves an accepted residual
+  only for the same origin/claim/impact. Preserve the original user words and decision round
+  across runs; changed impact requires a fresh judgment. Budget/cap extensions require explicit
+  authority; before confirmation, report partial inventory and close BLOCKED at the applicable
+  cap when needed. Compression uses the same `loop_verdict` to resume review or final ASK;
+  it grants no decision/extension authority and must not open a duplicate run.
+- **Verified repair is distinct from refutation.** Only a carried Critical in a policy-2
+  blocking run without all-P2 severity blocking may use `status: fixed`. Keep its exact origin,
+  claim and impact metadata and a matching recorded user `fix` decision. Add
+  `critical_review.resolution` with `change` (nonempty actual change evidence) and `verification`
+  (votes with unique `refuter`, `verdict: verified|unverified|uncertain` and nonempty `reason`).
+  The number of `verified` votes must exceed half of max(configured refuters, received unique
+  verifiers); missing verifiers do not lower the denominator. That item's `refute_pending` must
+  be false.
+  Fix selection, empty evidence, a tie or duplicate verifier is not resolution. A claimed
+  incidental repair without exact fix authority stays active for final user judgment. The terminal
+  outcome is `fixed`, preserving resolution, verification evidence and the original fix decision.
+  Do not reuse the REFUTE votes or call an actually repaired defect `refuted`. New ordinary
+  findings and legacy behavior are unchanged; generic counts treat `fixed` as surviving until
+  the policy-2 evidence validator accepts the transition.
+- **Audit-only close validation.** Approval consumers re-evaluate the common verdict from
+  the audit prefix immediately before close. The close must be permitted by that verdict;
+  writing `APPROVED` or a valid hash chain cannot bypass unresolved Critical or other blockers.
+- **Convergence.** Nothing surviving can still close normally as `CONVERGED`. Policy 2 first
+  validates active inventory coverage and complete lens/refutation evidence; an empty/counts-only
+  round cannot bypass prior active Critical. Legacy zero-survivor rules remain unchanged.
   With findings surviving, `CONVERGED`/`DRY` closes are refused — the only approval is the
   residual one below.
   When findings survive, blocking = survivors at P0, P1 (always) and the other `cfg.severity_block`
@@ -366,7 +417,8 @@ and confirms the run closed APPROVED. Without this line the gate cannot bind the
 loop and (in advisory) warns or (in enforce) blocks.
 
 ### 5. REWORK + re-validate (only `within_design` survivors)
-Hand the accepted findings to the relevant implementer with the **REWORK prompt** (do not
+Exclude any Critical without an exact user `fix` authorization. Hand the remaining accepted
+findings to the relevant implementer with the **REWORK prompt** (do not
 exceed the approved design in `02-design`). Then **re-validate** before the next round:
 `sage_harness/verify-changes.sh` (build/test/lint at the risk gate) must PASS for checks that
 ran, and `sage validate` must PASS; if a command or validation fails, retry the round
@@ -384,13 +436,15 @@ Write the round's findings to a sidecar file and pass it; the counts and the per
 receipt are then derived from it, so you do not type them:
 ```
 sage review-loop round --run-id $RUN_ID --iteration <n> --findings-file <round.json> \
-  --tokens <cumulative> --peer-tokens "$PEER_TOKENS"
+  --tokens <cumulative> --peer-tokens "$PEER_TOKENS" --lens-receipts "<completed configured lenses>"
 ```
+Pass only the configured lenses actually completed in `--lens-receipts` (comma-separated).
+Policy 2 cannot confirm a round with missing lens coverage; do not invent a completed receipt.
 The sidecar (`sage.review-round/1`) is JSON:
 `{"schema": "sage.review-round/1", "run_id": "<RUN_ID>", "iteration": <n>, "findings": [...]}`.
 Each finding carries `id` (unique in the round), `source` `{"kind": "lens"|"peer", "name": ...}`,
 `file`, `line`, `severity` (`P0`–`P3`), the **verbatim** `claim`, `status` (`survived` |
-`refuted`), the refuters' votes in `refute` (`refuter`, `verdict` `refuted|upheld|uncertain`,
+`refuted`; the carried policy-2 Critical-only `fixed` exception is specified above), the refuters' votes in `refute` (`refuter`, `verdict` `refuted|upheld|uncertain`,
 `reason`, `drop_reason` `not_a_defect|out_of_scope_preexisting|insufficient_evidence|null`),
 `triage` (`local` | `architecture_change`), `disposition` (`fix` | `residual` | `rejected` |
 `pending`), `closes` (ids `<run_id>:<iteration>:<id>` this rework claims to close) and
@@ -528,7 +582,7 @@ loop adds the audited find→refute→rework rounds in front of it.
    "claim":"what is wrong and why, 1-2 sentences", "repro":"evidence (optional)", "fix":"suggestion (optional)" }]
 ```
 
-### REFUTE — skeptical verifier (batched: all fresh findings in one pass)
+### REFUTE — skeptical verifier (batched: fresh findings plus carried active Critical)
 ```
 [ROLE] You are a skeptical verifier. Your job is to REFUTE these findings, not accept them.
 [INPUT] findings: {findings_json[]}; relevant code (union of cited files): {file_context}; design docs.
@@ -536,6 +590,9 @@ loop adds the audited find→refute→rework rounds in front of it.
   already a guard? is the premise wrong? is it non-reproducible? does the cited file:line not match reality?
 [RULE] Per finding: if you cannot clearly refute it, refuted=false. If uncertain, refuted=true
   (conservative — drop weak findings). Do not let one finding's verdict bias another.
+[CARRIED CRITICAL] Uncertainty cannot remove an active Critical. Refutation needs the existing
+  strict majority with code/reproduction evidence; classification downgrade needs distinct
+  `noncritical` strict-majority votes with evidence and a reason in `critical_review`.
 [OUTPUT] one verdict per finding, in an array:
   [ { "finding_id":"...", "refuted": true|false, "reason":"1-2 sentences (file:line)" }, ... ]
 ```
@@ -553,7 +610,8 @@ loop adds the audited find→refute→rework rounds in front of it.
 ```
 [ROLE] You are the "{component}" implementer.
 [INPUT] accepted findings (within_design only): {accepted[]}; current code; 03-implementation; 04-analyze.
-[TASK] Fix each finding in code. Do NOT exceed the approved design (02).
+[TASK] Fix each authorized finding in code. A Critical requires the user's exact recorded
+  `fix` authorization; exclude undecided/accepted Critical. Do NOT exceed the approved design (02).
   If a fix truly needs to exceed scope, STOP and report it as "architecture_change suspected" (do not edit).
   Update 03 (file ownership/checklist) and 04 (gap).
 [OUTPUT] diff + updated 03/04 + table: | finding_id | applied/deferred/rejected | reason |

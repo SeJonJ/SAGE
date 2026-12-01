@@ -47,6 +47,11 @@ POSIX에서는 `python3 scripts/ci/publish_preflight.py`, Windows에서는
 퍼진다. 그래서 이 검사는 "빌드가 되는가"가 아니라 **"아티팩트가 주장하는 것과 저장소가 주장하는 것이
 같은가"** 를 본다.
 
+
+## 1.3.11 Critical P2 변경의 검증 범위
+
+신규 blocking run은 Critical P2 발견 시 중간 사용자 대기 대신 P0/P1 해결 뒤 확인1회·최종 일괄 판단으로 진행합니다. 자동 수정 금지·활성 지적 origin/근거 이월·최종 snapshot 결정 결속·legacy/상한을 유지합니다. 제품 회귀와 Windows 선별 검증, Windows Claude P1 흐름·Codex Critical-only 핵심 실모델 관찰은 [해당 완료 기록](plan_docs/06/critical-p2-final-review.md)에 연결합니다. 같은 제품 payload의 과거 검증과 새 릴리스 commit의 CI·패키지 공급 검증을 구분하며, 릴리스 준비를 이유로 완료된 실모델 시나리오나 전체 Windows 회귀를 반복하지 않습니다.
+
 ## 플랫폼 계약
 
 PR의 CI 성공은 해당 commit의 자동 검사를 통과했다는 뜻입니다. 독립 L3 리뷰 승인이나 릴리스

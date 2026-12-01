@@ -414,15 +414,29 @@ Fast 명령은 `pdca.fast_cycle.enabled: true`인 L2/L3에만 열립니다. 실�
 | `sage review-loop open [--cycle-stem S --lenses CSV]` | review loop 시작. run 은 항상 사이클에 묶인다 — `--cycle-stem` 이 없으면 선언된 사이클(`SAGE_CYCLE_STEM` > `.sage/cycle.json`)을 쓰고, 없으면 거부. Fast는 stem·렌즈를 exact 결속 |
 | `sage review-loop round --findings-file FILE [--tokens N --peer-tokens "<REVIEWER_TOKENS 값>"]` | 라운드 사이드카(`sage.review-round/1`: 지적 원문·출처·반박 사유·처분)를 기록. 개수와 심각도 영수증을 사이드카에서 산출하고, sha256 과 직전 라운드 대비 작업 트리 delta 를 함께 남긴다 |
 | `sage review-loop round [... --lens-receipts CSV] [--survived-by-severity P0=N,P1=N,P2=N,P3=N] [--peer-tokens "<REVIEWER_TOKENS 값>"]` | 사이드카 없이 개수를 직접 기록(`sidecar: absent`). finding, 반박, 수정 결과와 Fast 렌즈 수행 영수증, 심각도별 잔여 영수증, 리뷰어 실측 사용량. 작업 트리 식별자와 직전 라운드 대비 delta 는 사이드카 유무와 관계없이 남는다 |
-| `sage review-loop next` | 결정론적 계속/종료/질문 권고. 사이클 전체 라운드가 `max_cycle_rounds` 에 닿으면 `NEXT: ASK kind=CYCLE_CAP`, `converge_on: blocking` run 에서 결정 없는 크리티컬 P2 가 있으면 `NEXT: ASK kind=CRITICAL_P2 findings=<ids>` |
+| `sage review-loop next` | 결정론적 계속/종료/질문 권고. 사이클 전체 라운드가 `max_cycle_rounds` 에 닿으면 `NEXT: ASK kind=CYCLE_CAP`, `converge_on: blocking` run 에서 정책2의 완전한 확인 1회와 Fast 하한을 충족한 뒤 미결 크리티컬 P2 가 있으면 `NEXT: ASK kind=CRITICAL_P2 findings=<ids>` |
 | `sage review-loop decide --run-id ID --cycle continue --extend N --reason R --decided-by W` | 사이클 상한에서 사용자가 고른 「계속」을 감사에 기록하고 상한을 N 라운드 늘린다 |
-| `sage review-loop decide --run-id ID --finding F [--claim H] --fix\|--accept --reason R --decided-by W` | 크리티컬 P2 하나에 대한 개발자 결정(수정·잔여 수용)을 그 라운드의 지적 내용(주장 해시)에 묶어 기록. `--claim` 은 `next` 가 보여 준 주장 해시 앞자리로, 그 사이 주장이 바뀌었으면 거부 |
+| `sage review-loop decide --run-id ID --finding F [--claim H] --fix\|--accept --reason R --decided-by W` | 크리티컬 P2 하나에 대한 개발자 결정(수정·잔여 수용)을 그 라운드의 지적 내용(주장 해시)에 묶어 기록. 정책2 `--claim`은 `next`의 `<claimprefix>@<finalroundhashprefix>`(표시 12@12, round 최소 12)이며 stale 최종 snapshot을 거부. legacy는 기존 plain prefix(8+) 유지 |
 | `sage review-loop ledger add\|show\|render [--cycle-stem S]` | 사이클 이월 장부. `add` 는 범위 밖 결정·알려진 변경 전 결함, `render` 는 패킷의 「결정·잔여」 절 |
 | `sage review-loop close` | `--result APPROVED|BLOCKED`로 loop 종료. 사이클 상한에서 멈추면 `--result BLOCKED --reason CYCLE_CAP` |
 | `sage review-loop close --reason USER_AUTHORIZED_EARLY --authorization-reason R --confirmed-by W --confirm USER_AUTHORIZED_EARLY` | 사용자 승인으로 수렴 전 종료 (보증 저하 표기 필수) |
 | `sage review-loop close --result APPROVED --reason CONVERGED_RESIDUAL --iterations N` | `converge_on: blocking` run 에서 차단 지적 0·비차단 잔여만 남았을 때의 승인. 보증 저하 `REDUCED_BY_POLICY` (표기 필수) |
 | `sage retro --feature STEM` | 완료 사이클 회고 노트와 distillation 입력 생성 |
 | `sage retro --check NOTE` | 회고 노트가 빈 템플릿이 아닌지 검사 |
+
+정책2 blocking의 이월 Critical(P2 전체 차단 경로 제외)을 실제 수정한 경우에는 `refuted` 대신
+`status: fixed`로 기록합니다. 정확한 origin·주장·영향 메타와 사용자 fix 결정이 일치해야 하며,
+`critical_review.resolution`에 비어 있지 않은 실제 변경 근거 `change`와 검증 배열 `verification`을
+넣습니다. 검증 항목은 고유 `refuter`, `verdict: verified|unverified|uncertain`, 비어 있지 않은 `reason`이며,
+`verified`가 max(설정 refuters 수, 도착한 고유 검증자 수)의 엄격 과반이며 해당 지적의
+`refute_pending: false`여야 합니다.
+fix 선택·빈 근거·동률·중복 검증자는 해결이 아닙니다. terminal `fixed`는 resolution·검증 근거·원 결정을
+보존하며 REFUTE 표를 수정확인으로 재해석하지 않습니다. 일반 finding/legacy 동작은 유지하고 일반 개수
+산출은 fixed를 보수적으로 생존으로 셉니다. 검증된 v2 전이만 이를 제외합니다. 감사-only 승인 소비자도
+close 직전 감사 prefix의 공통 verdict를 재검산하므로 APPROVED 표기나 정상 hash chain만으로 차단을
+우회할 수 없습니다.
+부수효과로 해결됐다는 설명만으로는 자동 해소하지 않습니다. 정확한 fix 권한이 없으면 활성 목록에
+보존하고 최종 사용자 판단 뒤 위 fixed 근거로 확인합니다.
 
 리뷰어 출력의 `REVIEWER_*` 줄, 실패 사유별 처리, 사용량 기록 방법은 [교차 리뷰](cross-review.md)에 있습니다.
 
