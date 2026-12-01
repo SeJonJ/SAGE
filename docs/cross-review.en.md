@@ -1,4 +1,4 @@
-<!-- sage-doc-source: cross-review.md sha256:b3c74b9320875e07bd395f7989a2464e3baf0e7c77cd62467fbbc9bcab279c5e -->
+<!-- sage-doc-source: cross-review.md sha256:c5e5b2422b8de4c93194da2369c1bf26631742e0951e35f6e969c7739f151aa7 -->
 # Phase 05 Review: Single Review and Cross Review
 
 [한국어](cross-review.md) | [Documentation index](README.en.md)
@@ -52,11 +52,9 @@ flowchart LR
 - **Termination** — `sage review-loop next` recommends continue or stop deterministically from the
   recorded rounds and the settings (iteration cap, token budget, convergence). When the cycle's
   rounds reach `max_cycle_rounds` it asks the user (`ASK`), and no further round opens until then.
-- **Blocking convergence (opt-in)** — with `converge_on: blocking`, once P0, P1 and undecided critical
-  P2 are zero the loop records the non-blocking residuals and approves (`CONVERGED_RESIDUAL`, reduced
-  assurance `REDUCED_BY_POLICY`). On a critical P2 the loop stops and the developer chooses fix or
-  accept for each finding. Non-blocking findings get local fixes only, and a defect that predates the
-  change goes to the ledger as a known pre-existing defect unless this change touched it.
+- **Blocking convergence (opt-in)** — newly opened `converge_on: blocking` runs do not pause just because Critical P2 is found. After a complete round with P0/P1 and other automatic-rework blockers cleared, run **one complete confirmation round**, then present the final unresolved Critical P2 list together. Critical P2 is never automatically fixed; the final `ASK CRITICAL_P2` requests an individual fix/accept decision.
+  Carry active findings with their origins and evidence, retaining evidenced refutations and reclassifications to ordinary P2. A new P0/P1 returns to rework. Budgets, caps, Fast minimums and approval conditions remain mandatory; unexplored areas or pending refutation cannot complete confirmation. Once Critical findings are resolved or explicitly accepted, non-blocking residuals still use `CONVERGED_RESIDUAL` and `REDUCED_BY_POLICY`.
+  Existing runs keep their original policy; `all` and a P2-wide `severity_block` keep their meanings. Make only local fixes to non-blocking findings, and record untouched pre-existing defects in the ledger.
 - **Round record** — each round leaves a sidecar (`round --findings-file`) with the verbatim
   findings, sources, refutation reasons and dispositions, and the packet's "Decisions and
   residuals" section is generated from the ledger by `sage review-loop ledger render`, never retyped.

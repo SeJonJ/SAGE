@@ -123,9 +123,33 @@ may still require the host's next request; do not require a special `continue` p
    phase document where they are made.
    architecture_change at L3 → BLOCKED_ARCH (human escalation), never auto-reworked.
    Blocking convergence (`review_loop.converge_on: blocking`, opt-in; the open snapshot decides):
-   a critical P2 (`critical_p2` categories) is never auto-fixed — `next` prints
-   `ASK kind=CRITICAL_P2` and the developer decides each finding (`sage review-loop decide
-   --finding <id> --claim <hash> --fix|--accept`, bound to that round's finding text). Nothing surviving is still
+   a critical P2 (`critical_p2` categories) is never auto-fixed. New blocking CLI runs pin
+   internal policy 2: keep reworking P0/P1 and other automatic-rework blockers without asking
+   for Critical input. Once those blockers are zero in a complete round, perform one complete
+   confirmation round. New P0/P1 or other blockers return to rework; new Critical findings join
+   the final list without restarting confirmation. New-discovery dedup never removes a prior
+   active Critical: carry all five origin fields and explicitly review every active item.
+   Only after confirmation and the Fast minimum does `next` print `ASK kind=CRITICAL_P2`.
+   Report the final snapshot and record each user choice with `sage review-loop decide
+   --finding <id> --claim <claimprefix>@<finalroundhashprefix> --fix|--accept` (copy the displayed
+   12@12 token; final-round prefix must be at least 12 characters). Partial decisions keep the
+   remaining ASK open and forbid another round/approval. `fix` authorizes rework, not resolution;
+   independently verify the fix. Only a carried Critical in policy 2 blocking (without all-P2
+   severity blocking) may resolve as `status: fixed`: preserve its origin/claim/impact and exact
+   user fix authority; supply `critical_review.resolution.change` (actual change evidence) and
+   `.verification` votes (`refuter`, `verdict: verified|unverified|uncertain`, nonempty `reason`).
+   Distinct `verified` votes must be a strict majority of max(configured refuters, received
+   unique verifiers), with `refute_pending: false` on that item. Store terminal outcome `fixed`, resolution/evidence and the original
+   decision; do not label a repaired defect `refuted`. Generic/legacy finding behavior stays
+   unchanged; generic counting conservatively treats fixed as surviving until v2 validation.
+   A claimed incidental repair without exact fix authority stays active for final user judgment.
+   Audit-only approval also rechecks the common verdict immediately before close; a claimed
+   APPROVED/hash chain alone cannot authorize it. `accept` applies only to the same origin, claim and impact.
+   Caps/budgets never extend automatically: report partial inventory and unverified areas;
+   policy 2 permits BLOCKED BUDGET_ITER/CYCLE_CAP before confirmation. Preserve Fast minimums.
+   Version-absent legacy runs keep immediate ASK and plain claim prefixes; do not rewrite them.
+   Compression resumes the common `loop_verdict` state without a duplicate run or fresh authority.
+   Nothing surviving is still
    `CONVERGED`. With findings surviving but no blocking finding left (P0/P1 and other severity_block survivors +
    undecided or fix-decided critical P2 = 0, no pending refutation, no unexplored lens, a sidecar
    receipt), `next` prints `CONVERGED_RESIDUAL`; that

@@ -1,4 +1,4 @@
-<!-- sage-doc-source: ARCHITECTURE.md sha256:799983e64cda50061ec55e58cf45f895f07493830ffe897d830c7d61e9b5e741 -->
+<!-- sage-doc-source: ARCHITECTURE.md sha256:7333efe2abbf6ec0e880daf42577336a0e363e88f27e9f7798521786723a6a1f -->
 # SAGE Architecture
 
 [한국어](ARCHITECTURE.md) | [Documentation index](README.en.md)
@@ -219,6 +219,29 @@ mistakes, laziness, and drift by an honest host; they are not intended to stop a
 ## Requirement-source and execution-evidence boundaries
 
 The planning interview, Phase 01 and QA retain requirement provenance. Repository observations and unconfirmed assumptions alone are neither approved requirements nor QA oracles. Bundled-runner execution/skipping counts cover configured checks, not acceptance satisfaction. `NO_EVIDENCE` observes zero executions without extending acceptance vocabulary, gates or waivers. Standard, Fast and rework share this interpretation.
+
+## Critical P2 confirmation and final decisions (1.3.11)
+
+New `converge_on: blocking` runs pin internal policy `critical_p2_policy_version: 2` in the
+existing `loop_open` record. Critical P2 is never auto-fixed. After a complete round has no P0/P1
+or other automatic-rework blocker, run one complete confirmation round. A new P0/P1 or other
+rework blocker returns to rework; a new Critical joins the final list without restarting confirmation.
+Ask the user about the remaining list only after
+confirmation. Fast minimum rounds and budgets/caps remain mandatory and never extend automatically.
+
+`critical_prior` and `critical_receipt` in `runtime/review_rounds.py` follow the sidecar's original
+cycle/run, sidecar hash, finding id and claim hash to derive active findings and confirmation
+coverage. An empty discovery list or new-discovery dedup cannot erase an active Critical.
+Defect refutation, reclassification to ordinary P2 and verified fixes retain their respective
+evidence and refutation/verification requirements. This adds no database or separate audit file.
+
+The common `loop_verdict` and locked writers in `runtime/loop_audit.py` validate the same decision;
+audit-only consumers in `sage/ci_authority.py` check it too. Each final decision binds the origin,
+claim and final round hash. Partial decisions leave the remaining ASK open; choosing `fix`
+authorizes rework but is not proof of resolution. Version-absent legacy runs retain immediate ASK,
+and `all` plus all-P2 `severity_block` semantics remain unchanged. Here `runtime/` means
+`scripts/sage_harness/hooks/runtime/`. See [usage](cross-review.en.md) and the
+[verification scope](plan_docs/06/critical-p2-final-review.md).
 
 ## Optional plan-context review (1.3.9)
 

@@ -84,7 +84,7 @@ MESSAGES = {
     "hook.compact.restore": "  Run first: sage context restore --snapshot {path} → read the briefing file it prints.",
     "hook.compact.loop": "- review loop: {run_id} open · run rounds {rounds} · cycle rounds {cycle_rounds}/{cap} · pending: {waiting}",
     "hook.compact.ask_cycle_cap": "ASK CYCLE_CAP (no round before the user decides)",
-    "hook.compact.ask_critical_p2": "ASK CRITICAL_P2 — report critical P2 ({findings}) to the developer and record each with `decide --finding`",
+    "hook.compact.ask_critical_p2": "ASK CRITICAL_P2 — report final pending Critical P2 ({findings}); record each with `decide --finding` and the current next claim token. Partial decisions keep the remaining ASK; compaction grants no approval/fix authority",
     "hook.compact.wait_stop": "STOP {reason} — confirm with sage review-loop next, then close (no more rounds)",
     "hook.compact.ask_none": "none — decide with sage review-loop next",
     "hook.compact.loop_none": "- No open review loop run in this cycle",
@@ -94,6 +94,7 @@ MESSAGES = {
 # 판정 문장이 아니라 그 문장을 **감싸는 조각**이다. message_key 와 섞으면 build-time oracle
 # (core 가 낼 수 있는 key 집합과의 대조)이 조각까지 message_key 로 세어 무너진다.
 FRAGMENTS = {
+    'hook.loop_audit.critical_policy_invalid': 'Run {run_id} has invalid Critical policy/confirmation evidence: {evidence}',
     "hook.overlay_delivery.repair_profile": "[SAGE overlay] {issue}\nIn an external terminal, run `sage generate --kind hook --write --target {target}` in the current project to regenerate the profile artifacts. Preserve the installed host selection; choose both for an installation using both hosts. If render synchronization is then required, run `sage sync-overlays` externally before retrying.",
     "hook.overlay_delivery.repair_render": "[SAGE overlay] {issue}\nRun `sage sync-overlays` in the current project, then retry.",
     "hook.overlay_delivery.repair_upgrade": "[SAGE overlay] {issue}\nLegacy shared guidance was preserved. In an external terminal, run `sage upgrade --apply` in the current project to upgrade CORE and the hook runtime together, then retry.",

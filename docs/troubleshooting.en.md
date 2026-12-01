@@ -1,4 +1,4 @@
-<!-- sage-doc-source: troubleshooting.md sha256:ab341ec25f46cfe275d72ecf34f00a6471b63d3d3d376788a7b67c1d6f963b33 -->
+<!-- sage-doc-source: troubleshooting.md sha256:b8bbca1bf8e6fdc1b4bfd827a4515fa9ed66852f3a4d78d1dc4ec1f08bef23ea -->
 # SAGE Troubleshooting
 
 [한국어](troubleshooting.md) | [Documentation index](README.en.md)
@@ -665,19 +665,52 @@ the early completion close; to stop, `close --result BLOCKED --reason CYCLE_CAP`
 only once the cap is reached — raising it ahead of time would remove the "ask at the cap" contract.
 Runs opened without a cycle before the upgrade are not capped retroactively; `show` lists them apart.
 
-## Rounds and closes are refused before a critical P2 decision (`converge_on: blocking`)
+## Rounds and closes are refused before a final critical P2 decision (`converge_on: blocking`)
 
 ```
-[sage review-loop] Run rl-… has critical P2 finding(s) (F3) awaiting the developer's decision. ...
-[sage review-loop] decide refused: F2 is not a critical P2 awaiting a decision (pending: F3)
+[sage review-loop] Final decision pending (run rl-…, round 2). ...
+[sage review-loop] Decide refused: Policy 2 --claim requires the displayed <claim>@<final-round> token (round prefix minimum 12). Show the current final snapshot and ask again.
 ```
 
-A run opened under `converge_on: blocking` never fixes a critical P2 on its own. When `next` prints
-`NEXT: ASK kind=CRITICAL_P2 findings=…`, report each finding to the developer and record the answer with
-`sage review-loop decide --run-id <id> --finding <id> --claim <hash> --fix|--accept --reason <reason> --decided-by
-<name>`. Until then rounds are refused, and so is every close except `BLOCKED_ARCH` and `BUDGET_TOK`.
-A decision binds to that round's finding text, so if the same critical survives the next round it is
-asked again.
+A run opened under `converge_on: blocking` never fixes a critical P2 on its own. Internal policy 2
+in new CLI runs first resolves P0/P1 and other automatic-rework blockers without requiring interim
+Critical user input. After a complete round with those blockers zero, perform one complete
+confirmation round. New P0/P1 or other blockers during confirmation return to rework; new Critical
+findings join the final list without automatically repeating confirmation. Carry and re-review all
+five origin fields of prior active Critical separately from new-discovery dedup: omissions or an
+empty list are not resolution evidence. Partial lenses, timeout, unexplored areas or pending
+refutation cannot complete confirmation, and Fast minimums still apply.
+
+When `next` prints `NEXT: ASK kind=CRITICAL_P2 findings=…`, report the final list to the developer
+and record each answer with `sage review-loop decide --run-id <id> --finding <id>
+--claim <claimprefix>@<finalroundhashprefix> --fix|--accept --reason <user words> --decided-by <name>`.
+Copy the displayed 12@12 token; the final-round prefix must contain at least 12 characters.
+Decisions bind the exact origin, claim and final round, so stale answers are refused. Partial
+answers keep the remaining ASK open and do not permit arbitrary rounds or approval. Fix authority
+is not resolution evidence and needs independent verification; accept applies only to the same
+origin, claim and impact. Keep the run open before user decisions and do not write
+`Final Status: APPROVED`.
+
+For an actual repair of a carried Critical in policy-2 blocking (excluding all-P2 severity
+blocking), record `status: fixed` rather than `refuted`. The exact origin, claim and impact
+metadata must match the recorded user fix decision. Add `critical_review.resolution` with
+nonempty actual change evidence in `change` and a `verification` array. Each vote needs a unique
+`refuter`, `verdict: verified|unverified|uncertain` and nonempty `reason`. `verified` votes must
+be a strict majority of max(configured refuters, received unique verifiers), with that item's
+`refute_pending: false`. Fix selection, empty evidence, ties or duplicate verifiers are not resolution.
+Terminal `fixed` preserves resolution, verification evidence and the original decision; REFUTE
+votes are not repair verification. Ordinary findings and legacy behavior remain unchanged;
+generic counts conservatively count fixed as surviving until the v2 validator accepts the
+transition. Audit-only approval consumers also recheck the common verdict from the audit prefix
+immediately before close: an APPROVED label or valid hash chain alone cannot bypass blockers.
+An incidental-repair claim alone cannot resolve it automatically. Without exact fix authority,
+preserve the active item for final user judgment, then confirm it with the fixed evidence above.
+
+If a cap is reached before confirmation, report the partial pending inventory and unverified scope,
+then follow the current `next` recommendation's permitted `BLOCKED BUDGET_ITER`/`BLOCKED CYCLE_CAP`
+path. Budgets/caps do not extend automatically. Version-absent legacy runs retain immediate ASK
+and plain claim prefixes (8+ characters), without retroactive conversion. The default `all` and
+all-P2 blocking paths retain their existing rules; no new public configuration is added.
 
 If `round` is refused for breaking the `converge_on: blocking` rules, fix the sidecar — `critical` is
 for P2 only, the category comes from the `critical_p2` list, and dropping a P0/P1/critical finding as

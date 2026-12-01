@@ -1,4 +1,4 @@
-<!-- sage-doc-source: release-readiness.md sha256:bd941f1dbd71c573ac3d28c9a4ed97010db90431ea0903a98464be1c0678c24f -->
+<!-- sage-doc-source: release-readiness.md sha256:7fc64b3c59252ce9336d3ed7e07e7135631f21538c626ada3cbded2064218882 -->
 # Release readiness
 
 This document records **how readiness is decided**, not what it currently is. The current answer
@@ -46,6 +46,11 @@ item at a time.
 `publish` cannot be undone. PyPI will not accept the same version twice, and a tag has already
 spread to other clones. So this check asks not "does it build" but **"does the artifact claim the
 same thing the repository claims"**.
+
+
+## Verification scope for the 1.3.11 Critical P2 change
+
+New blocking runs continue P0/P1 rework and one complete confirmation round before asking for final Critical P2 decisions. Automatic fixes remain forbidden; active origins, evidence, final-snapshot binding, legacy behavior and caps are preserved. The [completion record](plan_docs/06/critical-p2-final-review.md) distinguishes product regressions, focused Windows checks, the Windows Claude P1 flow and the Codex critical-only live-model observation. Keep prior evidence for unchanged payloads separate from CI and package-supply checks of the release commit; release preparation does not require repeating completed model scenarios or the full Windows regression.
 
 ## Platform contract
 

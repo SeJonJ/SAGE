@@ -326,7 +326,8 @@ def _run_open(args):
                              run_id=args.run_id,
                              reviewer_requested=args.reviewer_requested,
                              cycle_stem=stem, lenses=lenses,
-                             fast_minimum_rounds=fast_minimum),
+                             fast_minimum_rounds=fast_minimum,
+                             critical_p2_policy_version=(2 if _cfg_snapshot(root, profile).get("converge_on") == "blocking" else None)),
         language=language_of(args),
     )
     if rid is None:
@@ -400,14 +401,16 @@ def _run_round(args):
         except rounds_mod.SidecarError as exc:
             print(f"[sage review-loop] --findings-file invalid: {exc}", file=sys.stderr)
             return 2
-        if policy["converge_on"] == "blocking":
+        if policy["converge_on"] == "blocking" or any(item["status"] == "fixed" for item in sidecar_doc["findings"]):
             problems = rounds_mod.policy_issues(sidecar_doc, policy)
             if problems:
                 more = "" if len(problems) <= 5 else f"; ... and {len(problems) - 5} more"
                 print(tr(language_of(args), "cli.review_loop.round_policy_invalid",
                          issues="; ".join(problems[:5]) + more), file=sys.stderr)
                 return 2
-        derived = rounds_mod.derive(sidecar_doc)
+        derived = rounds_mod.derive(sidecar_doc, critical_fixed=(
+            policy.get("critical_p2_policy_version") == 2 and policy["converge_on"] == "blocking"
+            and "P2" not in policy["severity_block"]))
         mismatched = [f"--{name.replace('_', '-')}={getattr(args, name)} != {derived[name]}"
                       for name in ("found", "survived", "accepted", "arch")
                       if getattr(args, name) is not None and getattr(args, name) != derived[name]]
@@ -492,6 +495,14 @@ def _run_round(args):
                   file=sys.stderr)
             return 2
         round_receipt = rounds_mod.derive(sidecar_doc)["receipt"]
+        if (policy.get("critical_p2_policy_version") == 2 and policy["converge_on"] == "blocking"
+                and "P2" not in policy["severity_block"]):
+            try:
+                round_receipt = rounds_mod.critical_receipt(records, args.run_id, sidecar_doc,
+                                                          sidecar_ref, policy, lens_receipts)
+            except rounds_mod.SidecarError as exc:
+                print(f"[sage review-loop] critical coverage invalid: {exc}", file=sys.stderr)
+                return 2
     # 작업 트리 식별자는 사이드카와 무관하게 라운드마다 남긴다. 한 라운드라도 빠지면 다음 delta 가
     # 「직전 라운드 대비」가 아니게 된다.
     tree = _round_tree(la, _load_runtime("review_rounds"), root, args.run_id, args.iteration)
@@ -1131,8 +1142,7 @@ def _residual_lines(la, root, last_round):
         where = item["file"] or "-"
         if item["line"]:
             where = f"{where}:{item['line']}"
-        claim = " ".join(item["claim"].split())
-        claim = claim if len(claim) <= 120 else claim[:117] + "..."
+        claim = item["claim"]
         lines.append(f"{item['id']} {item['severity']} {where} — {claim}")
     return lines or ["(no residual finding in the last round sidecar)"]
 
@@ -1248,8 +1258,15 @@ def _run_close(args):
         return 2
     # 크리티컬 P2 결정 전에는 아키텍처·예산 STOP 말고는 닫지 않는다(잠금 안에서도 다시 본다).
     records = la.read_records(root)
-    pending = la.pending_critical(records, args.run_id)
-    if pending and args.reason not in _CLOSE_DURING_CRITICAL:
+    close_policy = la.run_policy(records, args.run_id)
+    v2 = close_policy.get("critical_p2_policy_version") == 2 and "P2" not in close_policy["severity_block"]
+    pending = (la.critical_state(records, args.run_id)["pending"] if v2
+               else la.pending_critical(records, args.run_id))
+    allowed_block = args.result == "BLOCKED" and args.reason in _CLOSE_DURING_CRITICAL
+    if v2 and args.result == "BLOCKED" and args.reason in ("BUDGET_ITER", "CYCLE_CAP"):
+        opened = _open_record(la, root, args.run_id) or {}
+        allowed_block = la.loop_verdict(records, args.run_id, opened.get("cfg") or {}, opened.get("risk"))["reason"] == args.reason
+    if pending and not allowed_block:
         print(tr(language_of(args), "cli.review_loop.close_critical_pending", run_id=args.run_id,
                  findings=", ".join(pending)), file=sys.stderr)
         return 2
@@ -1546,6 +1563,12 @@ def _run_next(args):
              why=render_issue(language_of(args), why)), file=sys.stderr)
     _print_cycle_line(la, root, args.run_id, language_of(args))
     _print_blocking_line(la, root, args.run_id, cfg, risk, language_of(args))
+    if reason != _CRITICAL_REASON and la.run_policy(la.read_records(root), args.run_id).get("critical_p2_policy_version") == 2:
+        partial = la.critical_state(la.read_records(root), args.run_id)
+        if partial.get("listed"):
+            print(tr(language_of(args), "cli.review_loop.critical_progress"), file=sys.stderr)
+        for line in _critical_lines(la, root, args.run_id, partial, include_all=True, language=language_of(args)):
+            print(f"      - {line}", file=sys.stderr)
     if action == "CONTINUE":
         print("NEXT: CONTINUE")
     elif action == "ASK" and reason == _CRITICAL_REASON:
@@ -1553,7 +1576,11 @@ def _run_next(args):
         print(f"NEXT: ASK kind={reason} findings={','.join(critical['pending'])}")
         print(tr(language_of(args), "cli.review_loop.ask_critical_p2", run_id=args.run_id,
                  iteration=critical["iteration"]), file=sys.stderr)
-        for line in _critical_lines(la, root, args.run_id, critical):
+        final_rounds = la.rounds_of(root, args.run_id)
+        if final_rounds:
+            print(tr(language_of(args), "cli.review_loop.critical_final_snapshot",
+                     round_hash=final_rounds[-1]["record_hash"]), file=sys.stderr)
+        for line in _critical_lines(la, root, args.run_id, critical, language=language_of(args)):
             print(f"      - {line}", file=sys.stderr)
     elif action == "ASK":
         cycle = la.run_cycle_state(la.read_records(root), args.run_id) or {}
@@ -1585,9 +1612,11 @@ def _print_blocking_line(la, root, run_id, cfg, risk, language):
           file=sys.stderr)
 
 
-def _critical_lines(la, root, run_id, critical):
+def _critical_lines(la, root, run_id, critical, include_all=False, language=None):
     """결정을 기다리는 크리티컬 지적 한 줄씩. 사이드카를 해시로 읽을 수 없으면 id·분류만."""
     rounds = la.rounds_of(root, run_id)
+    if not rounds and critical.get("source_run_id"):
+        rounds = la.rounds_of(root, critical["source_run_id"])
     ref = rounds[-1].get("sidecar") if rounds else None
     doc = None
     if isinstance(ref, dict):
@@ -1595,20 +1624,44 @@ def _critical_lines(la, root, run_id, critical):
     by_id = {item["id"]: item for item in (doc or {}).get("findings") or []}
     lines = []
     for entry in critical["listed"]:
-        if entry["id"] not in critical["pending"]:
+        if not include_all and entry["id"] not in critical["pending"]:
             continue
         item = by_id.get(entry["id"])
-        claim_tag = f"[claim {entry['claim_sha256'][:12]}]"
+        token = entry['claim_sha256'][:12]
+        if rounds and la.run_policy(la.read_records(root), run_id).get("critical_p2_policy_version") == 2:
+            token += '@' + rounds[-1]['record_hash'][:12]
+        claim_tag = f"[claim {token}]"
         if item is None:
-            lines.append(f"{entry['id']} {claim_tag} P2 {entry.get('category') or '-'} "
-                         "(sidecar unavailable)")
+            lines.append(tr(language, "cli.review_loop.critical_sidecar_unavailable",
+                            finding=entry["id"], token=token, category=entry.get("category") or "-"))
             continue
         where = item["file"] or "-"
         if item["line"]:
             where = f"{where}:{item['line']}"
-        claim = " ".join(item["claim"].split())
-        claim = claim if len(claim) <= 120 else claim[:117] + "..."
+        claim = item["claim"]
         lines.append(f"{entry['id']} {claim_tag} P2 {entry.get('category') or '-'} {where} — {claim}")
+    if rounds:
+        receipt = rounds[-1].get("receipt") or {}
+        inventory = receipt.get("critical_inventory") or {}
+        confirmation = receipt.get("critical_confirmation") or {}
+        for entry in inventory.get("active", []):
+            lines.append(tr(language, "cli.review_loop.critical_active", finding=entry["id"],
+                            origin_run=entry["origin"]["origin_run_id"],
+                            origin_id=entry["origin"]["origin_finding_id"],
+                            cycle_stem=entry["origin"]["cycle_stem"],
+                            sidecar_sha256=entry["origin"]["origin_sidecar_sha256"],
+                            original_claim_sha256=entry["origin"]["original_claim_sha256"],
+                            review=tr(language, "cli.review_loop.critical_review_new" if entry["introduced"]
+                                      else "cli.review_loop.critical_review_carried")))
+        for record in la.read_records(root):
+            for entry in (record.get("receipt") or {}).get("critical_inventory", {}).get("terminal", []):
+                if entry["origin"]["cycle_stem"] == (la._open_record(la.read_records(root), run_id) or {}).get("cycle_stem"):
+                    lines.append(tr(language, "cli.review_loop.critical_history", finding=entry["id"],
+                                    outcome=entry["outcome"], evidence=entry.get("evidence")))
+        if confirmation:
+            lines.append(tr(language, "cli.review_loop.critical_confirmation",
+                            complete=confirmation["complete"], baseline=confirmation["baseline_round_hash"],
+                            unexplored=confirmation["unexplored"], refute_pending=confirmation["refute_pending"]))
     return lines
 
 
@@ -1699,31 +1752,37 @@ def _decide_critical(la, root, args, language):
     records = la.read_records(root)
     problems = []
     if la.run_policy(records, args.run_id)["converge_on"] != "blocking":
-        problems.append("this run was not opened with converge_on: blocking; critical P2 "
-                        "decisions do not apply")
+        problems.append(tr(language, "cli.review_loop.decide_wrong_policy"))
     else:
         # 판정·크리티컬 목록·라운드 해시를 한 번 읽은 같은 레코드에서 만든다. 따로 읽으면 두 시점이 섞인다.
         verdict = la.loop_verdict(records, args.run_id, cfg, risk)
         critical = la.critical_state(records, args.run_id)
         pending = critical["pending"]
         if (verdict["action"], verdict["reason"]) != ("ASK", _CRITICAL_REASON):
-            problems.append(f"next is {verdict['action']} {verdict['reason']}, not ASK "
-                            f"{_CRITICAL_REASON}; nothing to decide")
+            problems.append(tr(language, "cli.review_loop.decide_not_final",
+                               action=verdict["action"], reason=verdict["reason"]))
         elif args.finding not in pending:
-            problems.append(f"{args.finding} is not a critical P2 awaiting a decision "
-                            f"(pending: {', '.join(pending) or '-'})")
+            problems.append(tr(language, "cli.review_loop.decide_not_pending",
+                               finding=args.finding, pending=", ".join(pending) or "-"))
         else:
             # 사용자가 본 `next` 출력의 주장 해시. 그 뒤 같은 id 에 다른 주장이 왔으면 이 답은 그 주장에
             # 대한 답이 아니다.
             shown = next(item for item in critical["listed"] if item["id"] == args.finding)
-            prefix = args.claim.strip().lower()
+            token = args.claim.strip().lower()
+            prefix = token
+            if la.run_policy(records, args.run_id).get("critical_p2_policy_version") == 2:
+                parts = token.split('@')
+                last_hash = [r for r in records if r.get("event") == "round"
+                             and r.get("run_id") == args.run_id][-1]["record_hash"]
+                if len(parts) != 2 or len(parts[-1]) < 12 or not last_hash.startswith(parts[-1]):
+                    problems.append(tr(language, "cli.review_loop.decide_final_token"))
+                prefix = parts[0]
             if len(prefix) < 8 or not shown["claim_sha256"].startswith(prefix):
-                problems.append(f"{args.finding} now has claim {shown['claim_sha256'][:12]}, not "
-                                f"the {args.claim!r} that was shown; show the current finding "
-                                "and ask again")
+                problems.append(tr(language, "cli.review_loop.decide_stale_claim", finding=args.finding,
+                                   claim=shown["claim_sha256"][:12], shown=repr(args.claim)))
     if problems:
         for item in problems:
-            print(f"[sage review-loop] decide refused: {item}", file=sys.stderr)
+            print(tr(language, "cli.review_loop.decide_refused", evidence=item), file=sys.stderr)
         return 2
     # 잠금 안에서 같은 라운드·같은 주장인지 다시 본다. 그 사이 라운드가 바뀌었으면 이 답은 지금 지적에
     # 대한 답이 아니다.

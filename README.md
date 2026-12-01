@@ -23,11 +23,11 @@ AI 에이전트에게 "계획부터 세우고, 위험한 파일은 조심히 다
 
 이 확인들은 AI의 "판단"이 아니라 코드가 "결정론적으로" 검사합니다 — 같은 상황이면 항상 같은 결과가 나오고, 사람이 매번 다시 설명할 필요가 없습니다.
 
-**1.3.9: EGM 계획 맥락 검토.** 명시한 계획·원천을 같은 호스트의 새 맥락에서 한 번 검토하고 사람이 지적을 처분합니다. 기본 OFF이며 Phase05 리뷰를 유지합니다. [사용법](docs/cli-reference.md#구현-전-계획-맥락-검토)·[완료와 검증 범위](docs/plan_docs/06/egm-plan-review.md)를 확인하세요. 1.3.9에 포함됩니다.
+**1.3.11: Critical P2 최종 일괄 판단.** Critical P2를 자동 수정하지 않으면서 P0/P1 재작업과 후속 리뷰를 계속합니다. 자동 재작업 차단이 없는 완전한 라운드 뒤 확인 검토를 한 번 수행하고, 최종 미해결 목록만 사용자에게 묻습니다. 반박으로 기각되거나 일반 P2로 재분류된 지적은 근거와 함께 구분합니다. 예산·라운드 상한·기존 승인 조건은 유지합니다. [리뷰 흐름](docs/cross-review.md)·[검증 범위](docs/plan_docs/06/critical-p2-final-review.md)를 확인하세요.
 
-**1.3.8: 요구사항과 검증 근거.** 요구사항 출처를 계획과 QA에 유지하고, 기대값은 승인된 요구·계약에서 도출합니다. 검증 runner는 실행·생략 범위를 표시하며 0개 실행을 `NO_EVIDENCE`로 구분합니다. exit 0만으로 인수 PASS를 판단하지 않습니다. Windows에서도 지원 경로의 `/` 선언을 인식해 사용자 소유 runner를 강제 재설치에서 보존합니다. [검증과 한계](docs/plan_docs/06/q00-evidence-adoption.md)를 확인하세요.
+패키지를 올린 뒤 `sage upgrade --check`·`sage upgrade --apply`로 프로젝트 자산을 갱신하세요. 새 정책은 신규 `blocking` 리뷰 실행에 적용하며 기존 실행은 원래 정책을 유지합니다.
 
-**1.3.10: 압축 대기 없이 사이클 이어가기.** 정상적인 Phase04 QA가 끝나면 상태를 저장하고 추가 `continue` 입력 없이 독립 리뷰로 진행합니다. 대화 압축은 호스트 런타임에 맡기며, 압축 후에는 진행 중이던 workflow와 저장된 문서를 검증해 이어갑니다. 기존 ASK·차단·승인 경계는 유지합니다. [사용법과 복구 조건](docs/context-recovery.md)·[검증 범위와 한계](docs/plan_docs/06/compact-continuity.md)를 확인하세요.
+이전 주요 변경: [1.3.10 사이클 연속 실행·압축 복구](docs/context-recovery.md), [1.3.9 EGM 계획 맥락 검토](docs/cli-reference.md#구현-전-계획-맥락-검토), [1.3.8 요구사항·검증 근거와 Windows runner 보존](docs/plan_docs/06/q00-evidence-adoption.md).
 
 ## 빠른 시작
 

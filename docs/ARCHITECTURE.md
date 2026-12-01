@@ -197,6 +197,27 @@ Claude에서는 전체 직렬화 결과로 거부될 수 있습니다. 이는 �
 
 계획 인터뷰→Phase 01→QA가 요구 출처를 보존합니다. 저장소 관측·미확인 가정은 단독으로 승인된 요구나 QA 정답이 되지 않습니다. 번들 runner의 실행/생략 집계는 configured check 범위이며 인수 ID 충족을 판정하지 않습니다. `NO_EVIDENCE`는 0개 실행의 관측값으로 기존 acceptance 어휘·gate·waiver를 확장하지 않습니다. Standard·Fast·rework는 같은 검증 해석을 공유합니다.
 
+## Critical P2 확인과 최종 판단 (1.3.11)
+
+신규 `converge_on: blocking` run은 기존 `loop_open`에 내부 정책
+`critical_p2_policy_version: 2`를 고정합니다. Critical P2는 자동 수정하지 않으며, P0/P1 및 다른 자동
+재작업 차단이 0인 완전한 라운드 뒤 확인 라운드를 한 번 수행합니다. 확인에서 새 P0/P1이나 다른
+재작업 차단이 나오면 재작업으로 돌아가고, 새 Critical은 확인 횟수를 늘리지 않고 최종 목록에 합칩니다.
+확인 완료 뒤의 미해결 목록만 사용자에게
+일괄 질문합니다. Fast 최소 라운드와 예산·상한은 유지하며 자동 연장하지 않습니다.
+
+`runtime/review_rounds.py`의 `critical_prior`·`critical_receipt`가 사이드카의 원래 cycle/run,
+sidecar hash, finding id, claim hash를 따라 활성 지적과 확인 coverage를 계산합니다. 빈 발견 목록이나
+새 발견 중복 제거가 이전 활성 Critical을 없애지 못합니다. 결함 기각·일반 P2 재분류·수정 확인은
+각각의 근거와 반박/검증 요건을 기록합니다. 새 DB나 별도 감사 파일은 추가하지 않습니다.
+
+`runtime/loop_audit.py`의 공통 `loop_verdict`와 잠금 안 writer가 같은 판정을 검산하고,
+`sage/ci_authority.py`의 감사 직접 소비도 이를 확인합니다. 최종 결정은 origin·claim·최종 round hash에
+묶입니다. 일부 결정은 나머지 ASK를 유지하고, `fix` 선택은 수정 권한이며 실제 해결 증거가 아닙니다.
+버전 없는 legacy run의 즉시 ASK와 `all`·전 P2 `severity_block` 의미는 바꾸지 않습니다.
+여기서 `runtime/`은 `scripts/sage_harness/hooks/runtime/`입니다. [사용법](cross-review.md)과
+[검증 범위](plan_docs/06/critical-p2-final-review.md)를 함께 확인하세요.
+
 ## 선택형 계획 맥락 검토 (1.3.9)
 
 plan-review는 승인 이전의 보조 판단 경로입니다. sage/plan_review.py가 기존 stem·언어·위험·Fast 해석기를 재사용해 명시 파일의 bytes/hash와 단일 packet을 만들고, sage/commands/plan_review.py가 필수 통제 아래 같은 호스트를 한 번 호출해 결과를 새 JSON에 직접 저장합니다. 공통 peer_process의 기본 Phase05 계약은 유지하며 새 목적의 contract/require_controls만 선택적으로 사용합니다.

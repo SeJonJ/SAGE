@@ -83,9 +83,10 @@ class _Case(unittest.TestCase):
                               text=True, capture_output=True, env=environ, cwd=self.root)
 
     def _open(self):
-        result = self._run("open", "--risk", self.RISK, "--cycle-stem", STEM)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.rid = result.stdout.strip().splitlines()[0]
+        # Characterize the original contract with a version-absent runtime open.
+        # Policy-2 CLI defaults and confirmation are covered by test_critical_p2_final_review.
+        self.rid = la.open_loop(self.root, self.RISK,
+                                cfg=self.profile["pdca"]["review_loop"], cycle_stem=STEM)
         return self.rid
 
     def _round(self, iteration, findings, unexplored=(), closure=()):

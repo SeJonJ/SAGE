@@ -628,18 +628,46 @@ run 은 항상 사이클에 묶입니다. 라운드 상한(`pdca.review_loop.max
 두면 「상한에서 묻는다」는 계약이 사라지기 때문입니다. 업그레이드 전에 사이클 없이 열린 run 은 상한을
 소급 적용하지 않고 `show` 에 따로 표시합니다.
 
-## 크리티컬 P2 결정 전이라 라운드·종료가 거부됨 (`converge_on: blocking`)
+## 크리티컬 P2 최종 결정 전이라 라운드·종료가 거부됨 (`converge_on: blocking`)
 
 ```
-[sage review-loop] run rl-… 의 크리티컬 P2(F3)가 개발자 결정을 기다립니다. ...
-[sage review-loop] decide refused: F2 is not a critical P2 awaiting a decision (pending: F3)
+[sage review-loop] 최종 판단 대기(run rl-…, 라운드 2). ...
+[sage review-loop] 결정 거부: 정책2 --claim은 현재 표시된 <claim>@<final-round> 토큰이 필요합니다(round prefix 최소 12). 현재 최종 snapshot을 보여 주고 다시 판단받으세요.
 ```
 
-`converge_on: blocking` 으로 연 run 은 크리티컬 P2 를 자동으로 고치지 않습니다. `next` 가 `NEXT: ASK
-kind=CRITICAL_P2 findings=…` 를 내면 지적마다 개발자에게 보고하고 `sage review-loop decide --run-id <id>
---finding <id> --claim <hash> --fix|--accept --reason <사유> --decided-by <이름>` 으로 기록하십시오. 그 전에는 라운드도,
-`BLOCKED_ARCH`·`BUDGET_TOK` 외의 종료도 거부됩니다. 결정은 그 라운드의 지적 내용에 묶여서, 다음 라운드에
-같은 크리티컬이 다시 살아남으면 다시 묻습니다.
+`converge_on: blocking`으로 연 run은 크리티컬 P2를 자동으로 고치지 않습니다. 신규 CLI run의 내부
+정책2에서는 P0/P1과 다른 자동 재작업 차단을 먼저 해결하며 중간 Critical 사용자 응답을 요구하지 않습니다.
+그 차단이 0인 완전한 라운드 뒤 완전한 확인 라운드 1회를 수행합니다. 확인 중 새 P0/P1이나 다른 차단이
+발생하면 재작업으로 돌아가고, 새 Critical만 발견되면 최종 목록에 추가하며 확인을 자동 반복하지 않습니다.
+이전 활성 Critical은 새 발견 dedup과 별도로 origin 5필드를 이월·재검토해야 하며, 누락·빈 목록은 해결
+증거가 아닙니다. 렌즈 부분 완료·timeout·미탐색·반박 미결은 확인 완료가 아니며 Fast 하한도 유지됩니다.
+
+`next`가 `NEXT: ASK kind=CRITICAL_P2 findings=…`를 내면 최종 목록을 개발자에게 보고하고
+`sage review-loop decide --run-id <id> --finding <id> --claim <claimprefix>@<finalroundhashprefix>
+--fix|--accept --reason <사용자 원문> --decided-by <이름>`으로 항목마다 기록하십시오. 표시된 12@12
+토큰을 복사하며 final round prefix는 최소 12자여야 합니다. 결정은 정확한 origin·주장·최종 round에
+결속되어 stale 답변은 거부됩니다. 부분 결정은 나머지 ASK를 유지하며 임의 다음 라운드·승인을 열지
+않습니다. fix 권한은 해결 증거가 아니므로 독립 재검증이 필요하고, accept는 같은 origin·주장·영향에만
+적용됩니다. 사용자 결정 전에는 run을 열린 상태로 두고 `Final Status: APPROVED`를 쓰지 마십시오.
+
+정책2 blocking의 이월 Critical(P2 전체 차단 경로 제외)을 실제 수정한 경우에는 `refuted` 대신
+`status: fixed`로 기록합니다. 정확한 origin·주장·영향 메타와 사용자 fix 결정이 일치해야 하며,
+`critical_review.resolution`에 비어 있지 않은 실제 변경 근거 `change`와 검증 배열 `verification`을
+넣습니다. 검증 항목은 고유 `refuter`, `verdict: verified|unverified|uncertain`, 비어 있지 않은 `reason`이며,
+`verified`가 max(설정 refuters 수, 도착한 고유 검증자 수)의 엄격 과반이며 해당 지적의
+`refute_pending: false`여야 합니다.
+fix 선택·빈 근거·동률·중복 검증자는 해결이 아닙니다. terminal `fixed`는 resolution·검증 근거·원 결정을
+보존하며 REFUTE 표를 수정확인으로 재해석하지 않습니다. 일반 finding/legacy 동작은 유지하고 일반 개수
+산출은 fixed를 보수적으로 생존으로 셉니다. 검증된 v2 전이만 이를 제외합니다. 감사-only 승인 소비자도
+close 직전 감사 prefix의 공통 verdict를 재검산하므로 APPROVED 표기나 정상 hash chain만으로 차단을
+우회할 수 없습니다.
+부수효과로 해결됐다는 설명만으로는 자동 해소하지 않습니다. 정확한 fix 권한이 없으면 활성 목록에
+보존하고 최종 사용자 판단 뒤 위 fixed 근거로 확인합니다.
+
+확인 전 상한에 닿으면 미해결 부분 목록과 미검증 범위를 보고하고 현재 `next`의 허용된
+`BLOCKED BUDGET_ITER`/`BLOCKED CYCLE_CAP` 경로를 따르십시오. 예산·상한은 자동 연장하지 않습니다.
+버전 없는 legacy run은 기존 즉시 ASK·plain claim prefix(8자 이상)를 유지하며 소급 변환하지 않습니다.
+기본 `all`과 전 P2 차단 경로는 기존 규칙을 유지하며 새 공개 설정은 없습니다.
 
 `round` 가 `converge_on: blocking 규칙을 어깁니다` 로 거부되면 사이드카를 고치십시오 — `critical` 은 P2
 에만, 분류는 `critical_p2` 목록 안에서, P0·P1·크리티컬 지적을 `out_of_scope_preexisting` 으로 버리려면

@@ -1,4 +1,4 @@
-<!-- sage-doc-source: README.md sha256:69daab4df67494fd608553f743dd7123e162525474ff6e3152430240e83bf155 -->
+<!-- sage-doc-source: README.md sha256:3c6fa722fd8d5d6448bd8fb303d03171a52728688c075eee3acdbb2cb88fb176 -->
 # SAGE - System for Agentic Governance & Engineering
 
 [한국어](README.md)
@@ -23,11 +23,11 @@ Telling an agent "plan first, be careful with risky files, always get a review" 
 
 These checks are not the AI's "judgment" — they are code that decides **deterministically**. The same situation always produces the same result, so nobody has to re-explain the rules.
 
-**1.3.9: EGM-inspired plan-context review.** Review explicit plans and sources once in a fresh process of the same host, then let a human disposition findings. Default OFF; Phase05 remains required. See [usage](docs/cli-reference.en.md#preimplementation-plan-context-review) and [completion evidence](docs/plan_docs/06/egm-plan-review.md). Available in 1.3.9.
+**1.3.11: one final decision on Critical P2 findings.** Critical P2 is never automatically fixed. P0/P1 rework and review continue, followed by one complete confirmation round once automatic-rework blockers are clear. Only the final unresolved list asks for a user decision; evidenced refutation and reclassification remain visible. Budgets, round caps and approval requirements stay in force. See [review flow](docs/cross-review.en.md) and [verification scope](docs/plan_docs/06/critical-p2-final-review.md).
 
-**1.3.8: requirements and verification evidence.** Preserve requirement sources through planning and QA, and derive expected results from approved requirements and contracts. The runner reports executed/skipped scope and uses `NO_EVIDENCE` when no check runs; exit 0 alone is not acceptance PASS. On Windows, portable `/` declarations for the supported paths now preserve project-owned runners during force installation. See [verification and limits](docs/plan_docs/06/q00-evidence-adoption.md).
+After upgrading the package, run `sage upgrade --check` and `sage upgrade --apply` to refresh project assets. The new policy applies to newly opened `blocking` review runs; existing runs retain their original policy.
 
-**1.3.10: continue cycles without a compaction wait.** After valid Phase04 QA, preserve state and enter independent review without another `continue` message. The host runtime controls compaction; recovery verifies the active workflow and saved documents before resuming. Existing ASK, blocking and approval boundaries remain. See [usage and recovery conditions](docs/context-recovery.en.md) and [verification scope and limits](docs/plan_docs/06/compact-continuity.md).
+Earlier highlights: [1.3.10 cycle continuity and compaction recovery](docs/context-recovery.en.md), [1.3.9 EGM plan-context review](docs/cli-reference.en.md#preimplementation-plan-context-review), and [1.3.8 requirements, verification evidence and Windows runner preservation](docs/plan_docs/06/q00-evidence-adoption.md).
 
 ## Quickstart
 

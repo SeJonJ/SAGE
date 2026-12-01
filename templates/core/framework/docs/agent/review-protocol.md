@@ -150,18 +150,50 @@ across every run of the cycle — default L3 5 · L2 3):
    (user-authorized early completion, also allowed at BUDGET_ITER) or stop (BLOCKED(CYCLE_CAP)).
    Each round's findings are recorded as a sidecar (`round --findings-file`, schema
    `sage.review-round/1`, kept under `.sage/review-rounds/`); the audit stores its sha256, the
-   derived counts and receipt, and the working-tree delta since the previous round.
+   derived counts and receipt, and the working-tree delta since the previous round. Pass
+   `--lens-receipts` for the configured lenses actually completed; missing coverage cannot
+   establish policy-2 confirmation.
    **Blocking convergence** (`converge_on: blocking`, opt-in, read from the run's open
-   snapshot): after the budget check, an undecided critical P2 in the last round →
-   **ASK(CRITICAL_P2)** — the developer decides each finding (`decide --finding <id> --claim <hash>
-   --fix|--accept`, bound to that round's finding text), and no round or close (other than
-   BLOCKED_ARCH / BUDGET_TOK) is recorded until then. "Converged" becomes: blocking findings
+   snapshot): Critical P2 is never auto-fixed. New blocking CLI runs pin internal policy 2:
+   continue P0/P1 and other automatic-rework blockers without a Critical user-response gate.
+   After a complete round with those blockers zero and only Critical pending, perform one
+   complete confirmation round. New P0/P1/other blockers return to rework; new Critical joins
+   the final list without restarting confirmation. Dedup is only for new discovery: explicitly
+   carry/review every active Critical's five-field origin in `critical_review`; missing/empty/
+   counts-only coverage cannot delete it. `critical_inventory.active` and this round's `terminal`
+   transitions preserve history; refutation/reclassification require evidenced strict majorities.
+   Partial lenses, timeout, unexplored or pending refutation are not confirmation. Preserve Fast
+   minimums and caps. Before confirmation, cap/budget exits report a partial inventory and
+   unverified areas; BLOCKED BUDGET_ITER/CYCLE_CAP remains possible, without automatic extension.
+   Only then **ASK(CRITICAL_P2)** with the final snapshot, origin, claim/category/location/impact/
+   fix scope, first/follow-up review and terminal history. Keep the run open and not APPROVED.
+   Record actual per-item answers using `decide --finding <id>
+   --claim <claimprefix>@<finalroundhashprefix> --fix|--accept` (displayed 12@12; round prefix
+   minimum 12). Partial answers keep remaining items at ASK and prohibit another round/approval.
+   `fix` needs independent closure verification; `accept` applies only to the same origin/claim/
+   impact and preserves user words/decision round across runs. Changed impact needs new judgment.
+   Only carried Critical in policy-2 blocking without all-P2 severity blocking may use
+   `status: fixed`: exact origin/claim/impact and recorded user fix authority, plus `critical_review.resolution`
+   with nonempty actual-change `change` and `verification` votes (`refuter`, unique; `verdict:
+   verified|unverified|uncertain`; nonempty `reason`). Verified votes must be a strict majority
+   of max(configured refuters, received unique verifiers), with that item's `refute_pending: false`. Preserve
+   terminal `fixed`, resolution/evidence and original decision; repaired is not `refuted` and
+   REFUTE votes do not stand in for verification. Incidental-repair claims without exact fix
+   authority remain active for final user judgment. General/legacy behavior is unchanged; generic
+   counts conservatively retain fixed until v2 validation. Audit-only close consumers recheck
+   the common verdict on the prefix immediately before close; an APPROVED label/hash chain
+   alone cannot bypass blockers.
+   Legacy version-absent runs keep immediate ASK/plain claim prefixes (8+); never rewrite audits.
+   No new public option/command. `all` and all-P2 blocking retain existing behavior. Compaction
+   resumes the common `loop_verdict`, without duplicate runs or invented authority.
+   "Converged" becomes: blocking findings
    (P0/P1 and other severity_block survivors + undecided or fix-decided critical P2) = 0, no pending refutation,
    no unexplored lens, and a sidecar receipt. With survivors left that is
    APPROVED(**CONVERGED_RESIDUAL**), recorded as reduced assurance `REDUCED_BY_POLICY`; Phase 05
    and 06 carry the same four markers as an early completion, with that value. A loop bound to a
    Fast run keeps going until the Fast minimum rounds even when it converged earlier.
-5. **REWORK + re-validate** — `within_design` survivors are reworked within the approved
+5. **REWORK + re-validate** — exclude Critical without the user's exact recorded `fix`
+   authorization. The remaining `within_design` survivors are reworked within the approved
    design; executed checks in `verify-changes.sh` and `sage validate` must PASS before
    the next round. Command or validation failure retains the existing retry rule. Under
    blocking convergence a non-blocking survivor is fixed only locally (no new state, lock,

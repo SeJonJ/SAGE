@@ -1,4 +1,4 @@
-<!-- sage-doc-source: cli-reference.md sha256:0f740bd0b9930579316d051ceffccd1dd54eac22b504fa9599cef7c7d51d4be1 -->
+<!-- sage-doc-source: cli-reference.md sha256:3a50f127ec060f634028c4f742a009d6fd485be6f3ddeaee624cf593a72eb045 -->
 # SAGE CLI Reference
 
 [한국어](cli-reference.md) | [Documentation index](README.en.md) | Run `sage <command> --help` for
@@ -454,15 +454,30 @@ switching. Close normally with `fast-cycle close` before `cycle clear`; abandon 
 | `sage review-loop open [--cycle-stem S --lenses CSV]` | Start a review loop. A run is always bound to a cycle — without `--cycle-stem` the declared cycle (`SAGE_CYCLE_STEM` > `.sage/cycle.json`) is used, and the open is refused when none resolves. Fast binds exact stem and lenses |
 | `sage review-loop round --findings-file FILE [--tokens N --peer-tokens "<REVIEWER_TOKENS value>"]` | Record the round sidecar (`sage.review-round/1`: verbatim findings, sources, refutation reasons, dispositions). Counts and the severity receipt are derived from it; its sha256 and the working-tree delta since the previous round are recorded too |
 | `sage review-loop round [... --lens-receipts CSV] [--survived-by-severity P0=N,P1=N,P2=N,P3=N] [--peer-tokens "<REVIEWER_TOKENS value>"]` | Record counts by hand without a sidecar (`sidecar: absent`): findings, rebuttals, fixes, Fast lens receipts, the per-severity residual receipt, and the reviewer's measured usage. The working-tree id and the delta since the previous round are recorded with or without a sidecar |
-| `sage review-loop next` | Produce a deterministic continue, stop, or ask recommendation. When the cycle's rounds reach `max_cycle_rounds` it prints `NEXT: ASK kind=CYCLE_CAP`; on a `converge_on: blocking` run with an undecided critical P2 it prints `NEXT: ASK kind=CRITICAL_P2 findings=<ids>` |
+| `sage review-loop next` | Produce a deterministic continue, stop, or ask recommendation. When the cycle's rounds reach `max_cycle_rounds` it prints `NEXT: ASK kind=CYCLE_CAP`; on a policy-2 `converge_on: blocking` run after one complete confirmation and the Fast minimum with an undecided critical P2 it prints `NEXT: ASK kind=CRITICAL_P2 findings=<ids>` |
 | `sage review-loop decide --run-id ID --cycle continue --extend N --reason R --decided-by W` | Record the user's "continue" at the cycle cap in the audit and raise the cap by N rounds |
-| `sage review-loop decide --run-id ID --finding F [--claim H] --fix\|--accept --reason R --decided-by W` | Record the developer's decision on one critical P2 (fix or accept as residual), bound to that round's finding text (claim hash). `--claim` is the leading part of the claim hash `next` showed; the decision is refused if the claim changed since |
+| `sage review-loop decide --run-id ID --finding F [--claim H] --fix\|--accept --reason R --decided-by W` | Record the developer's decision on one critical P2 (fix or accept as residual), bound to that round's finding text (claim hash). Policy 2 `--claim` copies the displayed `<claimprefix>@<finalroundhashprefix>` (12@12; round minimum 12); stale final snapshots are refused. Legacy retains plain prefixes (8+) |
 | `sage review-loop ledger add\|show\|render [--cycle-stem S]` | Cycle carry-over ledger. `add` records out-of-scope decisions and known pre-existing defects; `render` prints the packet's "Decisions and residuals" section |
 | `sage review-loop close` | Close the loop with `--result APPROVED|BLOCKED`. Stopping at the cycle cap is `--result BLOCKED --reason CYCLE_CAP` |
 | `sage review-loop close --reason USER_AUTHORIZED_EARLY --authorization-reason R --confirmed-by W --confirm USER_AUTHORIZED_EARLY` | Close before convergence on an explicit user authorization (reduced-assurance markers required) |
 | `sage review-loop close --result APPROVED --reason CONVERGED_RESIDUAL --iterations N` | Approve a `converge_on: blocking` run once no blocking finding is left and only non-blocking residuals survive. Reduced assurance `REDUCED_BY_POLICY` (markers required) |
 | `sage retro --feature STEM` | Generate a completed-cycle retrospective note and distillation input |
 | `sage retro --check NOTE` | Verify that a retrospective note is not an untouched template |
+
+For an actual repair of a carried Critical in policy-2 blocking (excluding all-P2 severity
+blocking), record `status: fixed` rather than `refuted`. The exact origin, claim and impact
+metadata must match the recorded user fix decision. Add `critical_review.resolution` with
+nonempty actual change evidence in `change` and a `verification` array. Each vote needs a unique
+`refuter`, `verdict: verified|unverified|uncertain` and nonempty `reason`. `verified` votes must
+be a strict majority of max(configured refuters, received unique verifiers), with that item's
+`refute_pending: false`. Fix selection, empty evidence, ties or duplicate verifiers are not resolution.
+Terminal `fixed` preserves resolution, verification evidence and the original decision; REFUTE
+votes are not repair verification. Ordinary findings and legacy behavior remain unchanged;
+generic counts conservatively count fixed as surviving until the v2 validator accepts the
+transition. Audit-only approval consumers also recheck the common verdict from the audit prefix
+immediately before close: an APPROVED label or valid hash chain alone cannot bypass blockers.
+An incidental-repair claim alone cannot resolve it automatically. Without exact fix authority,
+preserve the active item for final user judgment, then confirm it with the fixed evidence above.
 
 The reviewer's `REVIEWER_*` output lines, handling per failure reason, and how to record usage are
 in [Cross review](cross-review.en.md).

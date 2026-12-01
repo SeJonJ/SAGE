@@ -641,7 +641,7 @@ class TestReviewLoopDisplayLanguage(unittest.TestCase):
         vault = tempfile.mkdtemp()
         self._profile("project:\n  name: demoapp\n"
                       "pdca:\n  review_loop: { enabled: true }\n"
-                      f"knowledge_capture:\n  vault_path: \"{vault}\"\n"
+                      f"knowledge_capture:\n  vault_path: {json.dumps(vault)}\n"
                       "  note_convention: { folder: wiki }\n")
         rid = self._open()
         self._round(rid, survived=1)

@@ -3,6 +3,12 @@
 이 디렉터리는 개발 당시의 계획과 실행 근거를 보존합니다. 과거 기록의 `COMPLETE`나 `APPROVED`를
 다른 제품 hash의 승인으로 옮겨 쓰지 않습니다.
 
+## 1.3.11 Critical P2 최종 일괄 판단
+
+[00](00/critical-p2-final-review.md) → [01](01/critical-p2-final-review.md) → [02](02/critical-p2-final-review.md) → [03](03/critical-p2-final-review.md) → [04](04/critical-p2-final-review.md) → [05](05/critical-p2-final-review.md) → [06](06/critical-p2-final-review.md).
+
+신규 blocking run에서 Critical 자동 수정 금지·활성 origin 이월을 유지하며 P0/P1 해결 뒤 완전 확인1회→최종 미해결 일괄 판단으로 진행합니다. 기존 제품 회귀·독립 검토, Windows 관련 선별 검증, Claude P1 흐름과 Codex Critical-only 핵심 실제 모델 관찰을 구분해 보존했습니다. Phase06 종료와 현재 PR CI·병합·릴리스 상태는 서로 다른 근거입니다.
+
 ## 1.3.10 연속 실행·압축 복구
 
 [완료·검증 범위](06/compact-continuity.md)는 #46의 정상 Phase04→05 대기 제거, snapshot 검증 후 현재 workflow 복구, macOS·Windows의 한정 native 관측과 잔여를 기록합니다. Windows 예제의 독립 리뷰 APPROVED는 SAGE 엔진이나 릴리스 승인이 아닙니다.
