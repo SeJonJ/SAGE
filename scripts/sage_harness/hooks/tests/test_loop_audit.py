@@ -109,14 +109,14 @@ class TestLoopAudit(unittest.TestCase):
         la.close_loop(self.tmp, r1, result="APPROVED", reason="CONVERGED", iterations=1, now=2)
         s = la.audit_summary(self.tmp)
         self.assertTrue(s["has_any_records"])
-        self.assertEqual(s["runs"]["run-a"], {"closed": True, "result": "APPROVED", "clean": True,
+        self.assertEqual(s["runs"]["run-a"], {"closed": True, "result": "APPROVED", "terminal_contract_issues": [], "clean": True,
                                               "seq_ok": True, "chain_ok": True, "reviewer_requested": None,
                                               "reviewer_actual": None, "degraded": False,
                                               "close_reason": "CONVERGED", "review_assurance": None,
                                               "completed_rounds": None,
                                               "configured_max_iterations": None,
                                               "survived_by_severity": None})
-        self.assertEqual(s["runs"]["run-b"], {"closed": False, "result": None, "clean": True,
+        self.assertEqual(s["runs"]["run-b"], {"closed": False, "result": None, "terminal_contract_issues": [], "clean": True,
                                               "seq_ok": True, "chain_ok": True, "reviewer_requested": None,
                                               "reviewer_actual": None, "degraded": False,
                                               "close_reason": None, "review_assurance": None,
@@ -128,7 +128,7 @@ class TestLoopAudit(unittest.TestCase):
         r = la.open_loop(self.tmp, "L3", run_id="run-x", now=0)
         la.close_loop(self.tmp, r, result="BLOCKED", reason="BUDGET_ITER", iterations=3, now=1)
         self.assertEqual(la.audit_summary(self.tmp)["runs"]["run-x"],
-                         {"closed": True, "result": "BLOCKED", "clean": True, "seq_ok": True, "chain_ok": True,
+                         {"closed": True, "result": "BLOCKED", "terminal_contract_issues": [], "clean": True, "seq_ok": True, "chain_ok": True,
                           "reviewer_requested": None, "reviewer_actual": None, "degraded": False,
                           "close_reason": "BUDGET_ITER", "review_assurance": None,
                           "completed_rounds": None, "configured_max_iterations": None,

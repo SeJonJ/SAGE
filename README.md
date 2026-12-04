@@ -23,11 +23,10 @@ AI 에이전트에게 "계획부터 세우고, 위험한 파일은 조심히 다
 
 이 확인들은 AI의 "판단"이 아니라 코드가 "결정론적으로" 검사합니다 — 같은 상황이면 항상 같은 결과가 나오고, 사람이 매번 다시 설명할 필요가 없습니다.
 
-**1.3.11: Critical P2 최종 일괄 판단.** Critical P2를 자동 수정하지 않으면서 P0/P1 재작업과 후속 리뷰를 계속합니다. 자동 재작업 차단이 없는 완전한 라운드 뒤 확인 검토를 한 번 수행하고, 최종 미해결 목록만 사용자에게 묻습니다. 반박으로 기각되거나 일반 P2로 재분류된 지적은 근거와 함께 구분합니다. 예산·라운드 상한·기존 승인 조건은 유지합니다. [리뷰 흐름](docs/cross-review.md)·[검증 범위](docs/plan_docs/06/critical-p2-final-review.md)를 확인하세요.
+**1.3.12: 리뷰를 정상적으로 종료하거나 명시적으로 중단합니다.** 부분 렌즈·미탐색으로 반복 상한에 도달한 정책2 리뷰는 권고한 `BLOCKED/BUDGET_ITER`로 닫을 수 있습니다. `sage review-loop abort`는 승인이 아닌 사용자 중단을 기록하며 지적·사용량·사이클 한도를 보존합니다. Fast는 열린 리뷰를 먼저 중단한 뒤 종료합니다. [리뷰 흐름](docs/cross-review.md)·[검증 범위](docs/plan_docs/06/review-termination-abort.md)를 확인하세요.
 
-패키지를 올린 뒤 `sage upgrade --check`·`sage upgrade --apply`로 프로젝트 자산을 갱신하세요. 새 정책은 신규 `blocking` 리뷰 실행에 적용하며 기존 실행은 원래 정책을 유지합니다.
-
-이전 주요 변경: [1.3.10 사이클 연속 실행·압축 복구](docs/context-recovery.md), [1.3.9 EGM 계획 맥락 검토](docs/cli-reference.md#구현-전-계획-맥락-검토), [1.3.8 요구사항·검증 근거와 Windows runner 보존](docs/plan_docs/06/q00-evidence-adoption.md).
+패키지를 올린 뒤 `sage upgrade --check`·`sage upgrade --apply`로 프로젝트 자산도 갱신하세요. 구형·부분 runtime은 새 중단 기록을 거부합니다. `USER_STOPPED` 이력을 구형 reader로 계속 운영하지 마세요.
+이전 주요 변경: [1.3.11 Critical P2 최종 일괄 판단](docs/plan_docs/06/critical-p2-final-review.md), [1.3.10 사이클 연속 실행·압축 복구](docs/context-recovery.md), [1.3.9 EGM 계획 맥락 검토](docs/cli-reference.md#구현-전-계획-맥락-검토), [1.3.8 요구사항·검증 근거와 Windows runner 보존](docs/plan_docs/06/q00-evidence-adoption.md).
 
 ## 빠른 시작
 
@@ -74,6 +73,7 @@ sage validate --kind all
 |---|---|
 | 지금 프로젝트에서 SAGE를 쓸 수 있는지 확인 | `sage status` |
 | 특정 경로가 왜 차단되는지 확인 | `sage explain --path PATH` |
+| 리뷰를 승인 없이 명시적으로 중단 | `sage review-loop abort` |
 | 리뷰·우회·유예 감사 기록 조회 | `sage audit show` |
 | 정의와 생성 자산의 무결성 검사 | `sage validate --kind all` |
 | 공유 지침과 개인 지침을 분리·검사 | `sage overlay-local --kind agent --id reviewer` |

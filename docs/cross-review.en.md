@@ -1,4 +1,4 @@
-<!-- sage-doc-source: cross-review.md sha256:c5e5b2422b8de4c93194da2369c1bf26631742e0951e35f6e969c7739f151aa7 -->
+<!-- sage-doc-source: cross-review.md sha256:8f07edb0b530a087366a5b91553889914e247ef89ac11c5a2c417b572ca220b2 -->
 # Phase 05 Review: Single Review and Cross Review
 
 [한국어](cross-review.md) | [Documentation index](README.en.md)
@@ -236,3 +236,17 @@ Include each command, exit code, short observed output, executed/skipped scope, 
 ## Separate preimplementation aid (1.3.9)
 
 sage plan-review optionally reviews explicit plans and sources in a fresh process of the same host before implementation. It defaults OFF and uses neither cross_model policy nor Phase05 reviewer overlays. It does not retry uncontrolled when required controls are unavailable. COMPLETE is process completion, not human plan approval or a Phase05 result. See [CLI usage](cli-reference.en.md#preimplementation-plan-context-review) and [development evidence](plan_docs/06/egm-plan-review.md). This section does not change existing Phase05 behavior in published1.3.8.
+
+## Stopping reviews and recovering existing runs
+
+When the user explicitly requests a stop, use:
+
+```sh
+sage review-loop abort --run-id <id> --reason 'the user supplied reason' --confirmed-by '<confirmer>' --confirm USER_STOPPED
+```
+
+`BLOCKED/USER_STOPPED` is not approval. It permits a zero-round, CONTINUE, ASK or pending STOP run, but refuses a damaged audit or an already closed run. It preserves rounds, tokens, unresolved Critical origins and cycle usage. The confirmer is a local self-assertion, not authenticated identity. Agents must not invent user intent or a confirmer.
+
+Effective policy2 uses run-open configuration for both next and close. Valid incomplete lens/unexplored evidence at the iteration ceiling can close `BLOCKED/BUDGET_ITER`; missing evidence does not grant approval or extend a ceiling. A Fast review open requires explicit `--lenses` matching the active Fast run. Both Fast abort and normal close refuse live same-cycle reviews: stop each review explicitly first, then retry the Fast command. There is no automatic two-file terminal transaction.
+
+Upgrade the package and project assets together: inspect `sage upgrade --check`, then use `sage upgrade --apply`. Both the CLI and public abort writer refuse old or partially installed active runtimes. USER_STOPPED histories are incompatible with older readers. Finish the affected stem with the new assets or restore those assets after rollback; never delete historical audit lines to satisfy an old reader.

@@ -100,9 +100,7 @@ def _latest_snapshot(root, stem, order):
 
 
 def _open_runs(records):
-    closed = {r.get("run_id") for r in records if r.get("event") == "loop_close"}
-    return [r for r in records
-            if r.get("event") == "loop_open" and r.get("run_id") not in closed]
+    return loop_audit._live_review_opens(records)
 
 
 def _declaration_problem(error):

@@ -9,6 +9,8 @@ argparse 로 강제한다(라이브러리는 permissive recorder).
 이 CLI 는 advisory 기록만(루프 자체를 강제하지 않음, 설계 §8 advisory-first).
 """
 import os
+import argparse
+import json
 import sys
 import re
 import glob
@@ -126,7 +128,11 @@ def register(sub, context):
     pc = sp.add_parser("close", help=tr(context, "cli.review_loop.close"))
     pc.add_argument("--run-id", required=True)
     pc.add_argument("--result", required=True, choices=["APPROVED", "BLOCKED"])
-    pc.add_argument("--reason", required=True,
+    def _close_reason(value):
+        if value == "USER_STOPPED":
+            raise argparse.ArgumentTypeError(tr(context, "cli.review_loop.use_abort"))
+        return value
+    pc.add_argument("--reason", required=True, type=_close_reason,
                     choices=sorted(_APPROVED_REASONS | _BLOCKED_REASONS))
     pc.add_argument("--iterations", required=True, type=_nonneg)
     pc.add_argument("--reviewer-actual", default=None,
@@ -139,6 +145,14 @@ def register(sub, context):
                     help=tr(context, "cli.review_loop.confirm"))
     pc.add_argument("--root", default=None)
     pc.set_defaults(func=_run_close)
+
+    pa = sp.add_parser("abort", help=tr(context, "cli.review_loop.abort"))
+    pa.add_argument("--run-id", required=True)
+    pa.add_argument("--reason", required=True)
+    pa.add_argument("--confirmed-by", required=True)
+    pa.add_argument("--confirm", required=True, choices=["USER_STOPPED"])
+    pa.add_argument("--root", default=None)
+    pa.set_defaults(func=_run_abort)
 
     ps = sp.add_parser("show", help=tr(context, "cli.review_loop.show"))
     ps.add_argument("--run-id", default=None, help=tr(context, "cli.review_loop.run_id_2"))
@@ -319,7 +333,12 @@ def _run_open(args):
     stem = _open_cycle_stem(root, args.cycle_stem, language_of(args))
     if stem is None:
         return 2
-    fast_minimum = _fast_minimum_rounds(root, stem)
+    try:
+        fast_state = la._fast_open_context(root, stem)
+    except la.AuditWriteError as exc:
+        print("[sage review-loop] open refused: " + str(exc), file=sys.stderr)
+        return 2
+    fast_minimum = fast_state["minimum_rounds"] if fast_state else None
     rid = _write_audit(
         la,
         lambda: la.open_loop(root, args.risk, cfg=_cfg_snapshot(root, profile),
@@ -327,6 +346,7 @@ def _run_open(args):
                              reviewer_requested=args.reviewer_requested,
                              cycle_stem=stem, lenses=lenses,
                              fast_minimum_rounds=fast_minimum,
+                             expected_fast_run_id=fast_state["run_id"] if fast_state else None,
                              critical_p2_policy_version=(2 if _cfg_snapshot(root, profile).get("converge_on") == "blocking" else None)),
         language=language_of(args),
     )
@@ -346,23 +366,8 @@ def _fast_cycle_audit():
 
 
 def _fast_minimum_rounds(root, stem):
-    """같은 사이클의 살아 있는 Fast run 이 정확히 하나면 그 최소 라운드. 아니면 None.
-
-    Loop 가 이 값보다 먼저 수렴해 승인으로 닫히면 `sage fast-cycle review` 가 거부하는데, 닫힌
-    run 에는 라운드를 더 붙일 수 없다. open 시점에 적어 두면 `next` 가 그 전까지 계속을 권한다.
-    Fast 를 쓰지 않는 프로젝트가 대부분이라 읽기 실패는 「없음」으로 둔다.
-    """
-    try:
-        runs = _fast_cycle_audit().audit_summary(root).get("runs") or {}
-    except Exception:  # noqa: BLE001 - Fast 미사용·감사 없음은 정상
-        return None
-    live = [state for state in runs.values()
-            if state.get("cycle_stem") == stem and not state.get("terminal")
-            and state.get("clean") is not False]
-    if len(live) != 1:
-        return None
-    value = live[0].get("minimum_rounds")
-    return value if type(value) is int and value > 0 else None
+    state = _load_loop_audit()._fast_open_context(root, stem)
+    return state["minimum_rounds"] if state else None
 
 
 def _run_round(args):
@@ -740,6 +745,8 @@ def _termination_discrepancies(la, root, run_id, result, reason, iterations, cfg
     검산 결과는 언어 중립 진단이다 — 여기서 문장을 만들면 같은 모순이 표시 언어마다 다른
     문자열로 남아, enforce 거부 사유를 나중에 대조할 수 없다. 문장은 `_run_close` 가 만든다."""
     out = []
+    records = la.read_records(root)
+    cfg, risk = la._verdict_context(records, run_id, cfg, risk)
     rounds = la.rounds_of(root, run_id)
     if not rounds:
         # 라운드 0 — 수렴/승인을 뒷받침할 증거 없음(codex P1). BLOCKED 는 즉시차단 가능하므로 미해당.
@@ -818,7 +825,15 @@ def _termination_discrepancies(la, root, run_id, result, reason, iterations, cfg
                 out.append(("mismatch", Diagnostic("review_loop.term_budget_iter_below_max",
                                                    iterations=iterations, risk=risk,
                                                    max_iterations=max_iter)))
-            if last_survived == 0:
+            selected, _risk = la._verdict_context(records, run_id, cfg, risk)
+            policy = la.run_policy(records, run_id)
+            if (policy.get("critical_p2_policy_version") == 2
+                    and policy["converge_on"] == "blocking" and "P2" not in policy["severity_block"]):
+                verdict = la.loop_verdict(records, run_id, selected, _risk)
+                if (verdict["action"], verdict["result"], verdict["reason"]) != ("STOP", "BLOCKED", "BUDGET_ITER"):
+                    out.append(("mismatch", Diagnostic("review_loop.term_residual_verdict",
+                        action=verdict["action"], reason=verdict["reason"])))
+            elif last_survived == 0:
                 out.append(("mismatch", Diagnostic("review_loop.term_budget_iter_converged")))
     # 사이클 상한(open cfg 스냅샷): CYCLE_CAP 이면 사이클 라운드가 상한에 닿아 있어야 한다.
     if reason == _CYCLE_CAP_REASON:
@@ -989,6 +1004,7 @@ def _acceptance_blockers(la, root, args, profile, risk):
 def _early_close_blockers(la, root, args, profile, cfg, risk, language):
     """조기 종료를 막아야 하는 상태 전부. 하나라도 걸리면 append 0건이다."""
     blockers = []
+    cfg, risk = la._verdict_context(la.read_records(root), args.run_id, cfg, risk)
     policy, policy_issue = _early_completion_policy(cfg)
     if policy is None:
         return [policy_issue]
@@ -1297,6 +1313,8 @@ def _run_close(args):
         print(tr(language_of(args), "cli.review_loop.msg14", count=len(integ)), file=sys.stderr)
         mode = "advisory"
     risk = _run_risk(la, root, args.run_id)
+    cfg, risk = la._verdict_context(records, args.run_id, cfg, risk)
+    _print_evidence_issues(la, root, args.run_id, cfg, risk, language_of(args))
     checks = _termination_discrepancies(la, root, args.run_id, args.result, args.reason, args.iterations, cfg, risk)
     mismatches = [m for k, m in checks if k == "mismatch"]
     for _, m in [(k, m) for k, m in checks if k == "skip"]:
@@ -1392,6 +1410,25 @@ def _run_close(args):
     return 0
 
 
+def _run_abort(args):
+    la = _load_loop_audit()
+    root = _root(args)
+    try:
+        from sage.review_abort_compat import require_compatible_abort
+        require_compatible_abort(root, la.__file__, la.ABORT_CONTRACT_VERSION)
+    except (AttributeError, ImportError, OSError, ValueError) as exc:
+        print("[sage review-loop] abort refused: " + str(exc), file=sys.stderr)
+        return 2
+    written = _write_audit(la, lambda: la.abort_loop(root, args.run_id,
+        reason=args.reason, confirmed_by=args.confirmed_by, confirm=args.confirm), language_of(args))
+    if written is None:
+        return 2
+    print(tr(language_of(args), "cli.review_loop.user_stopped", run_id=args.run_id,
+        rounds=written["iterations"], reason=args.reason, confirmed_by=args.confirmed_by), file=sys.stderr)
+    _auto_write_vault_dashboard(la, root, language_of(args))
+    return 0
+
+
 def _print_cycle_summary(la, root, run_ids, language):
     """보여 준 run 들이 속한 사이클마다 라운드 집계 한 줄, 그리고 사이클에 묶이지 않은 run 수."""
     records = la.read_records(root)
@@ -1418,6 +1455,14 @@ def _run_show(args):
     print(f"== sage review-loop --show ({la.audit_path(root)}) ==")
     integ = la.integrity_issues(root)
     target_runs = [args.run_id] if args.run_id else la.runs(root)
+    summary = la.audit_summary(root)["runs"]
+    invalid = [(rid, issue) for rid in target_runs
+               for issue in (summary.get(rid) or {}).get("terminal_contract_issues") or []]
+    if invalid:
+        for rid, issue in invalid:
+            print(render_issue(language_of(args), Diagnostic("loop_audit.terminal_contract_invalid",
+                run_id=rid, evidence=issue)), file=sys.stderr)
+        return 2
     if not target_runs:
         print(tr(language_of(args), "cli.review_loop.msg21"))
     for rid in target_runs:
@@ -1428,6 +1473,11 @@ def _run_show(args):
                      reason=close["reason"], iterations=close["iterations"])
                   if close else tr(language_of(args), "cli.review_loop.status_open"))
         print(tr(language_of(args), "cli.review_loop.msg22", rid=rid, status=status, count=len(rounds)))
+        if close and close.get("reason") == "USER_STOPPED":
+            cancel = close.get("cancellation") or {}
+            print(tr(language_of(args), "cli.review_loop.user_stopped", run_id=rid,
+                rounds=close.get("iterations"), reason=cancel.get("reason"),
+                confirmed_by=cancel.get("confirmed_by")))
         if close and close.get("phase00_hash"):
             print(f"      Phase00-Hash: {close['phase00_hash']}")
         for r in rounds:
@@ -1482,7 +1532,10 @@ def _next_recommendation(la, root, run_id, cfg, risk):
         skips.append(Diagnostic("review_loop.next_peer_usage_unknown", rounds=verdict["unmeasured"]))
     basis = verdict["basis"]
     cycle = verdict["cycle"] or {}
-    if basis == "cycle_cap":
+    evidence = (verdict.get("convergence") or {}).get("evidence_issues") or []
+    if evidence and basis == "receipt_missing" and not any(e["code"] == "sidecar_missing" for e in evidence):
+        why = Diagnostic("review_loop.next_incomplete", issues=json.dumps(evidence, ensure_ascii=False))
+    elif basis == "cycle_cap":
         why = Diagnostic("review_loop.next_cycle_cap", stem=cycle.get("stem"),
                          rounds=cycle.get("rounds"), cap=cycle.get("cap"))
     elif basis == "no_rounds":
@@ -1563,6 +1616,7 @@ def _run_next(args):
              why=render_issue(language_of(args), why)), file=sys.stderr)
     _print_cycle_line(la, root, args.run_id, language_of(args))
     _print_blocking_line(la, root, args.run_id, cfg, risk, language_of(args))
+    _print_evidence_issues(la, root, args.run_id, cfg, risk, language_of(args))
     if reason != _CRITICAL_REASON and la.run_policy(la.read_records(root), args.run_id).get("critical_p2_policy_version") == 2:
         partial = la.critical_state(la.read_records(root), args.run_id)
         if partial.get("listed"):
@@ -1596,6 +1650,14 @@ def _run_next(args):
 
 
 _MAX_EXTEND = 10
+
+
+def _print_evidence_issues(la, root, run_id, cfg, risk, language):
+    verdict = la.loop_verdict(la.read_records(root), run_id, cfg, risk)
+    issues = (verdict.get("convergence") or {}).get("evidence_issues") or []
+    if issues:
+        print(tr(language, "cli.review_loop.next_incomplete",
+                 issues=json.dumps(issues, ensure_ascii=False)), file=sys.stderr)
 
 
 def _print_blocking_line(la, root, run_id, cfg, risk, language):
@@ -1845,7 +1907,16 @@ def _ledger(args, language):
     if stem is None:
         return None
     root = _root(args)
-    return rounds_mod.build_ledger(root, la.read_records(root), stem)
+    records = la.read_records(root)
+    run_ids = {r.get("run_id") for r in records
+               if r.get("event") == "loop_open" and r.get("cycle_stem") == stem}
+    invalid = [(rid, issue) for rid in run_ids for issue in la._terminal_contract_issues(records, rid)]
+    if invalid:
+        for rid, issue in invalid:
+            print(render_issue(language, Diagnostic("loop_audit.terminal_contract_invalid",
+                run_id=rid, evidence=issue)), file=sys.stderr)
+        return None
+    return rounds_mod.build_ledger(root, records, stem)
 
 
 def _finding_label(item):
@@ -1880,7 +1951,7 @@ def _ledger_lines(ledger, language):
         for item in ledger["preexisting"]:
             out.append(f"- {item['run_id']}:{item['iteration']}:{item['id']} "
                        f"{_finding_label(item)} [exposure: {item.get('exposure') or '-'}]")
-    reduced = (_EARLY_REASON, _RESIDUAL_REASON)
+    reduced = (_EARLY_REASON, _RESIDUAL_REASON, "USER_STOPPED")
     decided = [d for d in ledger["decisions"]] + [
         c for c in ledger["closes"] if c.get("reason") in reduced]
     if decided:
@@ -1899,6 +1970,13 @@ def _ledger_lines(ledger, language):
                 out.append(f"- {item['run_id']} USER_AUTHORIZED_EARLY at "
                            f"{item.get('stopped_at') or 'CONTINUE'} — "
                            f"{item.get('authorization_reason')} / {item.get('confirmed_by')}")
+            elif item.get("reason") == "USER_STOPPED":
+                cancel = item.get("cancellation")
+                if not isinstance(cancel, dict):
+                    continue  # CLI validates contracts before rendering this projection.
+                out.append("- BLOCKED/USER_STOPPED " + tr(language, "cli.review_loop.user_stopped", run_id=item["run_id"],
+                    rounds=item.get("iterations"), reason=cancel.get("reason"),
+                    confirmed_by=cancel.get("confirmed_by")))
             elif item.get("reason") == _RESIDUAL_REASON:
                 state = item.get("residual") or {}
                 out.append(f"- {item['run_id']} CONVERGED_RESIDUAL (REDUCED_BY_POLICY) — "

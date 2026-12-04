@@ -380,3 +380,9 @@ verification:
 `verify-changes.sh`의 PASS는 실행한 check의 성공이며 전체 요구의 통과가 아닙니다. 0개 실행·profile 부재는 `NO_EVIDENCE`, 명령 실패는 FAIL입니다. 기존 exit는 성공·생략 0, 명령 실패 1, profile이 있는 상태의 잘못된 level 2를 유지합니다. 필수 증거 부재는 해당 ID의 `NOT TESTED`로, 원문 관측은 evidence/notes에 기록합니다. `verification.project_local_script`가 `sage_harness/verify-changes.sh` 또는 구 선언 `scripts/verify-changes.sh`이고 대상 파일이 있으면 force 설치도 보존합니다. 공유 YAML에는 `/` 표기를 사용하세요. Windows는 두 지원 경로의 native 표기도 인식하며 임의 경로 정규화는 하지 않습니다.
 
 복구 조건·단독 계획 확인·Windows 셸 제한은 [압축 복구 절차](context-recovery.md)를 따릅니다.
+
+## 종료 판정과 사용자 중단 (1.3.12)
+
+정책2 `blocking`(전 P2 차단 경로 제외)의 판정·조기 완료 자격은 run 시작 당시 cfg/risk를 사용합니다. 실행 중 반복·토큰 상한이나 `early_completion`을 편집해도 같은 run의 `next`와 `close`가 갈라지지 않습니다. `termination_enforce`와 Done Criteria는 현재 설정·증거를 확인합니다. legacy·`all`·전 P2 차단의 기존 threshold 의미는 유지합니다.
+
+`USER_STOPPED`는 새 설정이나 조기 승인 옵션이 아니라 `review-loop abort`의 미승인 종료 사유입니다. 사용자 사유·확인이 필요하며 0라운드·CONTINUE·ASK·STOP 대기에서도 중단할 수 있습니다. 지적·누적 라운드/토큰·사이클 상한은 초기화하거나 연장하지 않습니다. Fast 최소 라운드와 명시 렌즈는 해당 open에 결속됩니다. [명령과 호환 갱신](cli-reference.md)을 따르세요.

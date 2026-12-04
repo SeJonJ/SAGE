@@ -94,6 +94,7 @@ MESSAGES = {
 # 판정 문장이 아니라 그 문장을 **감싸는 조각**이다. message_key 와 섞으면 build-time oracle
 # (core 가 낼 수 있는 key 집합과의 대조)이 조각까지 message_key 로 세어 무너진다.
 FRAGMENTS = {
+    'hook.loop_audit.terminal_contract_invalid': 'Run {run_id} has an invalid cancellation terminal contract',
     'hook.loop_audit.critical_policy_invalid': 'Run {run_id} has invalid Critical policy/confirmation evidence: {evidence}',
     "hook.overlay_delivery.repair_profile": "[SAGE overlay] {issue}\nIn an external terminal, run `sage generate --kind hook --write --target {target}` in the current project to regenerate the profile artifacts. Preserve the installed host selection; choose both for an installation using both hosts. If render synchronization is then required, run `sage sync-overlays` externally before retrying.",
     "hook.overlay_delivery.repair_render": "[SAGE overlay] {issue}\nRun `sage sync-overlays` in the current project, then retry.",

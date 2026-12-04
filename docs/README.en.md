@@ -1,4 +1,4 @@
-<!-- sage-doc-source: README.md sha256:b2dbd1091319bcce20274a240f08bcbd8c4fe2a57db424fb12df067633287c0c -->
+<!-- sage-doc-source: README.md sha256:def33b31f824a400096e9a1dbddc1f7061be54e5e25869acae0105d8c26fae83 -->
 # SAGE Documentation
 
 [한국어](README.md) | [Project README](../README.en.md)
@@ -53,3 +53,7 @@ Normal Phase04→05 no longer waits for another message. After host compaction, 
 ## 1.3.11: final Critical P2 decisions
 
 Keep Critical P2 automatic fixes forbidden while continuing P0/P1 rework, one complete confirmation round and a single final decision on unresolved findings. See [review flow](cross-review.en.md), [shared policy](profile-reference.en.md), [progress and final-decision CLI](cli-reference.en.md), and [completion evidence](plan_docs/06/critical-p2-final-review.md).
+
+## 1.3.12: review closure and user stops
+
+Close with a legitimate recommended `BLOCKED/BUDGET_ITER`, or explicitly stop without approval using `USER_STOPPED`. See [usage and Fast ordering](cross-review.en.md), [recovery](troubleshooting.en.md), and [platform evidence](plan_docs/06/review-termination-abort.md). Upgrade the package and project assets together.

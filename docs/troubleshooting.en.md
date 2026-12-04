@@ -1,4 +1,4 @@
-<!-- sage-doc-source: troubleshooting.md sha256:b8bbca1bf8e6fdc1b4bfd827a4515fa9ed66852f3a4d78d1dc4ec1f08bef23ea -->
+<!-- sage-doc-source: troubleshooting.md sha256:2d47241f7f225b88eff525c7aef2ba85fd92c58fc1e396010bf17c41b39cd275 -->
 # SAGE Troubleshooting
 
 [한국어](troubleshooting.md) | [Documentation index](README.en.md)
@@ -688,8 +688,8 @@ Copy the displayed 12@12 token; the final-round prefix must contain at least 12 
 Decisions bind the exact origin, claim and final round, so stale answers are refused. Partial
 answers keep the remaining ASK open and do not permit arbitrary rounds or approval. Fix authority
 is not resolution evidence and needs independent verification; accept applies only to the same
-origin, claim and impact. Keep the run open before user decisions and do not write
-`Final Status: APPROVED`.
+origin, claim and impact. While awaiting final decisions, keep the run open and do not write
+`Final Status: APPROVED`. If the user stops the review itself, use `review-loop abort` for a nonapproval stop.
 
 For an actual repair of a carried Critical in policy-2 blocking (excluding all-P2 severity
 blocking), record `status: fixed` rather than `refuted`. The exact origin, claim and impact
@@ -761,6 +761,7 @@ sage fast-cycle show
 sage fast-cycle close --run-id <fc-id>
 sage cycle clear
 # Or intentional abandonment
+# If reviews are live, explicitly review-loop abort each rl-id first
 sage fast-cycle abort --run-id <fc-id> --reason "reason for stopping"
 sage cycle clear
 ```
@@ -988,3 +989,18 @@ fixed per cycle with `Document-Language:`, and an active cycle does not change w
 ## Exit 0 without executed verification
 
 `NO_EVIDENCE` means a missing profile or zero commands executed for the selected level. Check the profile and `verification.commands`, prepare required verification and rerun. For partial PASS, inspect executed/skipped scope against the actual requirement IDs. Missing required execution evidence remains `NOT TESTED`; exit 0 cannot replace it. Non-force installs may retain old runners/docs or refuse changed CORE trust, so inspect installed assets and follow the explicit update procedure. Project-owned runners stay preserved. Portable `/` ownership protection on Windows is included from 1.3.8. Old runner bytes at a legacy path may safely remain when ownership proof is insufficient; inspect them before manual cleanup.
+
+## Stopping a review or closing legitimately BLOCKED (1.3.12)
+
+In policy 2, partial lenses, unexplored scope or pending refutation may prevent convergence while reaching the iteration cap. Close with the actual `BLOCKED/BUDGET_ITER` recommendation and completed round count after upgrading both package and project assets. False approval, fabricated caps and damaged receipts remain refused.
+
+When the user decides to stop now, use the explicit command rather than inventing another close reason:
+
+```bash
+sage review-loop show
+sage review-loop abort --run-id <rl-id> --reason '<actual user stop reason>' --confirmed-by '<confirmer>' --confirm USER_STOPPED
+```
+
+This is nonapproval. Missing reason/confirmer/confirmation, terminal runs and damaged history are refused; findings, usage and cumulative caps remain. Do not use `close --reason USER_STOPPED`. When Fast close/abort reports live reviews, stop those runs first and retry Fast termination. A historical Fast that already ended can still have its remaining review explicitly stopped.
+
+On a runtime compatibility refusal, check `sage upgrade --check` and refresh project assets with `sage upgrade --apply`. Follow existing upgrade recovery for conflicts; never delete the audit. Do not operate a stem containing `USER_STOPPED` with older readers. Restore the newer assets before continuing after rollback.

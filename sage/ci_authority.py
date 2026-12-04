@@ -377,7 +377,8 @@ def _critical_policy_evidence(records, run_id, loop_audit):
     """Consume the runtime's audit-only policy checks; never reconstruct its policy here."""
     run = loop_audit.summarize_records(records, []).get("runs", {}).get(run_id) or {}
     return [f"Loop run {run_id!r} has invalid critical review evidence: {issue}"
-            for issue in run.get("critical_policy_issues") or []]
+            for issue in ((run.get("critical_policy_issues") or [])
+                          + (run.get("terminal_contract_issues") or []))]
 
 
 def _fast_evidence_reasons(request, selected, cycle_stem):

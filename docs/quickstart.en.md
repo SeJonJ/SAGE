@@ -1,4 +1,4 @@
-<!-- sage-doc-source: quickstart.md sha256:afcea7bc57ed52766261399aa475fbd5ceed51ab39df1a9e4f714c8bba4b7daa -->
+<!-- sage-doc-source: quickstart.md sha256:e28f9e8f6320f07d39f129b98eab743e81395f53269b46b7001fc2c2111d6d2f -->
 # SAGE Quickstart
 
 [한국어](quickstart.md) | [README](../README.en.md)
@@ -146,3 +146,7 @@ Keep the source of each requirement—user instruction, approved contract, repos
 ## Optional plan-context review (1.3.9)
 
 This optional feature is included starting with 1.3.9. Enable plan_review.enabled under the existing shared profile's pdca mapping to opt actual L2/L3 plans in; the default is OFF. Select standard00/01/02 or Fast composite00 and sources authorized for transmission, then run one fresh process of the same host. Read FINDINGS/REVIEWED/UNVERIFIED, record human disposition in existing02, and continue ordinary implementation, verification and Phase05. Follow the [CLI reference](cli-reference.en.md#preimplementation-plan-context-review) for exact options and examples.
+
+## Stopping a review (1.3.12)
+
+When the user decides to stop, follow [explicit review cancellation](cross-review.en.md). Record the actual reason and confirmer. Stopping is neither approval nor Phase06 completion. For Fast, stop its live reviews first, then retry Fast cancellation. After upgrading the package, refresh project assets with `sage upgrade --check` and `sage upgrade --apply`.

@@ -212,3 +212,17 @@ L3 버그 수정 사이클에서 `pdca.review_loop`(렌즈 4개, 반박자 2명,
 ## 계획 단계 보조 검토와 구분 (1.3.9)
 
 sage plan-review는 구현 전에 명시 계획·원천만 같은 호스트의 새 맥락에서 검토하는 선택 기능입니다. 기본 OFF이고 cross_model 정책이나 Phase05 reviewer overlay를 사용하지 않습니다. 필요한 통제를 사용할 수 없으면 무통제로 재호출하지 않습니다. COMPLETE는 프로세스 완료이며 사람의 계획 승인이나 Phase05 결과가 아닙니다. [CLI 사용법](cli-reference.md#구현-전-계획-맥락-검토)과 [개발 검증](plan_docs/06/egm-plan-review.md)을 확인하세요. 이 절은 공개 배포1.3.8의 기존 Phase05 동작을 변경하지 않습니다.
+
+## 검토 중단과 기존 run 복구
+
+사용자가 검토 중단을 명시하면 다음 명령으로 미승인 종료합니다.
+
+```sh
+sage review-loop abort --run-id <id> --reason '사용자가 요청한 중단 사유' --confirmed-by '<확인자>' --confirm USER_STOPPED
+```
+
+`BLOCKED/USER_STOPPED`는 승인이 아닙니다. 0라운드·CONTINUE·ASK·STOP 대기에서도 중단할 수 있지만, 손상된 감사나 이미 종료된 run은 거부합니다. 라운드·토큰·미해결 Critical과 사이클 상한 사용량은 유지합니다. 확인자는 로컬 자기진술이며 인증된 신원이 아닙니다. 사용자 의사·확인자를 에이전트가 만들어서는 안 됩니다.
+
+정책2는 시작 당시 설정으로 next/close를 일치시킵니다. 부분 렌즈·미탐색 때문에 수렴하지 못하고 반복 상한에 도달한 정상 run은 `BLOCKED/BUDGET_ITER`로 닫을 수 있습니다. 증거 부족을 승인하거나 한도를 자동 연장하지 않습니다. Fast review open은 활성 Fast와 같은 명시적 `--lenses`가 필요합니다. Fast abort/정상 close는 살아 있는 동일 사이클 리뷰가 있으면 거부하므로, 해당 리뷰들을 먼저 명시적으로 중단하고 Fast 명령을 재시도하세요. 두 파일을 자동으로 함께 종료하지 않습니다.
+
+패키지와 프로젝트 자산을 함께 갱신하세요: `sage upgrade --check` 확인 후 `sage upgrade --apply`. CLI/public abort writer는 구형·부분 활성 runtime을 거부합니다. USER_STOPPED 이력이 있는 stem은 구형 reader와 호환되지 않습니다. 신형 자산으로 해당 stem을 마무리하거나 rollback 뒤 신형 자산을 복구하세요. 과거 감사 줄을 삭제하지 마세요.

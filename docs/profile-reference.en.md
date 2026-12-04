@@ -1,4 +1,4 @@
-<!-- sage-doc-source: profile-reference.md sha256:40dae14746420e80e42cbb56833109ee71e5a67bc091abc024e27089fdf25357 -->
+<!-- sage-doc-source: profile-reference.md sha256:cdf6f7c543a382b2e27503c371d065d37b4e90d248847be02a18d1de1f936fa7 -->
 # SAGE Profile Reference
 
 [한국어](profile-reference.md) | [Documentation index](README.en.md)
@@ -400,3 +400,9 @@ matched exactly to the cycle and requirement ID; there is no silent pass.
 Runner PASS means that checks which ran succeeded, not that every requirement passed. Zero executions or a missing profile yield `NO_EVIDENCE`; a failed command remains FAIL. Existing exits remain 0 for success/skip, 1 for command failure, and 2 for an invalid level when a profile exists. Map missing required evidence to the affected ID's `NOT TESTED`, retaining raw observations in evidence/notes. When `verification.project_local_script` declares `sage_harness/verify-changes.sh` or legacy `scripts/verify-changes.sh` and the target exists, even force installation preserves it. Use `/` in shared YAML. Windows also recognizes native spelling of these two supported paths; arbitrary paths are not normalized.
 
 See the [recovery procedure](context-recovery.en.md) for recovery conditions, standalone planning confirmation and Windows shell limits.
+
+## Termination policy and user stops (1.3.12)
+
+Effective policy-2 `blocking` runs, excluding all-P2 blocking, use their open-time cfg/risk for verdicts and early-completion eligibility. Editing iteration/token caps or `early_completion` during a run cannot split `next` from `close`. `termination_enforce` and Done Criteria still consult current settings/evidence. Existing threshold semantics for legacy, `all` and all-P2 blocking remain.
+
+`USER_STOPPED` is the nonapproval termination reason for `review-loop abort`, not a new setting or early-approval option. It requires the user reason and confirmation and supports zero-round, CONTINUE, ASK and STOP-pending states. It never resets or extends findings, cumulative rounds/tokens or cycle caps. Fast minimum rounds and explicit lenses bind to the open record. Follow the [commands and compatibility upgrade](cli-reference.en.md).

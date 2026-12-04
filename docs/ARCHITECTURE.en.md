@@ -1,4 +1,4 @@
-<!-- sage-doc-source: ARCHITECTURE.md sha256:7333efe2abbf6ec0e880daf42577336a0e363e88f27e9f7798521786723a6a1f -->
+<!-- sage-doc-source: ARCHITECTURE.md sha256:6ce9c167a1e4791ea32817383f19adb3c36372bb87c59a3040bad75143a68f16 -->
 # SAGE Architecture
 
 [한국어](ARCHITECTURE.md) | [Documentation index](README.en.md)
@@ -248,3 +248,11 @@ and `all` plus all-P2 `severity_block` semantics remain unchanged. Here `runtime
 plan-review is advisory before implementation approval. sage/plan_review.py reuses existing stem/language/risk/Fast parsers to snapshot explicit file bytes/hashes into one packet. sage/commands/plan_review.py invokes the same host once with required controls and writes a new raw JSON result directly. The common peer_process keeps the default Phase05 contract; contract/require_controls are optional for the new purpose.
 
 OFF makes no model call. COMPLETE means execution finished, not approval/PASS. Changed inputs are STALE and unmeasured usage/model names remain UNKNOWN. Humans disposition findings in existing02. This adds neither the full EGM pipeline nor gates, retries or automatic edits; Phase04/05/06 remain. An empty working directory, fresh process and observed controls do not certify full host/filesystem isolation or the provider model. See [verification and remaining limits](plan_docs/06/egm-plan-review.md).
+
+## Review termination and user-stop boundaries (1.3.12)
+
+`loop_audit._verdict_context` supplies open-time cfg/risk to the shared verdict for effective policy 2. `next` and close verification agree on a legitimate `BLOCKED/BUDGET_ITER` after incomplete evidence reaches the iteration cap; approval requirements remain.
+
+`abort_loop` writes `BLOCKED/USER_STOPPED` through the existing writer/reader contract. Summary, CLI, CI, compact and Fast consume shared terminal validation; closed runs are not resumed or interpreted as approvals. A common helper identifies live runs. Fast terminals hold the loop lock through the existing Fast append, while open checks the expected Fast ID and explicit lenses at the same boundary. There is no new database or automatic dual termination.
+
+`sage/review_abort_compat.py` checks the executing runtime and active project assets against contract/byte identity only for new cancellation writes. Package-free readers remain supported; partial upgrades refuse before append. Distinguish extension preservation and old-reader limits from the [verification scope](plan_docs/06/review-termination-abort.md).

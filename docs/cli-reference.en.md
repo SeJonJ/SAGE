@@ -1,4 +1,4 @@
-<!-- sage-doc-source: cli-reference.md sha256:3a50f127ec060f634028c4f742a009d6fd485be6f3ddeaee624cf593a72eb045 -->
+<!-- sage-doc-source: cli-reference.md sha256:894c24f9cd9219b534342aeb0e2bd846555df837d0608649468936c40749d960 -->
 # SAGE CLI Reference
 
 [한국어](cli-reference.md) | [Documentation index](README.en.md) | Run `sage <command> --help` for
@@ -443,7 +443,7 @@ Fast commands are available only for L2/L3 when `pdca.fast_cycle.enabled: true`.
 separate from `--level`, which selects the Fast review contract. `open` validates the complete input
 set before writing either the plan or audit. An active Fast run blocks `sage cycle clear` and stem
 switching. Close normally with `fast-cycle close` before `cycle clear`; abandon with
-`fast-cycle abort` before `cycle clear`.
+`fast-cycle abort` before `cycle clear`. Stop all live same-stem reviews explicitly with `review-loop abort` before Fast termination; Fast close/abort refuses while any remain.
 
 ## Reviews and loops
 
@@ -458,7 +458,8 @@ switching. Close normally with `fast-cycle close` before `cycle clear`; abandon 
 | `sage review-loop decide --run-id ID --cycle continue --extend N --reason R --decided-by W` | Record the user's "continue" at the cycle cap in the audit and raise the cap by N rounds |
 | `sage review-loop decide --run-id ID --finding F [--claim H] --fix\|--accept --reason R --decided-by W` | Record the developer's decision on one critical P2 (fix or accept as residual), bound to that round's finding text (claim hash). Policy 2 `--claim` copies the displayed `<claimprefix>@<finalroundhashprefix>` (12@12; round minimum 12); stale final snapshots are refused. Legacy retains plain prefixes (8+) |
 | `sage review-loop ledger add\|show\|render [--cycle-stem S]` | Cycle carry-over ledger. `add` records out-of-scope decisions and known pre-existing defects; `render` prints the packet's "Decisions and residuals" section |
-| `sage review-loop close` | Close the loop with `--result APPROVED|BLOCKED`. Stopping at the cycle cap is `--result BLOCKED --reason CYCLE_CAP` |
+| `sage review-loop abort --run-id ID --reason R --confirmed-by W --confirm USER_STOPPED` | Explicit user stop: records nonapproval `BLOCKED/USER_STOPPED` while preserving findings, usage and caps. Stop live reviews before Fast termination |
+| `sage review-loop close` | Close the loop with `--result APPROVED\|BLOCKED`. Stopping at the cycle cap is `--result BLOCKED --reason CYCLE_CAP` |
 | `sage review-loop close --reason USER_AUTHORIZED_EARLY --authorization-reason R --confirmed-by W --confirm USER_AUTHORIZED_EARLY` | Close before convergence on an explicit user authorization (reduced-assurance markers required) |
 | `sage review-loop close --result APPROVED --reason CONVERGED_RESIDUAL --iterations N` | Approve a `converge_on: blocking` run once no blocking finding is left and only non-blocking residuals survive. Reduced assurance `REDUCED_BY_POLICY` (markers required) |
 | `sage retro --feature STEM` | Generate a completed-cycle retrospective note and distillation input |
@@ -680,3 +681,17 @@ the operation and `2` blocks it.
 ## Project-owned verification runner
 
 `sage install --force` preserves an existing runner declared by `verification.project_local_script`. Supported declarations are `sage_harness/verify-changes.sh` and `scripts/verify-changes.sh`; `/` spelling works on Windows too and is recommended for shared profiles. This exception requires an existing target file and does not normalize other paths. Bundled-runner `NO_EVIDENCE` is not a new CLI exit code, and exit 0 is not acceptance PASS.
+
+## Stopping reviews and recovering existing runs
+
+When the user explicitly requests a stop, use:
+
+```sh
+sage review-loop abort --run-id <id> --reason 'the user supplied reason' --confirmed-by '<confirmer>' --confirm USER_STOPPED
+```
+
+`BLOCKED/USER_STOPPED` is not approval. It permits a zero-round, CONTINUE, ASK or pending STOP run, but refuses a damaged audit or an already closed run. It preserves rounds, tokens, unresolved Critical origins and cycle usage. The confirmer is a local self-assertion, not authenticated identity. Agents must not invent user intent or a confirmer.
+
+Effective policy2 uses run-open configuration for both next and close. Valid incomplete lens/unexplored evidence at the iteration ceiling can close `BLOCKED/BUDGET_ITER`; missing evidence does not grant approval or extend a ceiling. A Fast review open requires explicit `--lenses` matching the active Fast run. Both Fast abort and normal close refuse live same-cycle reviews: stop each review explicitly first, then retry the Fast command. There is no automatic two-file terminal transaction.
+
+Upgrade the package and project assets together: inspect `sage upgrade --check`, then use `sage upgrade --apply`. Both the CLI and public abort writer refuse old or partially installed active runtimes. USER_STOPPED histories are incompatible with older readers. Finish the affected stem with the new assets or restore those assets after rollback; never delete historical audit lines to satisfy an old reader.

@@ -1035,6 +1035,8 @@ def build_ledger(root, records, stem):
                 "run_id", "result", "reason", "iterations", "authorization_reason",
                 "confirmed_by", "survived_by_severity", "stopped_at", "residual",
                 "review_assurance", "ts")})
+            if record.get("reason") == "USER_STOPPED" and "cancellation" in record:
+                closes[-1]["cancellation"] = record["cancellation"]
     # 잔여는 각 run 의 마지막 라운드에서만 읽는다. 앞 라운드의 잔여는 다음 라운드가 다시 판정했다.
     for rid in run_ids:
         record = last_round.get(rid)

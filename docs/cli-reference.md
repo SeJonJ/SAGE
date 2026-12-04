@@ -403,7 +403,7 @@ phase만** 면제받습니다 — Phase 00에서 전환하면 01~03은 여전히
 Fast 명령은 `pdca.fast_cycle.enabled: true`인 L2/L3에만 열립니다. 실제 Risk Level은 별도로 유지되고,
 `--level`은 적용할 Fast 리뷰 계약입니다. `open`은 필수 입력 셋을 모두 검증한 뒤에만 00과 감사를
 쓰며, 활성 Fast run이 있으면 `sage cycle clear`와 다른 stem 전환을 막습니다. 정상 순서는
-`fast-cycle close` 뒤 `cycle clear`이고, 중단은 `fast-cycle abort` 뒤 `cycle clear`입니다.
+`fast-cycle close` 뒤 `cycle clear`이고, 중단은 `fast-cycle abort` 뒤 `cycle clear`입니다. Fast 종료 전에 살아 있는 동일 stem 리뷰를 `review-loop abort`로 명시 중단해야 하며, 남아 있으면 Fast close/abort가 거부합니다.
 
 ## 리뷰와 루프
 
@@ -418,7 +418,8 @@ Fast 명령은 `pdca.fast_cycle.enabled: true`인 L2/L3에만 열립니다. 실�
 | `sage review-loop decide --run-id ID --cycle continue --extend N --reason R --decided-by W` | 사이클 상한에서 사용자가 고른 「계속」을 감사에 기록하고 상한을 N 라운드 늘린다 |
 | `sage review-loop decide --run-id ID --finding F [--claim H] --fix\|--accept --reason R --decided-by W` | 크리티컬 P2 하나에 대한 개발자 결정(수정·잔여 수용)을 그 라운드의 지적 내용(주장 해시)에 묶어 기록. 정책2 `--claim`은 `next`의 `<claimprefix>@<finalroundhashprefix>`(표시 12@12, round 최소 12)이며 stale 최종 snapshot을 거부. legacy는 기존 plain prefix(8+) 유지 |
 | `sage review-loop ledger add\|show\|render [--cycle-stem S]` | 사이클 이월 장부. `add` 는 범위 밖 결정·알려진 변경 전 결함, `render` 는 패킷의 「결정·잔여」 절 |
-| `sage review-loop close` | `--result APPROVED|BLOCKED`로 loop 종료. 사이클 상한에서 멈추면 `--result BLOCKED --reason CYCLE_CAP` |
+| `sage review-loop abort --run-id ID --reason R --confirmed-by W --confirm USER_STOPPED` | 명시적 사용자 중단. 미승인 `BLOCKED/USER_STOPPED`를 기록하고 지적·사용량·cap을 보존. Fast 종료 전에 live 리뷰를 먼저 중단 |
+| `sage review-loop close` | `--result APPROVED\|BLOCKED`로 loop 종료. 사이클 상한에서 멈추면 `--result BLOCKED --reason CYCLE_CAP` |
 | `sage review-loop close --reason USER_AUTHORIZED_EARLY --authorization-reason R --confirmed-by W --confirm USER_AUTHORIZED_EARLY` | 사용자 승인으로 수렴 전 종료 (보증 저하 표기 필수) |
 | `sage review-loop close --result APPROVED --reason CONVERGED_RESIDUAL --iterations N` | `converge_on: blocking` run 에서 차단 지적 0·비차단 잔여만 남았을 때의 승인. 보증 저하 `REDUCED_BY_POLICY` (표기 필수) |
 | `sage retro --feature STEM` | 완료 사이클 회고 노트와 distillation 입력 생성 |
@@ -621,3 +622,17 @@ retro 의 노트 경로는 저장소 상대경로로 정상이어도 출력하�
 ## 프로젝트 소유 검증 runner
 
 `sage install --force`는 `verification.project_local_script`로 소유권을 선언한 기존 runner를 보존합니다. 지원 선언은 `sage_harness/verify-changes.sh`와 `scripts/verify-changes.sh`이며 Windows에서도 `/` 표기가 유효합니다. 공유 profile에는 `/`를 권장합니다. 이 예외는 기존 대상 파일이 있을 때만 적용하며 다른 경로를 자동 정규화하지 않습니다. 번들 runner의 `NO_EVIDENCE`는 별도 CLI 종료코드가 아니며 exit 0을 인수 PASS로 해석하지 않습니다.
+
+## 검토 중단과 기존 run 복구
+
+사용자가 검토 중단을 명시하면 다음 명령으로 미승인 종료합니다.
+
+```sh
+sage review-loop abort --run-id <id> --reason '사용자가 요청한 중단 사유' --confirmed-by '<확인자>' --confirm USER_STOPPED
+```
+
+`BLOCKED/USER_STOPPED`는 승인이 아닙니다. 0라운드·CONTINUE·ASK·STOP 대기에서도 중단할 수 있지만, 손상된 감사나 이미 종료된 run은 거부합니다. 라운드·토큰·미해결 Critical과 사이클 상한 사용량은 유지합니다. 확인자는 로컬 자기진술이며 인증된 신원이 아닙니다. 사용자 의사·확인자를 에이전트가 만들어서는 안 됩니다.
+
+정책2는 시작 당시 설정으로 next/close를 일치시킵니다. 부분 렌즈·미탐색 때문에 수렴하지 못하고 반복 상한에 도달한 정상 run은 `BLOCKED/BUDGET_ITER`로 닫을 수 있습니다. 증거 부족을 승인하거나 한도를 자동 연장하지 않습니다. Fast review open은 활성 Fast와 같은 명시적 `--lenses`가 필요합니다. Fast abort/정상 close는 살아 있는 동일 사이클 리뷰가 있으면 거부하므로, 해당 리뷰들을 먼저 명시적으로 중단하고 Fast 명령을 재시도하세요. 두 파일을 자동으로 함께 종료하지 않습니다.
+
+패키지와 프로젝트 자산을 함께 갱신하세요: `sage upgrade --check` 확인 후 `sage upgrade --apply`. CLI/public abort writer는 구형·부분 활성 runtime을 거부합니다. USER_STOPPED 이력이 있는 stem은 구형 reader와 호환되지 않습니다. 신형 자산으로 해당 stem을 마무리하거나 rollback 뒤 신형 자산을 복구하세요. 과거 감사 줄을 삭제하지 마세요.

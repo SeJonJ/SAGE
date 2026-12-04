@@ -179,3 +179,7 @@ git archive HEAD | (mkdir -p /tmp/sage-candidate && tar -x -C /tmp/sage-candidat
 ## 1.3.10 연속 실행·압축 복구 후보
 
 [검증 기록](plan_docs/06/compact-continuity.md)은 정상 Phase04→05 대기 제거와 자동 압축 후 workflow 복구의 개발 근거를 구분합니다. macOS·Windows의 실제 모델 관측은 제한된 fixture의 결과이며 전체00~06/Fast·전체 Windows 회귀 통과가 아닙니다. Windows 예제 리뷰의 APPROVED는 엔진/릴리스 승인이 아닙니다. 최종 commit의 일반 CI·수동 macOS 검사, 독립 wheel 소비자 검사와 사용자 출하 승인 후 태그·게시를 진행합니다.
+
+## 1.3.12 종료·중단 변경의 검증 범위
+
+[완료 기록](plan_docs/06/review-termination-abort.md)은 macOS 전체 회귀, Linux 선별 회귀, Windows 11 Python3.10/3.11/3.12의 파일 잠금·CLI·양host 설치 후보 검증을 구분합니다. Windows 전체 스위트나 실제 모델의 고의 실패 관찰은 아닙니다. 구현 후보와 릴리즈의 버전·문서 변경을 별도 결속하고, 최종 commit의 CI·수동 macOS 검사·fresh wheel 및 공개 배포물을 확인합니다. 이미 검증한 runtime의 모델 시나리오를 새로 수행했다고 기록하지 않습니다.

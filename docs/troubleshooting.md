@@ -648,7 +648,7 @@ run 은 항상 사이클에 묶입니다. 라운드 상한(`pdca.review_loop.max
 토큰을 복사하며 final round prefix는 최소 12자여야 합니다. 결정은 정확한 origin·주장·최종 round에
 결속되어 stale 답변은 거부됩니다. 부분 결정은 나머지 ASK를 유지하며 임의 다음 라운드·승인을 열지
 않습니다. fix 권한은 해결 증거가 아니므로 독립 재검증이 필요하고, accept는 같은 origin·주장·영향에만
-적용됩니다. 사용자 결정 전에는 run을 열린 상태로 두고 `Final Status: APPROVED`를 쓰지 마십시오.
+적용됩니다. 사용자 최종 판단을 기다리는 동안에는 run을 열린 상태로 두고 `Final Status: APPROVED`를 쓰지 마십시오. 사용자가 검토 자체를 중단하면 `review-loop abort`로 미승인 중단합니다.
 
 정책2 blocking의 이월 Critical(P2 전체 차단 경로 제외)을 실제 수정한 경우에는 `refuted` 대신
 `status: fixed`로 기록합니다. 정확한 origin·주장·영향 메타와 사용자 fix 결정이 일치해야 하며,
@@ -716,6 +716,7 @@ sage fast-cycle show
 sage fast-cycle close --run-id <fc-id>
 sage cycle clear
 # 또는 의도적 중단
+# live 리뷰가 있으면 각 rl-id를 먼저 review-loop abort로 명시 중단
 sage fast-cycle abort --run-id <fc-id> --reason "중단 사유"
 sage cycle clear
 ```
@@ -926,3 +927,18 @@ Phase 00~06 문서가 한국어로 쓰이는 것은 이 설정과 무관합니�
 ## 검증 명령을 실행하지 않았는데 exit 0인 경우
 
 `NO_EVIDENCE`는 profile 부재 또는 해당 level의 명령 0개 실행입니다. profile과 `verification.commands`를 확인하고 필요한 검증을 준비한 뒤 다시 실행하세요. 부분 PASS라면 실행/생략 목록과 실제 요구 ID를 함께 확인합니다. 필수 실행 증거 부재는 `NOT TESTED`이며 단순 exit 0으로 바꾸지 않습니다. non-force 설치는 구 runner·문서를 유지하거나 CORE trust 변경을 거부할 수 있으므로 설치본을 확인하세요. 기존 업데이트 절차로 명시적으로 갱신하되 개인 runner는 보존합니다. Windows의 `/` 소유 선언 보호는 1.3.8부터 포함됩니다. legacy 경로의 구판 runner는 소유 바이트 증거가 부족하면 안전하게 남을 수 있으며 수동 정리 전에 내용을 확인하세요.
+
+## 리뷰를 중단하거나 정상 BLOCKED 종료해야 함 (1.3.12)
+
+정책2에서 부분 렌즈·미탐색·반박 미결 때문에 수렴하지 못했더라도 반복 상한에 닿으면 `next`가 권고한 `BLOCKED/BUDGET_ITER`로 닫을 수 있습니다. 최신 패키지와 프로젝트 자산을 함께 갱신한 뒤 실제 권고·완료 라운드로 close를 실행하세요. 임의 승인, 가짜 cap, 손상된 receipt는 계속 거부합니다.
+
+사용자가 지금 검토를 중단하기로 했다면 정상 종료 사유를 꾸미지 말고 다음을 사용합니다.
+
+```bash
+sage review-loop show
+sage review-loop abort --run-id <rl-id> --reason '<사용자의 실제 중단 사유>' --confirmed-by '<확인자>' --confirm USER_STOPPED
+```
+
+이 종료는 미승인입니다. reason/확인자/확인 누락·종료된 run·손상 기록은 거부하며 지적·사용량·누적 cap을 보존합니다. `close --reason USER_STOPPED`는 사용하지 않습니다. Fast close/abort가 live review를 안내하면 해당 run들을 먼저 중단하고 Fast 명령을 재시도하세요. Fast만 먼저 끝난 과거 이력도 review abort로 남은 run을 중단할 수 있습니다.
+
+runtime 호환 거부는 `sage upgrade --check` 확인 후 `sage upgrade --apply`로 프로젝트 자산까지 갱신합니다. 사용자 파일 충돌 등 적용 거부는 기존 upgrade 복구 절차를 따르며 감사 파일을 삭제하지 않습니다. `USER_STOPPED`가 기록된 stem을 구형 reader로 운영하지 마세요. 롤백 후 계속 작업하려면 신형 자산을 복원해야 합니다.

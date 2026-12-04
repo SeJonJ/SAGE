@@ -50,3 +50,7 @@
 ## 1.3.11: Critical P2 최종 일괄 판단
 
 Critical P2 자동 수정 금지를 유지하면서 P0/P1 해결 후 확인 리뷰1회와 최종 미해결 일괄 판단을 진행합니다. [리뷰 흐름](cross-review.md), [공유 정책](profile-reference.md), [진행·최종 결정 CLI](cli-reference.md), [완료와 실제 검증 범위](plan_docs/06/critical-p2-final-review.md)를 확인하세요.
+
+## 1.3.12: 리뷰 종료·사용자 중단 복구
+
+권고한 정상 `BLOCKED/BUDGET_ITER` 종료와 미승인 `USER_STOPPED` 중단을 제공합니다. [사용·Fast 순서](cross-review.md), [오류 복구](troubleshooting.md), [플랫폼 검증 범위](plan_docs/06/review-termination-abort.md)를 확인하세요. 패키지와 프로젝트 자산을 함께 갱신합니다.
