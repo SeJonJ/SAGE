@@ -58,3 +58,7 @@ PowerShell 5.1의 native 출력·리다이렉션은 cp949/UTF16로 처리될 수
 
 검증한 호스트 버전·실제 자동 압축 횟수·Windows 시험 구성 보정 및 남은 제한은
 [개발·검증 기록](plan_docs/06/compact-continuity.md)에 구분합니다.
+
+## 명시적으로 중단한 리뷰의 복구 (1.3.12)
+
+정상 `BLOCKED/USER_STOPPED` run은 종료 이력이며 compact의 활성 run 후보에서 제외됩니다. 중단한 run에 round·decision·close를 추가하지 않습니다. 다시 검토하려면 같은 stem에서 새 run을 열되 과거 지적·사용량·사이클 상한을 유지합니다. 손상된 중단 기록을 정상 종료로 처리하지 않으며 다른 정상 live run의 모호성도 유지합니다. Fast가 아직 열려 있으면 리뷰 중단 뒤 Fast 중단을 명시적으로 재시도합니다([중단 순서](cross-review.md)).

@@ -191,6 +191,8 @@ REQ=$( [ cross_model true ] && echo cross_model || echo same_runtime )
 RUN_ID=$(sage review-loop open --risk <L2|L3> --reviewer-requested $REQ --cycle-stem <stem>)
 ```
 
+For Fast reviews, add the exact active Fast `--lenses <comma-list>` to this open command; see `sage-team-fast`.
+
 `sage review-loop` auto-discovers the project root (the dir holding `sage/project-profile.yaml`),
 so it records to the one canonical `.sage/loop_audit.jsonl` regardless of the current working
 directory — open/round/close stay on the same trail. Pass the captured `$RUN_ID` to every
@@ -261,7 +263,7 @@ Do not eyeball this. After recording each round (§ below), run:
 ```
 sage review-loop next --run-id $RUN_ID
 ```
-It reads the recorded rounds + profile cfg and prints the deterministic decision —
+It reads the recorded rounds and applicable cfg (the run-open snapshot for effective policy2) and prints the deterministic decision —
 `NEXT: CONTINUE`, `NEXT: STOP result=<..> reason=<..>`, `NEXT: ASK kind=CYCLE_CAP
 cycle_rounds=<n> cap=<m>`, or (blocking convergence only) `NEXT: ASK kind=CRITICAL_P2
 findings=<ids>` — moving the continue/stop call from host judgment to SAGE. It is
@@ -398,8 +400,8 @@ mid-run changes nothing), these rules apply on top:
 valid `close` reason for a resolved loop, but `next` reports resolved loops as `CONVERGED`
 and does not emit `DRY` separately.
 
-On any terminal state, record the round then close (pass the **actual** reviewer mode so the gate
-can flag a degraded cross-model run — `$ACTUAL` from `sage cross-check`, or `same_runtime`):
+For normal termination after a completed round, record that round then close. For explicit user cancellation, use the nonapproval abort procedure below, including at zero rounds. Pass the **actual** reviewer mode so the gate
+can flag a degraded cross-model run — `$ACTUAL` from `sage cross-check`, or `same_runtime`:
 ```
 sage review-loop close --run-id $RUN_ID --result <APPROVED|BLOCKED> --reason <REASON> --iterations <n> --reviewer-actual $ACTUAL
 ```
@@ -654,3 +656,19 @@ If Final Status is BLOCKED, **do not write Phase 06** — the report←approve h
 > reads it from the repo (`.claude/skills/sage-review/`); Codex reads it from the
 > user-global skills dir (`$CODEX_HOME/skills/sage-review/`). The loop runs
 > identically on both hosts — same skill body, same `sage review-loop` CLI.
+
+## User-requested cancellation (nonapproval)
+
+Only when the user explicitly stops the review, run:
+
+```sh
+sage review-loop abort --run-id <id> --reason '<user reason>' --confirmed-by '<user>' --confirm USER_STOPPED
+```
+
+Do not invent user intent or a confirmer. This writes `loop_close` with `BLOCKED/USER_STOPPED`, not approval, finding acceptance/fix, or a cap extension. Existing rounds, usage and unresolved Critical origins remain. It works at zero rounds, CONTINUE, ASK or STOP, but refuses damaged records and already closed runs. Confirmation is a local self-assertion, not identity authentication. Keep Phase05/06 nonapproved; do not fill absent reviewer execution with a successful reviewer.
+
+For Fast, first stop every live same-stem review run explicitly, then retry `sage fast-cycle abort`. Fast abort and normal close refuse while a live review remains and do not automatically stop it. When opening a Fast review, explicitly pass the exact active Fast `--lenses`; the runtime checks its active ID and snapshots its minimum rounds under the lock.
+
+For effective policy2, `next` and close use the run-open thresholds/early-completion configuration. Valid incomplete lens/unexplored evidence at the iteration ceiling may close `BLOCKED/BUDGET_ITER`; it cannot approve. Follow the evidence-specific diagnostic instead of fabricating another round or extending the ceiling.
+
+Before recording USER_STOPPED, upgrade the package and project assets together (`sage upgrade --check`, then `sage upgrade --apply`). The CLI and public writer reject old/partial active runtime assets. Older readers are incompatible with USER_STOPPED histories: finish the affected stem using the new assets or restore the new assets after rollback; never delete audit lines to make an old reader accept them.

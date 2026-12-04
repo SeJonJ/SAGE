@@ -1,4 +1,4 @@
-<!-- sage-doc-source: ARTIFACTS.md sha256:bcda16e665cfb4228556c1acceccc6e6bc41d00fd53b5791f7301269e7afe945 -->
+<!-- sage-doc-source: ARTIFACTS.md sha256:262a2c6c1cf5c4a803a344c4c7eb5564b001aa7ff3d5dd1e85e63cf72cd587f3 -->
 # SAGE Artifact Map
 
 [한국어](ARTIFACTS.md) | [Documentation index](README.en.md)
@@ -291,3 +291,9 @@ Keep requirement sources in existing Phase 01 prose/cells; record expected/obser
 ## Raw plan-review results (1.3.9)
 
 Optional sage plan-review stores input paths/hashes/bytes, final/partial text, usage, controls and change observations in a new .sage/plan-reviews/ JSON. Use the returned output_path; existing results are never overwritten. Raw results are Git-ignored local state, not Phase05 audit or approval records. They may contain private paths or responses; publish reviewed summaries only. See the [CLI](cli-reference.en.md#preimplementation-plan-context-review) and [verification record](plan_docs/06/egm-plan-review.md).
+
+## User-stop audit records (1.3.12)
+
+`review-loop abort` appends `loop_close`, `result: BLOCKED`, `reason: USER_STOPPED` to the existing `.sage/loop_audit.jsonl`; it creates no new audit file. `cancellation` carries the contract version, user reason/confirmer/confirmation token, previous-event hash and completed rounds. Existing findings, usage and cycle caps remain; the ledger shows the reason and confirmer. New terminals require a valid chain even after legacy history. CLI, CI and compaction recovery never read a cancellation as approval.
+
+Fast keeps its separate audit source. A live review for the same cycle makes Fast close/abort refuse without appending. Stop reviews first and retry Fast cancellation; the two files are not automatically terminated together. Upgrade the package and project assets together; do not operate new `USER_STOPPED` history with older readers.

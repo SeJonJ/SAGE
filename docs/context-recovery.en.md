@@ -1,4 +1,4 @@
-<!-- sage-doc-source: context-recovery.md sha256:39f5dc37cd7f691584633ab48be3193708a857fac70109953be53041e8114198 -->
+<!-- sage-doc-source: context-recovery.md sha256:d782fd3331f27125ee9ca5a0bf612a2ca65c5a2d5cc97b26fc9cc8c69ab67dc5 -->
 # Cycle continuity and compaction recovery
 
 [한국어](context-recovery.md) · [Documentation index](README.en.md)
@@ -64,3 +64,7 @@ Passing tests in UTF8 mode also differs from passing the default environment's f
 
 See the [development and verification record](plan_docs/06/compact-continuity.md) for observed host
 versions, real automatic-compaction counts, Windows fixture corrections and remaining limits.
+
+## Recovery after an explicit review stop (1.3.12)
+
+A valid `BLOCKED/USER_STOPPED` run is terminal history and is excluded from compact live-run candidates. Do not append rounds, decisions or closes to it. To review again, open a new run on the same stem while preserving prior findings, usage and cycle caps. Damaged cancellations are not treated as normal terminals; other live-run ambiguity remains. If Fast is still open, explicitly retry its cancellation after stopping reviews ([ordering](cross-review.en.md)).

@@ -3,6 +3,12 @@
 이 디렉터리는 개발 당시의 계획과 실행 근거를 보존합니다. 과거 기록의 `COMPLETE`나 `APPROVED`를
 다른 제품 hash의 승인으로 옮겨 쓰지 않습니다.
 
+## 1.3.12 리뷰 종료·사용자 중단 복구
+
+[00](00/review-termination-abort.md) → [01](01/review-termination-abort.md) → [02](02/review-termination-abort.md) → [03](03/review-termination-abort.md) → [04](04/review-termination-abort.md) → [05](05/review-termination-abort.md) → [06](06/review-termination-abort.md).
+
+정상 BUDGET_ITER 종료와 명시적 미승인 USER_STOPPED, Fast 종료 순서·runtime 호환 갱신을 구현했다. macOS 전체·Linux 선별·Windows3Python 실제 잠금/CLI/설치후보 검증을 구분한다. 독립 검토·플랫폼 검증·현재 commit CI·게시 결과는 별도 근거다.
+
 ## 1.3.11 Critical P2 최종 일괄 판단
 
 [00](00/critical-p2-final-review.md) → [01](01/critical-p2-final-review.md) → [02](02/critical-p2-final-review.md) → [03](03/critical-p2-final-review.md) → [04](04/critical-p2-final-review.md) → [05](05/critical-p2-final-review.md) → [06](06/critical-p2-final-review.md).

@@ -405,7 +405,7 @@ class TestBuildSnapshot(unittest.TestCase):
             self.assertTrue(snap["loop_audit"]["file_ok"])
             self.assertEqual(snap["loop_audit"]["file_issues"], [])
             self.assertEqual(snap["loop_audit"]["runs"]["run-z"],
-                             {"closed": True, "result": "APPROVED", "clean": True, "seq_ok": True,
+                             {"closed": True, "result": "APPROVED", "terminal_contract_issues": [], "clean": True, "seq_ok": True,
                               "chain_ok": True, "reviewer_requested": None,
                               "reviewer_actual": None, "degraded": False,
                               "close_reason": "CONVERGED", "review_assurance": None,

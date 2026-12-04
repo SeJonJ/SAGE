@@ -271,3 +271,9 @@ SSOT입니다. 자세한 게이트·신뢰 경계는 [ARCHITECTURE.md](ARCHITECT
 ## 계획 검토 원시 결과 (1.3.9)
 
 선택형 sage plan-review는 새 .sage/plan-reviews/ JSON에 입력 경로·hash·bytes와 최종/부분 응답·사용량·통제·변경 정보를 저장합니다. CLI가 돌려준 output_path를 사용하며 기존 결과를 덮어쓰지 않습니다. 이 원시 결과는 Git 제외 로컬 상태이고 Phase05 감사나 승인 기록이 아닙니다. 비공개 경로·응답이 들어갈 수 있으므로 공개 문서에는 검토한 요약만 남깁니다. [CLI](cli-reference.md#구현-전-계획-맥락-검토)·[검증 기록](plan_docs/06/egm-plan-review.md)을 참고하세요.
+
+## 사용자 중단 감사 (1.3.12)
+
+`review-loop abort`는 새 감사 파일 대신 기존 `.sage/loop_audit.jsonl`에 `loop_close`·`result: BLOCKED`·`reason: USER_STOPPED`를 append합니다. `cancellation`에는 계약 버전, 사용자 사유·확인자·확인 토큰, 마지막 이벤트 hash와 완료 라운드가 들어갑니다. 기존 지적·사용량·사이클 상한은 보존하며 장부에 사유·확인자를 표시합니다. 새 terminal은 legacy 이력에서도 정상 chain이 필요합니다. CLI·CI·압축 복구는 이를 승인으로 읽지 않습니다.
+
+Fast 감사는 별도 정본을 유지합니다. 살아 있는 동일 사이클 리뷰가 있으면 Fast close/abort가 기록을 추가하지 않고 거부합니다. 리뷰 중단 뒤 Fast 중단을 재시도하며 두 파일을 자동으로 함께 종료하지 않습니다. 패키지/프로젝트 자산을 함께 upgrade하고 `USER_STOPPED` 이후 구형 reader로 운영하지 마세요.

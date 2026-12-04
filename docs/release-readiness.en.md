@@ -1,4 +1,4 @@
-<!-- sage-doc-source: release-readiness.md sha256:7fc64b3c59252ce9336d3ed7e07e7135631f21538c626ada3cbded2064218882 -->
+<!-- sage-doc-source: release-readiness.md sha256:26727c473b125185404ac39988dcc8705cd785f08516d9f0c110b6ebfd840884 -->
 # Release readiness
 
 This document records **how readiness is decided**, not what it currently is. The current answer
@@ -190,3 +190,7 @@ The optional plan-context review [development cycle](plan_docs/06/egm-plan-revie
 ## 1.3.10 continuity and compaction recovery candidate
 
 The [verification record](plan_docs/06/compact-continuity.md) separates development evidence for normal Phase04→05 without a wait and recovery of the active workflow after compaction. Real macOS/Windows model observations cover bounded fixtures, not full00–06/Fast or full Windows regression. A Windows toy review APPROVED is not engine/release approval. Reconcile regular CI and manual macOS checks for the final commit, independent wheel consumers and user release authorization before tagging and publication.
+
+## Verification scope for 1.3.12 termination and cancellation
+
+The [completion record](plan_docs/06/review-termination-abort.md) separates full macOS regression, selected Linux tests, and Windows 11 Python3.10/3.11/3.12 process-lock, CLI and both-host installed-candidate checks. This is neither the full Windows suite nor a deliberately failed live-model review. Bind release version/documentation changes separately from the implementation candidate, then check final-commit CI, manual macOS compatibility, a fresh wheel and public artifacts. Do not report old runtime model scenarios as newly executed.

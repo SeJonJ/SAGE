@@ -223,3 +223,11 @@ sidecar hash, finding id, claim hash를 따라 활성 지적과 확인 coverage�
 plan-review는 승인 이전의 보조 판단 경로입니다. sage/plan_review.py가 기존 stem·언어·위험·Fast 해석기를 재사용해 명시 파일의 bytes/hash와 단일 packet을 만들고, sage/commands/plan_review.py가 필수 통제 아래 같은 호스트를 한 번 호출해 결과를 새 JSON에 직접 저장합니다. 공통 peer_process의 기본 Phase05 계약은 유지하며 새 목적의 contract/require_controls만 선택적으로 사용합니다.
 
 OFF는 모델을 호출하지 않습니다. 모델 응답 COMPLETE는 실행 완료이며 승인/PASS가 아닙니다. 입력 변경은 STALE, 미측정 사용량/모델명은 UNKNOWN으로 구분합니다. 사람은 기존02에서 지적을 처분합니다. 이 경로는 EGM 전체 파이프라인·추가 gate·자동 반복·코드 수정기를 도입하지 않으며 기존 Phase04/05/06은 유지합니다. 빈 작업 디렉터리·새 프로세스·관측 통제는 전체 host/filesystem 격리나 provider 모델 인증을 뜻하지 않습니다. [검증과 잔여 한계](plan_docs/06/egm-plan-review.md)를 함께 확인하세요.
+
+## 리뷰 종료·사용자 중단 경계 (1.3.12)
+
+`loop_audit._verdict_context`가 실효 정책2의 시작 cfg/risk를 공통 판정에 공급합니다. `next`와 close 검산은 부분 증거로 반복 상한에 도달한 정상 `BLOCKED/BUDGET_ITER`에 일치하며 승인 조건은 유지합니다.
+
+`abort_loop`는 기존 writer/reader 계약으로 `BLOCKED/USER_STOPPED`를 기록합니다. 공통 terminal 검증을 summary·CLI·CI·compact·Fast가 소비하며, 종료 run을 재개하거나 중단 이력으로 승인하지 않습니다. 활성 run 집합은 공통 helper가 해석합니다. Fast terminal은 loop lock을 유지한 채 기존 Fast append를 수행하고 open은 기대 Fast ID·명시 렌즈를 같은 경계에서 확인합니다. 새 DB나 자동 이중 종료는 없습니다.
+
+`sage/review_abort_compat.py`는 새 중단 쓰기에만 실행 runtime과 활성 프로젝트 자산의 버전 계약·bytes를 확인합니다. package-free reader는 유지하고 불완전 갱신은 append 전에 거부합니다. 사용자 확장 보존·구형 reader 제한과 [검증 범위](plan_docs/06/review-termination-abort.md)를 구분합니다.

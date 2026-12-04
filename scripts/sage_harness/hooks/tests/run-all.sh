@@ -219,6 +219,9 @@ echo "### 34. loop_audit (Loop A strict run별 hash-chain — locked append, 손
 python3 "$HERE/test_loop_audit.py" || rc=1
 
 echo ""
+echo "### review termination and explicit user stop (#50)"
+python3 "$HERE/test_review_abort.py" || rc=1
+
 echo "### 35. review-loop CLI (Loop A 감사 SAGE-owned 진입점 — 어휘/짝 강제, 음수거부, cfg 스냅샷, 무결성)"
 python3 "$HERE/test_review_loop_cli.py" || rc=1
 

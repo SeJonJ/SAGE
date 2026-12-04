@@ -348,6 +348,11 @@ class TestFastCompositeAcceptance(_Case):
             "report_gate_by_risk": {"L2": "advisory", "L3": "enforce"}}}
         self._write_profile()
 
+    def _open(self):
+        self.rid = la.open_loop(self.root, self.RISK,
+            cfg=self.profile["pdca"]["review_loop"], cycle_stem=STEM, lenses=list(FAST_LENSES))
+        return self.rid
+
     def _plan(self, name=STEM, **kwargs):
         target = Path(self.root, "plan_docs", "00-base_plan")
         target.mkdir(parents=True, exist_ok=True)
@@ -782,7 +787,8 @@ class TestFastMinimum(unittest.TestCase):
             environ = dict(os.environ, PYTHONPATH=REPO)
             environ.pop("SAGE_CYCLE_STEM", None)
             result = subprocess.run([sys.executable, "-m", "sage", "review-loop", "open",
-                                     "--risk", "L3", "--cycle-stem", STEM, "--root", root],
+                                     "--risk", "L3", "--cycle-stem", STEM,
+                                     "--lenses", "correctness,security", "--root", root],
                                     text=True, capture_output=True, env=environ, cwd=root)
             self.assertEqual(result.returncode, 0, result.stderr)
             opened = la.read_records(root)[0]

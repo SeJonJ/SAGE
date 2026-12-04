@@ -1,4 +1,4 @@
-<!-- sage-doc-source: README.md sha256:3c6fa722fd8d5d6448bd8fb303d03171a52728688c075eee3acdbb2cb88fb176 -->
+<!-- sage-doc-source: README.md sha256:ff86aebcec483bc8e7f5c05f2b0941b35ce74d22941e2e1f36122fc0c1490462 -->
 # SAGE - System for Agentic Governance & Engineering
 
 [한국어](README.md)
@@ -23,11 +23,10 @@ Telling an agent "plan first, be careful with risky files, always get a review" 
 
 These checks are not the AI's "judgment" — they are code that decides **deterministically**. The same situation always produces the same result, so nobody has to re-explain the rules.
 
-**1.3.11: one final decision on Critical P2 findings.** Critical P2 is never automatically fixed. P0/P1 rework and review continue, followed by one complete confirmation round once automatic-rework blockers are clear. Only the final unresolved list asks for a user decision; evidenced refutation and reclassification remain visible. Budgets, round caps and approval requirements stay in force. See [review flow](docs/cross-review.en.md) and [verification scope](docs/plan_docs/06/critical-p2-final-review.md).
+**1.3.12: close or explicitly stop review runs.** A policy-2 review that reaches its iteration cap with partial lenses or unexplored scope can close with the recommended `BLOCKED/BUDGET_ITER`. `sage review-loop abort` records a nonapproval user stop while preserving findings, usage and cycle caps. Stop live reviews before terminating Fast. See [review flow](docs/cross-review.en.md) and [verification scope](docs/plan_docs/06/review-termination-abort.md).
 
-After upgrading the package, run `sage upgrade --check` and `sage upgrade --apply` to refresh project assets. The new policy applies to newly opened `blocking` review runs; existing runs retain their original policy.
-
-Earlier highlights: [1.3.10 cycle continuity and compaction recovery](docs/context-recovery.en.md), [1.3.9 EGM plan-context review](docs/cli-reference.en.md#preimplementation-plan-context-review), and [1.3.8 requirements, verification evidence and Windows runner preservation](docs/plan_docs/06/q00-evidence-adoption.md).
+After upgrading the package, run `sage upgrade --check` and `sage upgrade --apply` to refresh project assets too. Old or partially upgraded runtimes refuse new cancellation records. Do not continue operating a `USER_STOPPED` history with an older reader.
+Earlier highlights: [1.3.11 final Critical P2 decisions](docs/plan_docs/06/critical-p2-final-review.md), [1.3.10 cycle continuity and compaction recovery](docs/context-recovery.en.md), [1.3.9 EGM plan-context review](docs/cli-reference.en.md#preimplementation-plan-context-review), and [1.3.8 requirements, verification evidence and Windows runner preservation](docs/plan_docs/06/q00-evidence-adoption.md).
 
 ## Quickstart
 
@@ -75,6 +74,7 @@ When a shared profile exists, run `sage-init-local` instead of `sage-init`. If `
 |---|---|
 | Check whether SAGE is ready in this project | `sage status` |
 | Explain why a path is blocked | `sage explain --path PATH` |
+| Explicitly stop a review without approval | `sage review-loop abort` |
 | Inspect review, override, and waiver audit records | `sage audit show` |
 | Verify definitions and generated assets | `sage validate --kind all` |
 | Separate and check shared and personal guidance | `sage overlay-local --kind agent --id reviewer` |
