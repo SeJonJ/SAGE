@@ -1,4 +1,4 @@
-<!-- sage-doc-source: cli-reference.md sha256:894c24f9cd9219b534342aeb0e2bd846555df837d0608649468936c40749d960 -->
+<!-- sage-doc-source: cli-reference.md sha256:cf330ab8a671d282f596d1a59de2f926d83024dc1879450ed9d46f18cc6b4018 -->
 # SAGE CLI Reference
 
 [한국어](cli-reference.md) | [Documentation index](README.en.md) | Run `sage <command> --help` for
@@ -403,6 +403,19 @@ envelope rather than a traceback — for any input, the outcome is one of the fo
 | `sage fast-cycle close --run-id F` | Verify the latest plan hash and Phase 05/06 bindings, then close |
 | `sage fast-cycle abort --run-id F --reason R` | Abort an active Fast run with an audited reason |
 | `sage fast-cycle show [--run-id F] [--vault [PATH]]` | Show audit state and optionally render the Obsidian dashboard |
+
+### Granting an acceptance waiver
+
+Pass the exact `Cycle-Stem` from the phase document to `--cycle-stem`. Starting in 1.3.13, it also accepts Korean names. Quote a name that contains spaces. Standard and converted Fast cycles use the separate Phase 01 document. A Fast composite uses the `Phase 01` matrix inside Phase 00.
+
+```sh
+sage acceptance-waiver grant --cycle-stem "알림 확인" --acceptance-id A1 --reason "Production-only check" --scope "One callback check" --remaining-evidence "Production callback result" --confirm-user "Confirmer name"
+sage acceptance-waiver list
+```
+
+An eligible L3 item stays `NOT TESTED` and appears as a residual warning in the report. If SAGE prompts for an upgrade in a managed project, update the package first and run `sage upgrade --check` and `sage upgrade --apply` in that project.
+
+### Cycle declarations and Fast runs
 
 The `sage-cycle` umbrella does not run `set` or `clear` directly. `sage-plan` declares the verified
 stem, while `sage-team` reconciles it with `show` on resume and clears it after write-back, retro,

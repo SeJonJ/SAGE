@@ -705,6 +705,12 @@ run이라면 그 두 값을 적지 않습니다. `Review-Rounds: 3` 같은 중�
 `sage acceptance-waiver grant`로 해당 ID를 명시 승인한 뒤 다시 실행하십시오. 판정은 Phase 06 리포트
 게이트와 같은 정책을 쓰므로, 여기서 통과시켜도 06에서 같은 이유로 막힙니다.
 
+## 한글 사이클이나 Fast 합본에서 인수 면제 발급이 거부됨
+
+1.3.12에서 한글 `Cycle-Stem`을 거부하거나 Fast 합본의 필수 항목을 찾지 못했다면 SAGE를 1.3.13 이상으로 올리세요. 해당 프로젝트에서 `sage upgrade --check`를 실행한 뒤 안내에 따라 `sage upgrade --apply`로 자산을 갱신합니다.
+
+발급을 다시 시도할 때는 문서에 적힌 이름을 `--cycle-stem`에 인용하고 표의 필수 `--acceptance-id`를 고르세요. 합본의 경우 Phase 00 안의 `Phase 01` 표를 사용합니다. [명령 예시](cli-reference.md#인수-면제-발급)를 확인하세요.
+
 ## `sage cycle clear`가 활성 Fast run 때문에 막힘
 
 Fast 감사가 열린 상태에서 선언부터 지우면 이후 증거가 다른 stem에 결속될 수 있어 fail-closed로

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.13 — 2026-12-13
+
+- `sage acceptance-waiver grant`에서 한글을 포함한 Cycle-Stem으로 면제를 발급할 수 있습니다.
+- Fast 합본의 Phase 01에 있는 필수 인수 ID로도 면제를 발급할 수 있습니다.
+- 패키지를 올린 뒤 `sage upgrade --check`와 `sage upgrade --apply`로 프로젝트 자산을 갱신하세요. [명령 예시](docs/cli-reference.md#인수-면제-발급)와 [플랫폼별 검증 범위](docs/plan_docs/04/acceptance-waiver-grant.md)를 확인하세요.
+
 ## 1.3.12 — 2026-12-05
 
 - 정책2 리뷰에서 부분 렌즈·미탐색 상태로 반복 상한에 도달하면 권고와 같은 `BLOCKED/BUDGET_ITER` 종료를 허용합니다. 시작 설정에 맞춘 검산과 구체적인 증거 부족 안내를 제공합니다.

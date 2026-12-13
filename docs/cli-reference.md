@@ -369,6 +369,19 @@ manifest 의 자산 key 는 `<kind>s/<id>` 형식만 허용합니다. 이 값은
 | `sage fast-cycle abort --run-id F --reason R` | 사유를 남기고 활성 Fast run 중단 |
 | `sage fast-cycle show [--run-id F] [--vault [PATH]]` | 감사 요약 표시 및 선택적 Obsidian dashboard 생성 |
 
+### 인수 면제 발급
+
+Phase 문서의 `Cycle-Stem` 값을 `--cycle-stem`에 그대로 지정하세요. 1.3.13부터 한글 이름도 사용할 수 있습니다. 공백이 든 이름은 따옴표로 감싸세요. 표준과 전환형 Fast는 별도 Phase 01 문서에서, Fast 합본은 Phase 00 안의 `Phase 01` 표에서 필수 인수 ID를 선택하세요.
+
+```sh
+sage acceptance-waiver grant --cycle-stem "알림 확인" --acceptance-id A1 --reason "운영 환경에서만 확인 가능" --scope "콜백 확인 한 건" --remaining-evidence "운영 콜백 결과" --confirm-user "확인자 이름"
+sage acceptance-waiver list
+```
+
+유효한 면제를 사용해도 L3의 해당 항목은 `NOT TESTED`로 남고 리포트에 잔여 경고가 표시됩니다. 관리 프로젝트에서 갱신 안내가 나오면 패키지를 먼저 올리고 해당 프로젝트에서 `sage upgrade --check`와 `sage upgrade --apply`로 자산을 갱신하세요.
+
+### 사이클 선언과 Fast 실행
+
 `sage-cycle` 우산은 `set`/`clear`를 직접 실행하지 않습니다. `sage-plan`이 검증된 stem을 선언하고,
 `sage-team`이 재개 시 `show`로 대조하며 write-back·retro·snapshot과 종료 게이트를 마친 뒤
 해제합니다. `BLOCKED`/`FAIL`에서는 선언을 유지합니다. 현재 출처와 밀린 파일 선언은

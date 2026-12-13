@@ -3,6 +3,12 @@
 이 디렉터리는 개발 당시의 계획과 실행 근거를 보존합니다. 과거 기록의 `COMPLETE`나 `APPROVED`를
 다른 제품 hash의 승인으로 옮겨 쓰지 않습니다.
 
+## 1.3.13 한글 사이클·Fast 합본 인수 면제 발급
+
+[00](00/acceptance-waiver-grant.md) → [01](01/acceptance-waiver-grant.md) → [02](02/acceptance-waiver-grant.md) → [03](03/acceptance-waiver-grant.md) → [04](04/acceptance-waiver-grant.md) → [05](05/acceptance-waiver-grant.md) → [06](06/acceptance-waiver-grant.md).
+
+[#52](https://github.com/SeJonJ/SAGE/issues/52)의 두 발급 결함을 수정했습니다. macOS·Windows 11의 CLI와 설치 훅 검증을 Phase 04에 기록했습니다.
+
 ## 1.3.12 리뷰 종료·사용자 중단 복구
 
 [00](00/review-termination-abort.md) → [01](01/review-termination-abort.md) → [02](02/review-termination-abort.md) → [03](03/review-termination-abort.md) → [04](04/review-termination-abort.md) → [05](05/review-termination-abort.md) → [06](06/review-termination-abort.md).

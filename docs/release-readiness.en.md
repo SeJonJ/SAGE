@@ -1,4 +1,4 @@
-<!-- sage-doc-source: release-readiness.md sha256:26727c473b125185404ac39988dcc8705cd785f08516d9f0c110b6ebfd840884 -->
+<!-- sage-doc-source: release-readiness.md sha256:fbae2d0fd8f601d3bb522e8911be9b9dc9eb090d4eef80259d75a01602acb77f -->
 # Release readiness
 
 This document records **how readiness is decided**, not what it currently is. The current answer
@@ -194,3 +194,7 @@ The [verification record](plan_docs/06/compact-continuity.md) separates developm
 ## Verification scope for 1.3.12 termination and cancellation
 
 The [completion record](plan_docs/06/review-termination-abort.md) separates full macOS regression, selected Linux tests, and Windows 11 Python3.10/3.11/3.12 process-lock, CLI and both-host installed-candidate checks. This is neither the full Windows suite nor a deliberately failed live-model review. Bind release version/documentation changes separately from the implementation candidate, then check final-commit CI, manual macOS compatibility, a fresh wheel and public artifacts. Do not report old runtime model scenarios as newly executed.
+
+## Verification scope for 1.3.13 acceptance waiver grants
+
+[Phase 04](plan_docs/04/acceptance-waiver-grant.md) records grant, list, and installed hook checks for isolated candidates on macOS and Windows 11, along with a pre-existing Windows limitation in the Fast conversion tests. The host hooks received test inputs. Verify the final package using the published files' hashes and a fresh installation.

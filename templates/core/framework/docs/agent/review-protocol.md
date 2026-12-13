@@ -222,7 +222,9 @@ rounds in front of it. Configuration values live only in `profile.pdca.review_lo
 When `profile.verification.acceptance.enabled` is true, the report gate warns for L2 and
 blocks for L3/unknown if Phase 04 lacks evidence or has unresolved required statuses.
 Only an explicit `sage acceptance-waiver` grant for the exact L3 cycle and required ID
-can turn `NOT TESTED` into a residual warning. This gate reads recorded status and audit
+can turn `NOT TESTED` into a residual warning. Use the declared Cycle-Stem, including Korean
+names, and the required ID from Phase 01. In a Fast composite, use the embedded Phase 01
+matrix. This gate reads recorded status and audit
 markers; it does not infer product quality or user identity by itself.
 
 ## User-requested cancellation (nonapproval)

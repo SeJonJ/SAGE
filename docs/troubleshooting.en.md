@@ -1,4 +1,4 @@
-<!-- sage-doc-source: troubleshooting.md sha256:2d47241f7f225b88eff525c7aef2ba85fd92c58fc1e396010bf17c41b39cd275 -->
+<!-- sage-doc-source: troubleshooting.md sha256:d91effc371d13c914dc83de9f833267427d62b1a8330a985fcaa666f4f04c079 -->
 # SAGE Troubleshooting
 
 [한국어](troubleshooting.md) | [Documentation index](README.en.md)
@@ -749,6 +749,12 @@ this state does not pass on a user confirmation either. Fill the Phase 04 eviden
 on an L3 cycle grant an explicit waiver for that ID with `sage acceptance-waiver grant`, then run
 the close again. The judgment uses the same policy as the Phase 06 report gate, so letting it
 through here would only move the block to 06 for the same reason.
+
+## Grant fails for a Korean cycle name or Fast composite
+
+Upgrade to SAGE 1.3.13 or later if 1.3.12 rejects a Korean `Cycle-Stem` or cannot find the required item in a Fast composite. Run `sage upgrade --check` in the project and follow its instructions to refresh project assets with `sage upgrade --apply`.
+
+When retrying, quote the name from the document in `--cycle-stem` and choose a required `--acceptance-id` from the matrix. For a Fast composite, use the `Phase 01` matrix inside Phase 00. See the [command example](cli-reference.en.md#granting-an-acceptance-waiver).
 
 ## `sage cycle clear` is blocked by an active Fast run
 

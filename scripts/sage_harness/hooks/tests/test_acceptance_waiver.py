@@ -2,6 +2,7 @@
 """Acceptance waiver audit/CLI regressions for SAGE-FB-02."""
 import json
 import os
+import shutil
 import stat
 import subprocess
 import sys
@@ -10,12 +11,14 @@ import threading
 import time
 import unittest
 from argparse import Namespace
+from pathlib import Path
 from unittest import mock
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 RUNTIME = os.path.join(REPO, "scripts", "sage_harness", "hooks", "runtime")
 sys.path.insert(0, REPO)
 sys.path.insert(0, RUNTIME)
+sys.path.insert(0, os.path.dirname(RUNTIME))
 import acceptance_waiver as aw  # noqa: E402
 
 POSIX_ONLY = "descriptor-bound POSIX path; Windows is covered by TestAcceptanceWaiverWindowsIo"
@@ -46,6 +49,10 @@ class TestAcceptanceWaiverAudit(unittest.TestCase):
             for field in ("cycle_stem", "acceptance_id"):
                 with self.subTest(wildcard=field), self.assertRaises(ValueError):
                     self._grant(root, **{field: "*"})
+            for stem in ("feat?ure", "feature[1]", "feature/sub", "feature\\sub",
+                         "feature\x00name", "feature\u2028name", "\nfeature", "feature\r"):
+                with self.subTest(stem=stem), self.assertRaises(ValueError):
+                    self._grant(root, cycle_stem=stem)
 
     def test_ttl_cap_expiry_and_revoke_fail_closed(self):
         with tempfile.TemporaryDirectory() as root:
@@ -208,7 +215,194 @@ class TestAcceptanceWaiverCli(unittest.TestCase):
 
     def _sage(self, root, *args):
         return subprocess.run([sys.executable, "-m", "sage", "acceptance-waiver", *args, "--root", root],
-                              cwd=REPO, capture_output=True, text=True)
+                              cwd=REPO, capture_output=True, encoding="utf-8",
+                              env=dict(os.environ, PYTHONUTF8="1"))
+
+    MATRIX = (
+        "### Acceptance Matrix\n\n| ID | Requirement | Required? |\n|---|---|---|\n"
+        "| A1 | Production check | yes |\n| A2 | Optional | no |\n"
+    )
+    EVIDENCE = (
+        "### Acceptance Evidence\n\n| ID | Status | Evidence |\n|---|---|---|\n"
+        "| A1 | NOT TESTED | Live check pending |\n"
+    )
+
+    def _write_fixture(self, root, relative_path, content):
+        path = Path(root, relative_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        return path
+
+    def _cycle(self, root, stem, *, fast=False):
+        profile = {
+            "verification": {"acceptance": {"enabled": True, "waiver": {"enabled": True}}},
+            "pdca": {
+                "enabled": True,
+                "approve_phase": "05",
+                "report_phase": "06",
+                "phases": [
+                    {"id": phase, "glob": f"custom/{phase}/**/*.md"}
+                    for phase in ("00", "01", "04", "05", "06")
+                ],
+            },
+        }
+        header = f"Cycle-Stem: {stem}\nRisk Level: L3\n"
+        if fast:
+            from fast_cycle_audit import open_fast
+            from fast_cycle_contract import parse_fast_plan
+
+            lenses = ["correctness", "data_integrity"]
+            profile["pdca"]["fast_cycle"] = {
+                "enabled": True, "minimum_rounds": {"L3": 1}, "minimum_lenses": {"L3": 2},
+                "lenses": {"L3": lenses},
+            }
+            plan = (
+                header + "Cycle-Mode: FAST\nFast-Review-Level: L3\nFast-Minimum-Rounds: 1\n"
+                "Fast-Lens-Count: 2\nFast-Lenses: correctness, data_integrity\n"
+                "Fast-Reason: Fixture\nFast-Audit-Run: pending\n\n"
+                "## Phase 00\n\n- [x] Phase 00 context complete\n"
+                "- [x] Phase 01 requirements and acceptance matrix embedded\n"
+                "- [x] Phase 02 design and failure handling embedded\n"
+                "- [x] Phase 03 ownership, implementation checklist, and verification plan ready\n"
+                "\n## Phase 01\n\n" + self.MATRIX +
+                "\n## Phase 02\n\n## Phase 03\n\n- [x] File ownership assigned before source edits\n"
+                "- [x] Acceptance IDs mapped to implementation tasks\n"
+                "- [x] Verification command plan recorded\n- Trace: A1, A2\n"
+                "\n## Phase 04\n\n" + self.EVIDENCE
+            )
+            parsed, issues = parse_fast_plan(plan)
+            self.assertFalse(issues)
+            run_id = open_fast(root, cycle_stem=stem, actual_risk="L3", fast_review_level="L3",
+                               reason="Fixture", minimum_rounds=1, lenses=lenses,
+                               profile_hash="sha256:" + "1" * 64, plan_hash_open=parsed.plan_hash)
+            plan = plan.replace("Fast-Audit-Run: pending", f"Fast-Audit-Run: {run_id}")
+        else:
+            plan = header
+            self._write_fixture(root, f"custom/01/{stem}.md", header + "\n" + self.MATRIX)
+            self._write_fixture(root, f"custom/04/{stem}.md", header + "\n" + self.EVIDENCE)
+        # JSON is valid YAML; the standalone hook reads the JSON profile directly.
+        self._write_fixture(root, "sage/project-profile.yaml", json.dumps(profile))
+        self._write_fixture(root, "sage/project-profile.json", json.dumps(profile))
+        self._write_fixture(root, f"custom/05/{stem}.md", header + "Final Status: APPROVED\n")
+        return self._write_fixture(root, f"custom/00/{stem}.md", plan)
+
+    def _request(self, root, stem, acceptance_id="A1"):
+        return self._sage(root, "grant", "--cycle-stem", stem, "--acceptance-id", acceptance_id,
+                          "--reason", "prod only", "--scope", "one smoke",
+                          "--remaining-evidence", "live callback", "--confirm-user", "tester")
+
+    def _report_hook(self, root, stem):
+        target = Path(root, f"custom/06/{stem}.md")
+        event = {"tool_name": "Write", "tool_input": {"file_path": str(target),
+                 "content": f"Cycle-Stem: {stem}\n"}}
+        return subprocess.run(
+            [sys.executable, os.path.join(RUNTIME, "run_hook.py"), "--runtime", "claude",
+             "--hook", "pre-implementation-gate", "--root", root, "--core-dir", os.path.dirname(RUNTIME)],
+            cwd=root, input=json.dumps(event), encoding="utf-8", capture_output=True,
+            env=dict(os.environ, PYTHONUTF8="1", SAGE_CYCLE_STEM=stem,
+                     SAGE_PROFILE=str(Path(root, "sage/project-profile.json"))),
+        )
+
+    def test_grant_list_and_real_report_hook_share_the_same_cycle(self):
+        for stem, fast in (("한글 표준", False), ("fast-example", True), ("한글 Fast", True)):
+            with self.subTest(stem=stem), tempfile.TemporaryDirectory() as root:
+                self._cycle(root, stem, fast=fast)
+                granted = self._request(root, stem)
+                self.assertEqual(granted.returncode, 0, granted.stderr)
+                waiver_id = granted.stdout.splitlines()[0]
+                listed = self._sage(root, "list")
+                self.assertEqual(listed.returncode, 0, listed.stderr)
+                self.assertIn(f"{waiver_id} cycle={stem}", listed.stdout)
+                report = self._report_hook(root, stem)
+                self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
+                self.assertIn("NOT TESTED", report.stdout + report.stderr)
+                records = aw.read_records(root)
+                self.assertEqual([r["event"] for r in records], ["grant", "use"])
+                self.assertEqual([r["cycle_stem"] for r in records], [stem, stem])
+                self.assertTrue(aw.audit_summary(root)["valid"])
+
+    def test_fast_issues_and_phase01_ambiguity_are_reported_for_the_target_only(self):
+        with tempfile.TemporaryDirectory() as root:
+            target = self._cycle(root, "fast-example", fast=True)
+            original = target.read_text(encoding="utf-8")
+            self._write_fixture(root, "custom/00/unrelated.md", "Cycle-Mode: FAST\n\x00")
+            for acceptance_id in ("A2", "MISSING"):
+                result = self._request(root, "fast-example", acceptance_id)
+                self.assertEqual(result.returncode, 2, result.stdout)
+                self.assertIn("not an exact required acceptance ID", result.stderr)
+            separate = self._write_fixture(
+                root, "custom/01/fast-example.md", "Cycle-Stem: fast-example\n\n" + self.MATRIX)
+            result = self._request(root, "fast-example")
+            self.assertIn("ambiguous phase documents", result.stderr)
+            target.write_text(original.replace("Cycle-Stem: fast-example", "Cycle-Stem: other"),
+                              encoding="utf-8")
+            result = self._request(root, "fast-example")
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn("Cycle-Stem", result.stderr)
+            separate.unlink()
+            target.write_text(original.replace("## Phase 04", "## Phase 03"), encoding="utf-8")
+            result = self._request(root, "fast-example")
+            self.assertIn("Fast composite Phase 00 unreadable", result.stderr)
+            target.write_text(original, encoding="utf-8")
+            other_plan = self._write_fixture(
+                root, "custom/00/archive/fast-example.md", "Cycle-Stem: fast-example\n")
+            result = self._request(root, "fast-example")
+            self.assertIn("ambiguous phase documents", result.stderr)
+            other_plan.unlink()
+            with target.open("ab") as output:
+                output.write(b"\n\xff")
+            result = self._request(root, "fast-example")
+            self.assertIn("invalid UTF-8", result.stderr)
+            self.assertFalse(os.path.exists(aw.audit_path(root)))
+
+    def test_configured_fast_composite_does_not_require_separate_phase01_glob(self):
+        with tempfile.TemporaryDirectory() as root:
+            self._cycle(root, "fast-example", fast=True)
+            profile_path = Path(root, "sage/project-profile.yaml")
+            profile = json.loads(profile_path.read_text(encoding="utf-8"))
+            profile["pdca"]["phases"] = [p for p in profile["pdca"]["phases"] if p["id"] != "01"]
+            profile_path.write_text(json.dumps(profile), encoding="utf-8")
+            result = self._request(root, "fast-example")
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_standard_phase01_grant_does_not_depend_on_phase00_text_encoding(self):
+        with tempfile.TemporaryDirectory() as root:
+            plan = self._cycle(root, "feature")
+            with plan.open("ab") as output:
+                output.write(b"\n\xff")
+            result = self._request(root, "feature")
+            self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_new_stem_is_rejected_before_recording_when_installed_hook_is_stale(self):
+        from sage import asset_paths
+
+        with tempfile.TemporaryDirectory() as root:
+            self._cycle(root, "feature")
+            self._cycle(root, "한글 사이클")
+            core = Path(asset_paths.hooks_dir(root))
+            runtime = core / "runtime"
+            sentinel = core / asset_paths.SENTINEL_REL
+            sentinel.parent.mkdir(parents=True)
+            sentinel.touch()
+            shutil.copyfile(Path(RUNTIME, "acceptance_waiver.py"), runtime / "acceptance_waiver.py")
+            with (runtime / "acceptance_waiver.py").open("a", encoding="utf-8") as output:
+                output.write("\n# Different installed reader.\n")
+            standard = self._request(root, "feature")
+            self.assertEqual(standard.returncode, 0, standard.stderr)
+            ledger = Path(aw.audit_path(root))
+            before = ledger.read_bytes()
+            result = self._request(root, "한글 사이클")
+            self.assertEqual(result.returncode, 2, result.stdout)
+            self.assertIn("sage upgrade", result.stderr)
+            self.assertEqual(ledger.read_bytes(), before)
+            for installed, source in (
+                (runtime / "acceptance_waiver.py", Path(RUNTIME, "acceptance_waiver.py")),
+                (core / "cycle_binding.py", Path(RUNTIME).parent / "cycle_binding.py"),
+            ):
+                installed.write_bytes(source.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+            result = self._request(root, "한글 사이클")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(aw.audit_summary(root)["valid"])
 
     def test_grant_requires_exact_required_matrix_id_then_list_and_revoke(self):
         with tempfile.TemporaryDirectory() as root:

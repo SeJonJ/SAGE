@@ -23,10 +23,10 @@ AI 에이전트에게 "계획부터 세우고, 위험한 파일은 조심히 다
 
 이 확인들은 AI의 "판단"이 아니라 코드가 "결정론적으로" 검사합니다 — 같은 상황이면 항상 같은 결과가 나오고, 사람이 매번 다시 설명할 필요가 없습니다.
 
-**1.3.12: 리뷰를 정상적으로 종료하거나 명시적으로 중단합니다.** 부분 렌즈·미탐색으로 반복 상한에 도달한 정책2 리뷰는 권고한 `BLOCKED/BUDGET_ITER`로 닫을 수 있습니다. `sage review-loop abort`는 승인이 아닌 사용자 중단을 기록하며 지적·사용량·사이클 한도를 보존합니다. Fast는 열린 리뷰를 먼저 중단한 뒤 종료합니다. [리뷰 흐름](docs/cross-review.md)·[검증 범위](docs/plan_docs/06/review-termination-abort.md)를 확인하세요.
+**1.3.13에서 한글 사이클과 Fast 합본의 인수 면제 발급을 복구했습니다.** 표준 Phase 01과 Fast 합본의 Phase 01에서 필수 인수 항목을 지정할 수 있습니다. [인수 면제 사용법](docs/cli-reference.md#인수-면제-발급)과 [검증 범위](docs/plan_docs/04/acceptance-waiver-grant.md)를 확인하세요.
 
-패키지를 올린 뒤 `sage upgrade --check`·`sage upgrade --apply`로 프로젝트 자산도 갱신하세요. 구형·부분 runtime은 새 중단 기록을 거부합니다. `USER_STOPPED` 이력을 구형 reader로 계속 운영하지 마세요.
-이전 주요 변경: [1.3.11 Critical P2 최종 일괄 판단](docs/plan_docs/06/critical-p2-final-review.md), [1.3.10 사이클 연속 실행·압축 복구](docs/context-recovery.md), [1.3.9 EGM 계획 맥락 검토](docs/cli-reference.md#구현-전-계획-맥락-검토), [1.3.8 요구사항·검증 근거와 Windows runner 보존](docs/plan_docs/06/q00-evidence-adoption.md).
+패키지를 올린 뒤 `sage upgrade --check`와 `sage upgrade --apply`로 프로젝트 자산도 갱신하세요.
+이전 주요 변경: [1.3.12 리뷰 종료·사용자 중단](docs/plan_docs/06/review-termination-abort.md), [1.3.11 Critical P2 최종 일괄 판단](docs/plan_docs/06/critical-p2-final-review.md), [1.3.10 사이클 연속 실행·압축 복구](docs/context-recovery.md), [1.3.9 EGM 계획 맥락 검토](docs/cli-reference.md#구현-전-계획-맥락-검토), [1.3.8 요구사항·검증 근거와 Windows runner 보존](docs/plan_docs/06/q00-evidence-adoption.md).
 
 ## 빠른 시작
 

@@ -183,3 +183,7 @@ git archive HEAD | (mkdir -p /tmp/sage-candidate && tar -x -C /tmp/sage-candidat
 ## 1.3.12 종료·중단 변경의 검증 범위
 
 [완료 기록](plan_docs/06/review-termination-abort.md)은 macOS 전체 회귀, Linux 선별 회귀, Windows 11 Python3.10/3.11/3.12의 파일 잠금·CLI·양host 설치 후보 검증을 구분합니다. Windows 전체 스위트나 실제 모델의 고의 실패 관찰은 아닙니다. 구현 후보와 릴리즈의 버전·문서 변경을 별도 결속하고, 최종 commit의 CI·수동 macOS 검사·fresh wheel 및 공개 배포물을 확인합니다. 이미 검증한 runtime의 모델 시나리오를 새로 수행했다고 기록하지 않습니다.
+
+## 1.3.13 인수 면제 발급 검증 범위
+
+[Phase 04](plan_docs/04/acceptance-waiver-grant.md)는 macOS와 Windows 11의 격리 설치 후보에서 발급·조회·설치 훅을 확인한 결과와 기존 Fast 전환 테스트의 Windows 제약을 담습니다. 호스트별 훅은 테스트 입력으로 실행했습니다. 최종 패키지 검증은 공개 배포물의 해시와 새 환경 설치 결과로 확인합니다.

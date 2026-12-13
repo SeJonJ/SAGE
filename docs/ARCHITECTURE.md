@@ -197,6 +197,10 @@ Claude에서는 전체 직렬화 결과로 거부될 수 있습니다. 이는 �
 
 계획 인터뷰→Phase 01→QA가 요구 출처를 보존합니다. 저장소 관측·미확인 가정은 단독으로 승인된 요구나 QA 정답이 되지 않습니다. 번들 runner의 실행/생략 집계는 configured check 범위이며 인수 ID 충족을 판정하지 않습니다. `NO_EVIDENCE`는 0개 실행의 관측값으로 기존 acceptance 어휘·gate·waiver를 확장하지 않습니다. Standard·Fast·rework는 같은 검증 해석을 공유합니다.
 
+### 인수 면제의 Phase 01 선택
+
+발급과 감사에 공용 Cycle-Stem 규칙을 사용합니다. 표준 및 전환형 Fast는 별도 Phase 01 문서를 읽고, Fast 합본은 기존 문서 선택기에서 같은 사이클의 Phase 01 구역을 읽습니다. [명령 사용법](cli-reference.md#인수-면제-발급)을 확인하세요.
+
 ## Critical P2 확인과 최종 판단 (1.3.11)
 
 신규 `converge_on: blocking` run은 기존 `loop_open`에 내부 정책

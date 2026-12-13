@@ -1,4 +1,10 @@
-# 리뷰 종료·사용자 중단 복구 — 현재 개발 인계 (1.3.12)
+# 한글 사이클·Fast 합본 인수 면제 발급 — 개발 인계 (1.3.13)
+
+[#52](https://github.com/SeJonJ/SAGE/issues/52)의 두 발급 결함을 수정했습니다. [완료 보고](docs/plan_docs/06/acceptance-waiver-grant.md)와 [macOS·Windows 검증](docs/plan_docs/04/acceptance-waiver-grant.md)을 확인하세요.
+
+## 이전 인계 — 1.3.12 당시 기록
+
+# 리뷰 종료·사용자 중단 복구 — 개발 인계 (1.3.12)
 
 2026-12-05 사용자 지시로 문서 갱신→커밋/PR→CI 확인/main 병합→릴리즈/위키 갱신을 진행합니다. #50의 구현·독립 QA/리뷰와 macOS/Linux/Windows 명시 범위 검증을 마쳤으며, [완료 보고](docs/plan_docs/06/review-termination-abort.md)에 인계합니다. 아래 1.3.11 인계는 당시 기록이며 현재 미커밋·미배포 상태를 뜻하지 않습니다. 현재 출하 결과는 PR·tag workflow·공개 패키지에서 확인합니다.
 

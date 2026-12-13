@@ -69,5 +69,10 @@ is enabled:
   L3 `NOT TESTED` item may become a residual WARN only after an explicit
   `sage acceptance-waiver grant` for the exact cycle and required acceptance ID.
   `FAIL` is never waivable, and a waiver never changes the recorded status to PASS.
+- Give `--cycle-stem` the exact name declared in the phase document, including
+  non-ASCII names. For a Fast composite, the required ID comes from its Phase 01
+  section. Before granting a name unsupported by older readers in a managed
+  project, update the SAGE package, then run `sage upgrade --check` in the
+  project and follow its instructions to update the managed hook assets.
 - Phase 05 approval requires exactly one `Final Status: APPROVED` declaration outside
   fenced code blocks, and Phase 06 is written separately from every 00–05 phase update.

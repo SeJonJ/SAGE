@@ -1,4 +1,4 @@
-<!-- sage-doc-source: profile-reference.md sha256:cdf6f7c543a382b2e27503c371d065d37b4e90d248847be02a18d1de1f936fa7 -->
+<!-- sage-doc-source: profile-reference.md sha256:491f5354bce7c883200d64ed4c0607f28709fcbf8d85e878a3f664b93ee78ab4 -->
 # SAGE Profile Reference
 
 [한국어](profile-reference.md) | [Documentation index](README.en.md)
@@ -380,6 +380,8 @@ default `enabled: true`, any risk tier listed in `require_for_risk` must record
 an `unresolved_statuses` entry (FAIL or NOT TESTED by default) blocks writing Phase 06 — **L3 cannot
 be lowered to advisory from the profile alone.** An exception requires an explicit CLI-issued waiver
 matched exactly to the cycle and requirement ID; there is no silent pass.
+
+Projects using `waiver` can [grant a waiver](cli-reference.en.md#granting-an-acceptance-waiver) for a Korean `Cycle-Stem` and a required ID in a Fast composite as of 1.3.13.
 
 ### Other gate toggles
 
