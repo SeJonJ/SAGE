@@ -886,6 +886,22 @@ class TestEarlyCloseAcceptance(TestEarlyCloseCLI):
         self.assertEqual(self._early("NOT TESTED").returncode, 0)
         self.assertEqual(len(self._closes()), 1)
 
+    def test_cli_grant_for_a_korean_standard_cycle_is_read_by_early_close(self):
+        original = Path(self.root, "plan_docs", "01-plan", f"{self.STEM}.md")
+        self.STEM = "한글-리뷰"
+        self._write_phase("01", original.read_text(encoding="utf-8").split("\n\n", 1)[1])
+        granted = subprocess.run(
+            [sys.executable, "-m", "sage", "acceptance-waiver", "grant", "--root", self.root,
+             "--cycle-stem", self.STEM, "--acceptance-id", "A1", "--reason", "생산 확인 대기",
+             "--scope", "A1", "--remaining-evidence", "실제 작동 확인", "--confirm-user", "tester"],
+            capture_output=True, encoding="utf-8", check=False, cwd=self.root,
+            env=dict(os.environ, PYTHONPATH=REPO, PYTHONUTF8="1"),
+        )
+        self.assertEqual(granted.returncode, 0, granted.stderr)
+        closed = self._early("NOT TESTED")
+        self.assertEqual(closed.returncode, 0, closed.stderr)
+        self.assertEqual(self._closes()[0]["result"], "APPROVED")
+
     def test_a_project_without_acceptance_is_not_given_a_new_gate(self):
         """`verification.acceptance` 를 쓰지 않는 프로젝트에 없던 검사를 새로 켜지 않는다."""
         self.profile["verification"]["acceptance"]["enabled"] = False

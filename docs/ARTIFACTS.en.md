@@ -1,4 +1,4 @@
-<!-- sage-doc-source: ARTIFACTS.md sha256:262a2c6c1cf5c4a803a344c4c7eb5564b001aa7ff3d5dd1e85e63cf72cd587f3 -->
+<!-- sage-doc-source: ARTIFACTS.md sha256:13c9e79404ab0ad187f11b5fd7ea159e787e1b5c978861ca6f9b9ec5ea5975e9 -->
 # SAGE Artifact Map
 
 [한국어](ARTIFACTS.md) | [Documentation index](README.en.md)
@@ -78,7 +78,7 @@ review value**. The "Tracking" column below is authoritative, and `.gitignore` e
 | `.sage/acceptance-waivers.jsonl.lock` | Local | `msvcrt` lock sidecar for the acceptance waiver audit, created **on Windows only**. POSIX locks the `.sage` directory itself, so this file does not exist there. It is neither authority nor audit evidence and remains ignored by the wildcard rule | `acceptance_waiver._nt_lock` |
 | `.sage/retro_audit.jsonl` | Local | Append-only local evidence that Loop C (`sage retro --check`) succeeded. Each passing check records `{run_id, note_path, digest, ts}`. The Stop hook's `retro_gate` policy reads it in the same working copy to verify that the cycle actually passed. It is ignored by default so private vault paths and digests that peers cannot reproduce do not enter the shared repository. With `pdca.retro.report_gate_enforce` off, the event is recorded without enforcement | `sage/commands/retro.py::_check_note` to `scripts/sage_harness/hooks/runtime/retro_audit.py` |
 | `.sage/override.jsonl` | **Commit** | Append-only audit log for temporary gate bypasses from `sage override`; records reason and TTL, with automatic expiration | `sage.commands.override` |
-| `.sage/acceptance-waivers.jsonl` | **Commit** | Explicit `NOT TESTED` waivers for exact L3 cycle and required acceptance IDs. Grant, use, and revoke events include reason, scope, remaining evidence, and confirmer. Malformed, duplicate, and conflicting records fail closed | `sage/commands/acceptance_waiver.py` to `scripts/sage_harness/hooks/runtime/acceptance_waiver.py` |
+| `.sage/acceptance-waivers.jsonl` | **Commit** | Explicit `NOT TESTED` waivers for an exact L3 Cycle-Stem (including Korean names) and a required acceptance ID. Grant, use, and revoke events include reason, scope, remaining evidence, and confirmer. Malformed, duplicate, and conflicting records fail closed | `sage/commands/acceptance_waiver.py` to `scripts/sage_harness/hooks/runtime/acceptance_waiver.py` |
 | `.sage/context/snapshots/<stem>/*.json` | Local | Cross-session source-of-truth packet binding completed-phase profile, manifest, exact Cycle-Stem document paths, and hashes. It does not contain document bodies | `sage context snapshot` |
 | `.sage/context/restored/*.md` | Local | Resume briefing generated after validating both the packet and current sources; reproducible derivative | `sage context restore` |
 

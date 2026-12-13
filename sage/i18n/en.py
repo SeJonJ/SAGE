@@ -72,6 +72,7 @@ MESSAGES = {
 
     "cli.acceptance_waiver.acceptance_waiver": "Explicitly record a deferral of operational verification for one L3 acceptance",
     "cli.acceptance_waiver.grant": "Issue a waiver for an exact cycle and required acceptance ID",
+    "cli.acceptance_waiver.cycle_stem": "Exact Cycle-Stem from the phase document, including non-ASCII names and Fast composites",
     "cli.acceptance_waiver.confirm_user": "The user who approved this explicitly (a local self-asserted audit record, not proof of remote identity)",
     "cli.acceptance_waiver.ttl": "Validity period, at most 24h (default 24h)",
     "cli.acceptance_waiver.list": "Show the waiver audit and the currently active grants",

@@ -361,6 +361,8 @@ verification:
 `waiver`로 사이클·요구사항 ID가 정확히 일치하는 명시적 CLI grant만 사용합니다 — 조용한 통과는
 없습니다.
 
+`waiver`를 사용하는 프로젝트는 1.3.13부터 한글 `Cycle-Stem`과 Fast 합본의 필수 ID를 [발급 명령](cli-reference.md#인수-면제-발급)에 지정할 수 있습니다.
+
 ### 기타 게이트 토글
 
 | 키 | 기본값 | 의미 |

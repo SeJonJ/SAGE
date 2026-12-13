@@ -1,4 +1,4 @@
-<!-- sage-doc-source: README.md sha256:def33b31f824a400096e9a1dbddc1f7061be54e5e25869acae0105d8c26fae83 -->
+<!-- sage-doc-source: README.md sha256:8b3e10199818e2dffbd15917f4511202123b43ac527c08b81734debe93610263 -->
 # SAGE Documentation
 
 [한국어](README.md) | [Project README](../README.en.md)
@@ -57,3 +57,7 @@ Keep Critical P2 automatic fixes forbidden while continuing P0/P1 rework, one co
 ## 1.3.12: review closure and user stops
 
 Close with a legitimate recommended `BLOCKED/BUDGET_ITER`, or explicitly stop without approval using `USER_STOPPED`. See [usage and Fast ordering](cross-review.en.md), [recovery](troubleshooting.en.md), and [platform evidence](plan_docs/06/review-termination-abort.md). Upgrade the package and project assets together.
+
+## 1.3.13 acceptance waivers for Korean cycle names and Fast composites
+
+See the [CLI example](cli-reference.en.md#granting-an-acceptance-waiver), [grant troubleshooting](troubleshooting.en.md#grant-fails-for-a-korean-cycle-name-or-fast-composite), and [macOS and Windows test results](plan_docs/04/acceptance-waiver-grant.md).

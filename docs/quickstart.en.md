@@ -1,4 +1,4 @@
-<!-- sage-doc-source: quickstart.md sha256:e28f9e8f6320f07d39f129b98eab743e81395f53269b46b7001fc2c2111d6d2f -->
+<!-- sage-doc-source: quickstart.md sha256:79aed4bc61271fd90921be9d9bd4a18854199f17b1427f0f54563987cb77551c -->
 # SAGE Quickstart
 
 [한국어](quickstart.md) | [README](../README.en.md)
@@ -142,6 +142,8 @@ Starting with 1.3.10, valid Phase04 QA preserves state and enters review without
 ## Planning, QA and verification evidence
 
 Keep the source of each requirement—user instruction, approved contract, repository observation or assumption—through Phase 01 and QA. Derive expected results from approved requirements, rather than copying current output. `sage_harness/verify-changes.sh L2` distinguishes executed and skipped checks; zero executions yield `NO_EVIDENCE` (exit 0). Record an acceptance ID missing required execution evidence as `NOT TESTED`. See the [verification reference](profile-reference.en.md#verification).
+
+If a required L3 check can only run in production or another external environment, see [how to grant an acceptance waiver](cli-reference.en.md#granting-an-acceptance-waiver). From 1.3.13, the command also accepts Korean cycle names and required IDs declared in Fast composites.
 
 ## Optional plan-context review (1.3.9)
 

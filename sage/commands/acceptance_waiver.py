@@ -1,9 +1,11 @@
 """CLI for explicit, exact-scope L3 acceptance waivers."""
 import glob
+import ntpath
 import os
 import sys
+from pathlib import Path
 
-from sage import _resources
+from sage import _resources, asset_paths
 from sage.diagnostics import Diagnostic
 from sage.i18n import language_of, render_issue, tr
 
@@ -42,7 +44,8 @@ def register(sub, context):
     actions.required = True
 
     grant = actions.add_parser("grant", help=tr(context, "cli.acceptance_waiver.grant"))
-    grant.add_argument("--cycle-stem", required=True)
+    grant.add_argument("--cycle-stem", required=True,
+                       help=tr(context, "cli.acceptance_waiver.cycle_stem"))
     grant.add_argument("--acceptance-id", required=True)
     grant.add_argument("--reason", required=True)
     grant.add_argument("--scope", required=True)
@@ -85,19 +88,52 @@ def _load_profile(root):
     return profile
 
 
-def _assert_required_acceptance(root, profile, cycle_stem, acceptance_id):
-    _, cycle_binding, gate_core = _load_runtime_modules()
+def _phase_docs(root, profile, phase_id, stem, cycle_binding):
     pdca = profile.get("pdca") or {}
-    phase = next((p for p in (pdca.get("phases") or []) if str(p.get("id") or "") == "01"), None)
+    phase = next((p for p in (pdca.get("phases") or [])
+                  if isinstance(p, dict) and str(p.get("id") or "") == phase_id), None)
+    if phase is None:
+        return []
     pattern = (phase or {}).get("glob") or ""
-    if not pattern or os.path.isabs(pattern) or ".." in pattern.split("/"):
-        raise ValueError("safe Phase 01 glob is required in pdca.phases")
+    if (not isinstance(pattern, str) or not pattern or os.path.isabs(pattern)
+            or ntpath.isabs(pattern) or ntpath.splitdrive(pattern)[0]
+            or ".." in pattern.replace("\\", "/").split("/")):
+        raise ValueError(f"safe Phase {phase_id} glob is required in pdca.phases")
     docs = []
-    for path in glob.glob(os.path.join(root, pattern), recursive=True):
+    for path in glob.iglob(os.path.join(root, pattern), recursive=True):
+        if cycle_binding.path_stem(path) != stem:
+            continue
+        relative = os.path.relpath(path, root).replace(os.sep, "/")
+        if asset_paths.escapes_root(root, path):
+            raise ValueError(f"Phase {phase_id} document escapes project root: {relative}")
         if not os.path.isfile(path):
             continue
-        with open(path, encoding="utf-8", errors="ignore") as fh:
-            docs.append({"path": os.path.relpath(path, root).replace(os.sep, "/"), "content": fh.read()})
+        errors = "surrogateescape" if phase_id == "00" else "ignore"
+        content = Path(path).read_text(encoding="utf-8", errors=errors)
+        docs.append({"path": relative, "content": content})
+    return docs
+
+
+def _assert_required_acceptance(root, profile, cycle_stem, acceptance_id):
+    from sage.fast_cycle_contract import virtual_phase_docs
+
+    _, cycle_binding, gate_core = _load_runtime_modules()
+    docs = _phase_docs(root, profile, "01", cycle_stem, cycle_binding)
+    base_plans = _phase_docs(root, profile, "00", cycle_stem, cycle_binding)
+    # Select by filename before parsing to surface a mismatched Cycle-Stem declaration.
+    virtual, issues = virtual_phase_docs(base_plans)
+    if issues:
+        raise ValueError(f"Fast composite Phase 00 unreadable: {issues[0]}")
+    fast_docs = virtual.get("01", [])
+    if fast_docs:
+        original, error = cycle_binding.select_document(base_plans, cycle_stem)
+        if error:
+            raise ValueError(f"Fast composite Phase 00 unreadable: {error}")
+        try:
+            original["content"].encode("utf-8")
+        except UnicodeError as exc:
+            raise ValueError(f"Fast composite Phase 00 unreadable: invalid UTF-8 in {original['path']}") from exc
+    docs.extend(fast_docs)
     selected, error = cycle_binding.select_document(docs, cycle_stem)
     if error:
         raise ValueError(f"Phase 01 exact cycle selection failed: {error}")
@@ -106,6 +142,27 @@ def _assert_required_acceptance(root, profile, cycle_stem, acceptance_id):
         raise ValueError("Phase 01 acceptance matrix is malformed or duplicated")
     if acceptance_id not in matrix["required"]:
         raise ValueError(f"{acceptance_id!r} is not an exact required acceptance ID for cycle {cycle_stem!r}")
+
+
+def _require_compatible_hook(root):
+    """Check the managed readers before appending a stem older readers reject."""
+    trusted = Path(_resources.hooks_src_dir())
+    assets = ("runtime/acceptance_waiver.py", "cycle_binding.py")
+    candidates = (asset_paths.legacy_hooks_dir(root), asset_paths.hooks_dir(root))
+    manifest = os.path.join(root, "docs", "sage_harness", ".manifest.json")
+    active = [path for path in candidates if asset_paths.layout_is_active(path, root)]
+    if not active and (os.path.lexists(manifest) or any(
+            os.path.lexists(os.path.join(path, asset_paths.SENTINEL_REL)) for path in candidates)):
+        raise ValueError("installed waiver runtime is incomplete; "
+                         "run sage upgrade --check and then sage upgrade --apply")
+    for core in active:
+        for relative in assets:
+            installed = Path(core, relative)
+            if (asset_paths.escapes_root(root, str(installed)) or not installed.is_file()
+                    or installed.read_bytes().replace(b"\r\n", b"\n")
+                    != (trusted / relative).read_bytes().replace(b"\r\n", b"\n")):
+                raise ValueError("installed waiver runtime does not match the package; "
+                                 "run sage upgrade --check and then sage upgrade --apply")
 
 
 def _run_grant(args):
@@ -120,8 +177,11 @@ def _run_grant(args):
         return 2
     try:
         profile = _load_profile(root)
-        _assert_required_acceptance(root, profile, args.cycle_stem, args.acceptance_id)
-        record = aw.grant(root, args.cycle_stem, args.acceptance_id, args.reason, args.scope,
+        stem = aw.normalize_cycle_stem(args.cycle_stem)
+        _assert_required_acceptance(root, profile, stem, args.acceptance_id)
+        if not aw.legacy_reader_accepts_stem(stem):
+            _require_compatible_hook(root)
+        record = aw.grant(root, stem, args.acceptance_id, args.reason, args.scope,
                           args.remaining_evidence, args.confirm_user, ttl_seconds=ttl)
     except (ValueError, OSError) as exc:
         print(f"[sage acceptance-waiver] grant rejected: {exc}", file=sys.stderr)

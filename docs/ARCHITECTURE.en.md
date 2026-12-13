@@ -1,4 +1,4 @@
-<!-- sage-doc-source: ARCHITECTURE.md sha256:6ce9c167a1e4791ea32817383f19adb3c36372bb87c59a3040bad75143a68f16 -->
+<!-- sage-doc-source: ARCHITECTURE.md sha256:b5dc9cbde5fa59e8a1bb1cb1e056e4a49a23f0ee46f210f0c2eae4d74547f8cd -->
 # SAGE Architecture
 
 [한국어](ARCHITECTURE.md) | [Documentation index](README.en.md)
@@ -219,6 +219,10 @@ mistakes, laziness, and drift by an honest host; they are not intended to stop a
 ## Requirement-source and execution-evidence boundaries
 
 The planning interview, Phase 01 and QA retain requirement provenance. Repository observations and unconfirmed assumptions alone are neither approved requirements nor QA oracles. Bundled-runner execution/skipping counts cover configured checks, not acceptance satisfaction. `NO_EVIDENCE` observes zero executions without extending acceptance vocabulary, gates or waivers. Standard, Fast and rework share this interpretation.
+
+### Phase 01 selection for acceptance waivers
+
+Granting and auditing a waiver use the shared Cycle-Stem rules. Standard and converted Fast cycles read a separate Phase 01 document. For a Fast composite, the shared phase selector reads the current cycle's Phase 01 section. See the [CLI usage](cli-reference.en.md#granting-an-acceptance-waiver).
 
 ## Critical P2 confirmation and final decisions (1.3.11)
 

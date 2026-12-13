@@ -78,6 +78,7 @@ MESSAGES = {
 
     "cli.acceptance_waiver.acceptance_waiver": "특정 L3 acceptance의 운영 검증 유예를 명시적으로 기록합니다",
     "cli.acceptance_waiver.grant": "exact cycle/required acceptance ID waiver 발급",
+    "cli.acceptance_waiver.cycle_stem": "Phase 문서의 정확한 Cycle-Stem. 한글 이름과 Fast 합본도 지원합니다.",
     "cli.acceptance_waiver.confirm_user": "명시 승인한 사용자 표시(로컬 self-asserted audit이며 원격 신원 증명 아님)",
     "cli.acceptance_waiver.ttl": "유효기간, 최대 24h (기본 24h)",
     "cli.acceptance_waiver.list": "waiver audit와 현재 active grant 조회",
