@@ -97,6 +97,7 @@ MESSAGES = {
     "cli.context.snapshot": "Save a structured context packet for a completed phase",
     "cli.context.phase": "A completed phase id declared in the profile's pdca.phases",
     "cli.context.restore": "Verify the packet/source binding, then produce a resume briefing",
+    "cli.context.active_cycle": "Resolve a verified snapshot for the active cycle",
     "cli.context.snapshot_2": "Path to the managed snapshot JSON",
 
     "cli.checklist_contract.glob_empty": "glob must be a non-empty string",

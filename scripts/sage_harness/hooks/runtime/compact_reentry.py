@@ -51,52 +51,33 @@ def failure_notice(root=None, language=None):
     return _i18n.tr(language, "hook.compact.incomplete")
 
 
-def _phase_order(profile):
-    pdca = (profile or {}).get("pdca") if isinstance(profile, dict) else None
-    phases = (pdca or {}).get("phases") if isinstance(pdca, dict) else None
-    order = [str(item.get("id")) for item in phases or []
-             if isinstance(item, dict) and item.get("id") is not None]
-    return order or ["00", "01", "02", "03", "04", "05", "06"]
-
-
-def _latest_snapshot(root, stem, order):
-    """(상대 경로, 완료 phase, 다음 phase) 또는 None. 내용은 읽지 않는다 — 검증은 restore 가 한다."""
-    root_real = os.path.realpath(root)
-    directory = os.path.join(root_real, ".sage", "context", "snapshots", stem)
-    cursor = root_real
-    for part in (".sage", "context", "snapshots", stem):
+def snapshot_paths(root, stem):
+    """List managed candidates without making a recovery decision in the hook."""
+    cursor = os.path.realpath(root)
+    for part in (".sage", "context", "snapshots", _safe_stem(stem)):
         cursor = os.path.join(cursor, part)
         try:
-            mode = os.lstat(cursor).st_mode
+            info = os.lstat(cursor)
         except FileNotFoundError:
-            return None
-        if stat.S_ISLNK(mode):
+            return []
+        if (stat.S_ISLNK(info.st_mode)
+                or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
             raise ValueError("unsafe snapshot directory")
-        if not stat.S_ISDIR(mode):
+        if not stat.S_ISDIR(info.st_mode):
             raise ValueError("snapshot storage is not a directory")
-    best = None
-    # glob silently swallows directory access errors, which would turn a damaged
-    # existing checkpoint into the no-snapshot recovery path.
-    with os.scandir(directory) as entries:
-        paths = [entry.path for entry in entries if entry.name.endswith(".json")]
-    for path in paths:
-        if os.path.islink(path) or not os.path.isfile(path):
-            raise ValueError("unsafe snapshot entry")
-        match = _SNAPSHOT_NAME.match(os.path.basename(path))
-        if not match:
-            raise ValueError("invalid snapshot filename")
-        phase = match.group("phase")
-        rank = order.index(phase) if phase in order else -1
-        key = (rank, os.path.getmtime(path))
-        if best is None or key > best[0]:
-            best = (key, path, phase)
-    if best is None:
-        return None
-    _key, path, phase = best
-    following = None
-    if phase in order and order.index(phase) + 1 < len(order):
-        following = order[order.index(phase) + 1]
-    return os.path.relpath(path, root_real).replace(os.sep, "/"), phase, following
+    paths = []
+    with os.scandir(cursor) as entries:
+        for entry in entries:
+            if not entry.name.endswith(".json"):
+                continue
+            if not entry.is_file(follow_symlinks=False):
+                raise ValueError("unsafe snapshot entry")
+            if not _SNAPSHOT_NAME.fullmatch(entry.name):
+                raise ValueError("invalid snapshot filename")
+            paths.append(entry.path)
+            if len(paths) > 512:
+                raise ValueError("too many context snapshots for automatic recovery")
+    return sorted(paths)
 
 
 def _open_runs(records):
@@ -113,7 +94,7 @@ def _declaration_problem(error):
     return str(error)[:200]
 
 
-def _cycle_choice(root, environ, records, problems):
+def _cycle_choice(root, environ, records, problems, *, open_runs=None):
     """(stem 또는 None, 모호할 때의 값 목록). 게이트와 같은 env > 파일 해석에 열린 run 을 대조한다.
 
     선언 파일이 깨졌으면 `problems` 에 적는다 — 「선언 없음」으로 보이면 손상이 묻힌다.
@@ -126,7 +107,9 @@ def _cycle_choice(root, environ, records, problems):
         return None, []
     if file_stem:
         file_stem = _safe_stem(file_stem)
-    run_stems = sorted({_safe_stem(r.get("cycle_stem")) for r in _open_runs(records)
+    if open_runs is None:
+        open_runs = _open_runs(records)
+    run_stems = sorted({_safe_stem(r.get("cycle_stem")) for r in open_runs
                         if isinstance(r.get("cycle_stem"), str) and r.get("cycle_stem")})
     values = []
     if env_stem:
@@ -242,16 +225,12 @@ def build(root, profile=None, environ=None, language=None):
         stem, origin = choice
         body.append(_i18n.tr(language, "hook.compact.cycle", stem=json.dumps(stem, ensure_ascii=False),
                         origin=_origin_label(language, origin)))
-        order = _phase_order(profile)
-
         def _snapshot_lines():
-            found = _latest_snapshot(root, stem, order)
-            if found is None:
+            if not audit_read_ok:
+                return []
+            if not snapshot_paths(root, stem):
                 return [_i18n.tr(language, "hook.compact.snapshot_none")]
-            path, phase, following = found
-            return [_i18n.tr(language, "hook.compact.snapshot", path=path, phase=phase,
-                        next=following or "-"),
-                    _i18n.tr(language, "hook.compact.restore", path=shlex.quote(path))]
+            return [_i18n.tr(language, "hook.compact.restore_active", stem=shlex.quote(stem))]
         body += _guarded(language, _i18n.tr(language, "hook.compact.label_snapshot"),
                          _snapshot_lines)
         if audit_read_ok:

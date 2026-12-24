@@ -1,4 +1,4 @@
-<!-- sage-doc-source: README.md sha256:8b3e10199818e2dffbd15917f4511202123b43ac527c08b81734debe93610263 -->
+<!-- sage-doc-source: README.md sha256:2d60a6a499c7e03e37e1a36226f5cc05506f8ac8267ffbe8ce2bdfbbbfb062b4 -->
 # SAGE Documentation
 
 [한국어](README.md) | [Project README](../README.en.md)
@@ -57,6 +57,10 @@ Keep Critical P2 automatic fixes forbidden while continuing P0/P1 rework, one co
 ## 1.3.12: review closure and user stops
 
 Close with a legitimate recommended `BLOCKED/BUDGET_ITER`, or explicitly stop without approval using `USER_STOPPED`. See [usage and Fast ordering](cross-review.en.md), [recovery](troubleshooting.en.md), and [platform evidence](plan_docs/06/review-termination-abort.md). Upgrade the package and project assets together.
+
+## 1.3.14 checkpoint recovery after compaction and rework
+
+When a cycle retains checkpoints from before and after rework, recovery selects a boundary supported by the current documents and review history. See [recovery and upgrade steps](context-recovery.en.md) and the [verification record](plan_docs/06/compact-reentry-snapshot-selection.md).
 
 ## 1.3.13 acceptance waivers for Korean cycle names and Fast composites
 

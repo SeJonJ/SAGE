@@ -187,3 +187,7 @@ git archive HEAD | (mkdir -p /tmp/sage-candidate && tar -x -C /tmp/sage-candidat
 ## 1.3.13 인수 면제 발급 검증 범위
 
 [Phase 04](plan_docs/04/acceptance-waiver-grant.md)는 macOS와 Windows 11의 격리 설치 후보에서 발급·조회·설치 훅을 확인한 결과와 기존 Fast 전환 테스트의 Windows 제약을 담습니다. 호스트별 훅은 테스트 입력으로 실행했습니다. 최종 패키지 검증은 공개 배포물의 해시와 새 환경 설치 결과로 확인합니다.
+
+## 1.3.14 압축 복구 검증 범위
+
+[#54](https://github.com/SeJonJ/SAGE/issues/54)의 재작업·열린 리뷰·종료 직후·정상 상위 경계를 macOS와 Windows 11 설치 후보에서 검증했습니다. 실제 자동 압축과 합성 훅 입력, 회귀 시험의 범위는 [Phase 04](plan_docs/04/compact-reentry-snapshot-selection.md)에 구분했습니다. 같은 후보의 외부 코드 검토와 최종 배포물 확인은 [완료 기록](plan_docs/06/compact-reentry-snapshot-selection.md)에서 추적합니다.

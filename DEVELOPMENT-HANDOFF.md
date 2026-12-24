@@ -1,3 +1,9 @@
+# 압축 후 재작업 스냅샷 선택 — 개발 인계 (1.3.14)
+
+[#54](https://github.com/SeJonJ/SAGE/issues/54)의 복구 경계 오선택을 수정했습니다. [macOS·Windows 검증](docs/plan_docs/04/compact-reentry-snapshot-selection.md), [독립 cross-review](docs/plan_docs/05/compact-reentry-snapshot-selection.md), [완료 보고](docs/plan_docs/06/compact-reentry-snapshot-selection.md)를 확인하세요.
+
+## 이전 인계 — 1.3.13 당시 기록
+
 # 한글 사이클·Fast 합본 인수 면제 발급 — 개발 인계 (1.3.13)
 
 [#52](https://github.com/SeJonJ/SAGE/issues/52)의 두 발급 결함을 수정했습니다. [완료 보고](docs/plan_docs/06/acceptance-waiver-grant.md)와 [macOS·Windows 검증](docs/plan_docs/04/acceptance-waiver-grant.md)을 확인하세요.

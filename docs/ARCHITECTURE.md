@@ -235,3 +235,7 @@ OFF는 모델을 호출하지 않습니다. 모델 응답 COMPLETE는 실행 완
 `abort_loop`는 기존 writer/reader 계약으로 `BLOCKED/USER_STOPPED`를 기록합니다. 공통 terminal 검증을 summary·CLI·CI·compact·Fast가 소비하며, 종료 run을 재개하거나 중단 이력으로 승인하지 않습니다. 활성 run 집합은 공통 helper가 해석합니다. Fast terminal은 loop lock을 유지한 채 기존 Fast append를 수행하고 open은 기대 Fast ID·명시 렌즈를 같은 경계에서 확인합니다. 새 DB나 자동 이중 종료는 없습니다.
 
 `sage/review_abort_compat.py`는 새 중단 쓰기에만 실행 runtime과 활성 프로젝트 자산의 버전 계약·bytes를 확인합니다. package-free reader는 유지하고 불완전 갱신은 append 전에 거부합니다. 사용자 확장 보존·구형 reader 제한과 [검증 범위](plan_docs/06/review-termination-abort.md)를 구분합니다.
+
+## 압축 후 복구 경계 선택
+
+SessionStart는 현재 Cycle-Stem의 패킷 존재를 확인하고 CLI 복구 명령을 안내합니다. CLI가 저장된 단계·문서 결속·리뷰 이력을 대조해 한 패킷을 선택한 뒤 기존 복구 검증을 실행합니다. [복구 사용법](context-recovery.md)과 [설계](plan_docs/02/compact-reentry-snapshot-selection.md)를 참고하세요.

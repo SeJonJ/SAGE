@@ -61,9 +61,8 @@ class TestBuild(unittest.TestCase):
             la.record_round(self.root, rid, i, 1, 1, 0)
         text = self.build()
         self.assertIn(STEM, text)
-        self.assertIn(".sage/context/snapshots/demo-cycle/04-ctx-bbbb.json", text)
-        self.assertIn("sage context restore --snapshot", text)
-        self.assertIn("저장 경계 04", text)
+        self.assertIn("sage context restore --active-cycle=demo-cycle", text)
+        self.assertNotIn("04-ctx-bbbb.json", text)
         self.assertNotIn("→ 다음 05", text)
         self.assertIn(rid, text)
         self.assertIn("3/3", text)
@@ -149,11 +148,11 @@ class TestBuild(unittest.TestCase):
             self.assertNotIn("snapshot 없음", text)
             self.assertNotIn("sage context restore", text)
 
-    def test_profile_phase_order_drives_the_next_phase(self):
+    def test_custom_phase_names_are_left_for_the_engine(self):
         _declare(self.root, STEM)
         _snapshot(self.root, STEM, "B-ctx-aaaa.json")
         profile = {"pdca": {"phases": [{"id": "A"}, {"id": "B"}, {"id": "C"}]}}
-        self.assertIn("저장 경계 B", self.build(profile=profile))
+        self.assertIn("sage context restore --active-cycle=demo-cycle", self.build(profile=profile))
 
     def test_english(self):
         _declare(self.root, STEM)
@@ -189,8 +188,7 @@ class TestBuild(unittest.TestCase):
         text = self.build(language="en")
         restore = next(line for line in text.splitlines() if "Run first:" in line)
         command = restore.split("Run first:", 1)[1].split(" →", 1)[0].strip()
-        self.assertEqual(shlex.split(command), ["sage", "context", "restore", "--snapshot",
-                         f".sage/context/snapshots/{stem}/02-ctx-aaaa.json"])
+        self.assertEqual(shlex.split(command), ["sage", "context", "restore", f"--active-cycle={stem}"])
         ledger = next(line for line in text.splitlines() if "ledger show" in line)
         self.assertEqual(shlex.split(ledger.split(":", 1)[1].strip()),
                          ["sage", "review-loop", "ledger", "show", "--cycle-stem=" + stem])
@@ -257,14 +255,16 @@ class TestBuild(unittest.TestCase):
         with self.assertRaises(ValueError):
             compact_reentry._loop_lines("en", records, STEM, {})
 
-    def test_latest_snapshot_within_the_same_phase_is_suggested(self):
+    def test_delegates_same_phase_candidate_order_to_engine(self):
         _declare(self.root, STEM)
         _snapshot(self.root, STEM, "04-ctx-aaaa.json")
         _snapshot(self.root, STEM, "04-ctx-bbbb.json")
         directory = Path(self.root, ".sage/context/snapshots", STEM)
         os.utime(directory / "04-ctx-aaaa.json", (1, 1))
         os.utime(directory / "04-ctx-bbbb.json", (2, 2))
-        self.assertIn("04-ctx-bbbb.json", self.build())
+        text = self.build()
+        self.assertIn("sage context restore --active-cycle=demo-cycle", text)
+        self.assertNotIn("04-ctx-bbbb.json", text)
 
     def test_early_and_completed_boundaries_do_not_select_a_new_workflow(self):
         _declare(self.root, STEM)
@@ -273,7 +273,7 @@ class TestBuild(unittest.TestCase):
                 _snapshot(self.root, STEM, f"{phase}-ctx-aaaa.json")
                 text = self.build(language="en")
                 self.assertIn("active SAGE workflow", text)
-                self.assertIn("evidence", text)
+                self.assertIn("current documents", text)
                 self.assertNotIn("/sage-team", text)
 
 

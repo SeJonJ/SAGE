@@ -1,4 +1,4 @@
-<!-- sage-doc-source: ARCHITECTURE.md sha256:b5dc9cbde5fa59e8a1bb1cb1e056e4a49a23f0ee46f210f0c2eae4d74547f8cd -->
+<!-- sage-doc-source: ARCHITECTURE.md sha256:77a1a30f48cd8ba920fe89e578499f24bb3c3033c72598dfe86fcda95ef0c30f -->
 # SAGE Architecture
 
 [한국어](ARCHITECTURE.md) | [Documentation index](README.en.md)
@@ -260,3 +260,7 @@ OFF makes no model call. COMPLETE means execution finished, not approval/PASS. C
 `abort_loop` writes `BLOCKED/USER_STOPPED` through the existing writer/reader contract. Summary, CLI, CI, compact and Fast consume shared terminal validation; closed runs are not resumed or interpreted as approvals. A common helper identifies live runs. Fast terminals hold the loop lock through the existing Fast append, while open checks the expected Fast ID and explicit lenses at the same boundary. There is no new database or automatic dual termination.
 
 `sage/review_abort_compat.py` checks the executing runtime and active project assets against contract/byte identity only for new cancellation writes. Package-free readers remain supported; partial upgrades refuse before append. Distinguish extension preservation and old-reader limits from the [verification scope](plan_docs/06/review-termination-abort.md).
+
+## Selecting a recovery checkpoint after compaction
+
+SessionStart detects packets for the active Cycle-Stem and provides a CLI recovery command. The CLI compares phase boundaries, document bindings, and review history, then passes one checkpoint through the existing restore validation. See [recovery steps](context-recovery.en.md) and the [design](plan_docs/02/compact-reentry-snapshot-selection.md).

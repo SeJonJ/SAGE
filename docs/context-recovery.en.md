@@ -1,10 +1,12 @@
-<!-- sage-doc-source: context-recovery.md sha256:d782fd3331f27125ee9ca5a0bf612a2ca65c5a2d5cc97b26fc9cc8c69ab67dc5 -->
+<!-- sage-doc-source: context-recovery.md sha256:9fafb9d06d8f897eeaae702d019ddf6e1dc094a6185ccbbc9d876bd25c30e328 -->
 # Cycle continuity and compaction recovery
 
 [한국어](context-recovery.md) · [Documentation index](README.en.md)
 
 Starting with 1.3.10, valid Phase04 QA is followed by state preservation and Phase05 independent
 review. Running `/compact` or sending `continue` is no longer a prerequisite for that transition.
+
+1.3.14 fixes checkpoint selection when a cycle retains snapshots from before and after rework. After upgrading the package, run `sage upgrade --check` and `sage upgrade --apply` in each existing project to update its installed hooks and assets.
 
 ## Normal flow
 
@@ -27,9 +29,10 @@ controls phase snapshots. Turning it off to avoid a wait also affects snapshot s
 After compaction, check these sources:
 
 - Identify the active workflow and cycle first. Standalone planning must not become implementation.
-- If a snapshot exists, run `sage context restore --snapshot PATH` with the actual path supplied
-  by the hook, then read the resulting briefing. Current document, profile and manifest bindings
-  must pass validation.
+- If a snapshot exists, run the hook's `sage context restore --active-cycle=STEM` command and read
+  the resulting briefing. The command selects a checkpoint using the current review audit and
+  saved phase boundaries, then validates the document, profile and manifest bindings. Use
+  `--snapshot PATH` to verify an explicitly selected packet.
 - Reread current phase documents, the current overlay catalog and any open review run to decide
   what comes next. `Next-Phase` alone proves neither completion nor authorization.
 - Use document-only recovery only when the cycle's snapshot is actually absent. Damage, stale
@@ -38,6 +41,9 @@ After compaction, check these sources:
 After bound inputs change or a review rework round ends, refresh the snapshot of the last actually
 completed boundary before further work. Refreshing does not prove re-QA or review approval.
 Compaction after a document edit but before snapshot refresh may stop on a stale check; do not bypass it.
+In an already approved cycle, changing only the old review document before a successor review is
+recorded can also stop automatic selection. Confirm authorization to continue and the completed
+boundary, then use `--snapshot PATH` to verify a packet bound to the current sources.
 Conversation decisions that were never recorded may not be recoverable; write important decisions
 to documents promptly.
 
@@ -54,9 +60,9 @@ across all stages. Existing independent gates continue checking.
 
 ## Windows considerations
 
-The general CLI and installed hooks retain their existing Windows support scope. Recovery commands
-use POSIX shell quoting, however. Copying a POSIX argument containing an apostrophe in a cycle
-path directly into PowerShell can fail. Use Git Bash or quote the actual path with PowerShell rules.
+The general CLI and installed hooks retain their existing Windows support scope. The automatic
+hint uses the cycle stem as its argument. When providing `--snapshot PATH` explicitly, quote paths
+that contain spaces using your shell's rules.
 
 PowerShell 5.1 can decode native output or redirect files as cp949/UTF16. A created file or parent
 exit0 does not prove review completion: check the actual reviewer status and original response.

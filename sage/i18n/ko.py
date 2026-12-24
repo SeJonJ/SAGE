@@ -103,6 +103,7 @@ MESSAGES = {
     "cli.context.snapshot": "완료 phase의 구조화 context packet 저장",
     "cli.context.phase": "profile pdca.phases에 선언된 완료 phase id",
     "cli.context.restore": "packet/source 결속 검증 후 resume briefing 생성",
+    "cli.context.active_cycle": "활성 사이클의 현재 복구 스냅샷을 검증해 선택",
     "cli.context.snapshot_2": "managed snapshot JSON 경로",
 
     # checklist_contract 판정(code+arguments) 렌더. hook(scripts/sage_harness/hooks/runtime/i18n)의

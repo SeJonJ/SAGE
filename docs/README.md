@@ -55,6 +55,10 @@ Critical P2 자동 수정 금지를 유지하면서 P0/P1 해결 후 확인 리�
 
 권고한 정상 `BLOCKED/BUDGET_ITER` 종료와 미승인 `USER_STOPPED` 중단을 제공합니다. [사용·Fast 순서](cross-review.md), [오류 복구](troubleshooting.md), [플랫폼 검증 범위](plan_docs/06/review-termination-abort.md)를 확인하세요. 패키지와 프로젝트 자산을 함께 갱신합니다.
 
+## 1.3.14 압축 후 재작업 스냅샷 복구
+
+같은 사이클에 재작업 전후의 스냅샷이 함께 남아 있을 때 현재 문서와 리뷰 이력에 맞는 경계를 복구합니다. [복구와 업그레이드 절차](context-recovery.md)와 [개발·검증 기록](plan_docs/06/compact-reentry-snapshot-selection.md)을 확인하세요.
+
 ## 1.3.13 한글 사이클·Fast 합본 인수 면제
 
 [CLI 예시](cli-reference.md#인수-면제-발급), [발급 오류 해결](troubleshooting.md#한글-사이클이나-fast-합본에서-인수-면제-발급이-거부됨), [macOS·Windows 실기 결과](plan_docs/04/acceptance-waiver-grant.md)를 확인하세요.
