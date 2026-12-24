@@ -1,4 +1,4 @@
-<!-- sage-doc-source: context-recovery.md sha256:9fafb9d06d8f897eeaae702d019ddf6e1dc094a6185ccbbc9d876bd25c30e328 -->
+<!-- sage-doc-source: context-recovery.md sha256:a580e6faaef90db411a4fa4405a76a3c249a0df7307b94a6917a50b2d8d05ab0 -->
 # Cycle continuity and compaction recovery
 
 [한국어](context-recovery.md) · [Documentation index](README.en.md)
@@ -6,7 +6,7 @@
 Starting with 1.3.10, valid Phase04 QA is followed by state preservation and Phase05 independent
 review. Running `/compact` or sending `continue` is no longer a prerequisite for that transition.
 
-1.3.14 fixes checkpoint selection when a cycle retains snapshots from before and after rework. After upgrading the package, run `sage upgrade --check` and `sage upgrade --apply` in each existing project to update its installed hooks and assets.
+1.3.14 fixes checkpoint selection when a cycle retains snapshots from before and after rework. After upgrading the package, inspect each existing project with `sage upgrade --check`. If the only warnings are expected version differences in installed and generated assets, use `sage upgrade --apply --force` to update them. For other blockers, see [upgrade troubleshooting](troubleshooting.en.md).
 
 ## Normal flow
 

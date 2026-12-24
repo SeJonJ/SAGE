@@ -951,4 +951,4 @@ runtime 호환 거부는 `sage upgrade --check` 확인 후 `sage upgrade --apply
 
 ## 압축 뒤 과거 Phase05가 안내되는 경우
 
-패키지를 1.3.14 이상으로 갱신한 뒤 `sage upgrade --check` 및 `sage upgrade --apply`로 프로젝트 자산을 갱신하세요. 새 훅은 `sage context restore --active-cycle=STEM`을 안내합니다. 패킷 손상이나 모호한 감사 이력으로 멈추면 현재 완료 경계를 확인하고 정확한 패킷을 `--snapshot PATH`로 검증할 수 있습니다. [복구 절차](context-recovery.md)를 참고하세요.
+패키지를 1.3.14 이상으로 갱신한 뒤 [업그레이드 절차](../README.md#업그레이드)로 프로젝트 자산을 갱신하세요. 새 훅은 `sage context restore --active-cycle=STEM`을 안내합니다. 패킷 손상이나 모호한 감사 이력으로 멈추면 현재 완료 경계를 확인하고 정확한 패킷을 `--snapshot PATH`로 검증할 수 있습니다. [복구 절차](context-recovery.md)를 참고하세요.

@@ -1,4 +1,4 @@
-<!-- sage-doc-source: README.md sha256:dfe138b55befe9b93b2d72f93acb3708aa2bd2a67677241af640e77eb91ab64f -->
+<!-- sage-doc-source: README.md sha256:f0cd504660a28adfcdc07dcc95e56a7638c83eb79b5db8d8788bae60fd8fb74c -->
 # SAGE - System for Agentic Governance & Engineering
 
 [한국어](README.md)
@@ -25,7 +25,7 @@ These checks are not the AI's "judgment" — they are code that decides **determ
 
 **1.3.14 fixes checkpoint selection after compaction and rework.** Recovery uses the checkpoint that matches the current phase documents and review state. See [recovery steps](docs/context-recovery.en.md) and [verification scope](docs/plan_docs/04/compact-reentry-snapshot-selection.md).
 
-After updating the package, refresh the project assets with `sage upgrade --check` and `sage upgrade --apply`.
+Follow the [upgrade steps](#upgrade) to update both the package and the installed project hooks.
 Earlier highlights: [1.3.13 Korean cycle and Fast waivers](docs/plan_docs/06/acceptance-waiver-grant.md), [1.3.12 review closure and user stops](docs/plan_docs/06/review-termination-abort.md), [1.3.11 final Critical P2 decisions](docs/plan_docs/06/critical-p2-final-review.md), [1.3.10 cycle continuity and compaction recovery](docs/context-recovery.en.md), [1.3.9 EGM plan-context review](docs/cli-reference.en.md#preimplementation-plan-context-review), and [1.3.8 requirements, verification evidence and Windows runner preservation](docs/plan_docs/06/q00-evidence-adoption.md).
 
 ## Quickstart
@@ -124,7 +124,7 @@ sage upgrade --apply
 sage status
 ```
 
-`--check` only shows the plan. `--apply` restores managed changes on failure. A valid 1.0 installation with
+Review the plan with `--check`. If the only warnings are expected version differences in installed and generated assets, confirm the plan and run `sage upgrade --apply --force` to update them together. An unsuccessful apply restores managed changes. A valid 1.0 installation with
 user hooks or review strategies **updates its version and managed assets in place while deferring layout migration**.
 Without those extensions, it verifies a new `sage_harness/` tree before deleting proven-owned old files.
 Damage and path conflicts still block; see [troubleshooting](docs/troubleshooting.en.md) for global Codex skill rollback guarantees and limits.

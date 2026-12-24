@@ -9,6 +9,8 @@ Status: DEVELOPMENT_COMPLETE
 
 [Phase04](../04/compact-reentry-snapshot-selection.md)에 macOS·Windows 실기와 회귀 검증 결과를 기록했다. [Phase05](../05/compact-reentry-snapshot-selection.md)의 독립 Claude Opus 5.6 최종 판정은 `ACCEPTABLE`이며 차단 지적은 0건이다. 실제 Codex의 Windows 자동 압축에서는 실제 훅 안내를 기록한 뒤 시험 러너가 복구를 실행했다.
 
+기존 1.3.13 프로젝트 두 호스트를 사용해 업그레이드도 별도로 시험했다. 예상 버전 차이에 대해 일반 적용은 확인을 요구했다. 계획 확인 뒤 `sage upgrade --apply --force`로 적용한 결과 네 버전 축이 1.3.14로 일치하고 양쪽 훅의 복구를 확인했다.
+
 이 사이클의 검증은 독립 테스트와 cross-review에 근거한다. 병합된 커밋의 CI와 최종 배포물은 [GitHub Release](https://github.com/SeJonJ/SAGE/releases/tag/v1.3.14)와 [PyPI](https://pypi.org/project/sage-harness/1.3.14/)에서 추적한다.
 
 ## 회고

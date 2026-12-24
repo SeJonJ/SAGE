@@ -1,4 +1,4 @@
-<!-- sage-doc-source: troubleshooting.md sha256:e755c8e487b208c4fd44f1d48b73600e1521ecec941d0c2d68c5fec7bdd8ffa7 -->
+<!-- sage-doc-source: troubleshooting.md sha256:9f59531d10a2345f8f3ff8c72b09fc77600d33a7062b23f3d7fb6f37ad112b3e -->
 # SAGE Troubleshooting
 
 [한국어](troubleshooting.md) | [Documentation index](README.en.md)
@@ -1013,4 +1013,4 @@ On a runtime compatibility refusal, check `sage upgrade --check` and refresh pro
 
 ## Compaction recovery points to an old Phase05
 
-Update the package to 1.3.14 or later, then run `sage upgrade --check` and `sage upgrade --apply` to refresh project assets. The updated hook gives a `sage context restore --active-cycle=STEM` command. If recovery stops on damaged packets or ambiguous review history, confirm the completed phase and use `--snapshot PATH` to verify the exact packet. See [recovery steps](context-recovery.en.md).
+Update the package to 1.3.14 or later, then follow the [upgrade steps](../README.en.md#upgrade) to refresh project assets. The updated hook gives a `sage context restore --active-cycle=STEM` command. If recovery stops on damaged packets or ambiguous review history, confirm the completed phase and use `--snapshot PATH` to verify the exact packet. See [recovery steps](context-recovery.en.md).
