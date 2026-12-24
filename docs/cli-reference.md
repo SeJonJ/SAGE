@@ -499,6 +499,7 @@ build/test/lint 결과는 Phase 03 산문에만 있어 어떤 게이트도 읽�
 | `sage knowledge write-back --append-log` | 완료 지식을 vault 노트와 `wiki/log.md`에 반영 |
 | `sage context snapshot --cycle-stem STEM --phase ID` | 완료 phase의 profile, manifest, 문서 hash packet 저장 |
 | `sage context restore --snapshot PATH` | snapshot과 현재 source를 검증하고 재개 briefing 생성 |
+| `sage context restore --active-cycle=STEM` | 압축 후 현재 사이클의 복구 경계 선택 및 검증 |
 
 ## CI 권위
 

@@ -1,4 +1,4 @@
-<!-- sage-doc-source: troubleshooting.md sha256:d91effc371d13c914dc83de9f833267427d62b1a8330a985fcaa666f4f04c079 -->
+<!-- sage-doc-source: troubleshooting.md sha256:9f59531d10a2345f8f3ff8c72b09fc77600d33a7062b23f3d7fb6f37ad112b3e -->
 # SAGE Troubleshooting
 
 [한국어](troubleshooting.md) | [Documentation index](README.en.md)
@@ -1010,3 +1010,7 @@ sage review-loop abort --run-id <rl-id> --reason '<actual user stop reason>' --c
 This is nonapproval. Missing reason/confirmer/confirmation, terminal runs and damaged history are refused; findings, usage and cumulative caps remain. Do not use `close --reason USER_STOPPED`. When Fast close/abort reports live reviews, stop those runs first and retry Fast termination. A historical Fast that already ended can still have its remaining review explicitly stopped.
 
 On a runtime compatibility refusal, check `sage upgrade --check` and refresh project assets with `sage upgrade --apply`. Follow existing upgrade recovery for conflicts; never delete the audit. Do not operate a stem containing `USER_STOPPED` with older readers. Restore the newer assets before continuing after rollback.
+
+## Compaction recovery points to an old Phase05
+
+Update the package to 1.3.14 or later, then follow the [upgrade steps](../README.en.md#upgrade) to refresh project assets. The updated hook gives a `sage context restore --active-cycle=STEM` command. If recovery stops on damaged packets or ambiguous review history, confirm the completed phase and use `--snapshot PATH` to verify the exact packet. See [recovery steps](context-recovery.en.md).

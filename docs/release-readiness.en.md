@@ -1,4 +1,4 @@
-<!-- sage-doc-source: release-readiness.md sha256:fbae2d0fd8f601d3bb522e8911be9b9dc9eb090d4eef80259d75a01602acb77f -->
+<!-- sage-doc-source: release-readiness.md sha256:d4eb91f02095db775e6a8f98ff9b7ceeb774b8ea9b80af4768acc54f3f7e1fd8 -->
 # Release readiness
 
 This document records **how readiness is decided**, not what it currently is. The current answer
@@ -198,3 +198,7 @@ The [completion record](plan_docs/06/review-termination-abort.md) separates full
 ## Verification scope for 1.3.13 acceptance waiver grants
 
 [Phase 04](plan_docs/04/acceptance-waiver-grant.md) records grant, list, and installed hook checks for isolated candidates on macOS and Windows 11, along with a pre-existing Windows limitation in the Fast conversion tests. The host hooks received test inputs. Verify the final package using the published files' hashes and a fresh installation.
+
+## Verification scope for 1.3.14 compaction recovery
+
+Installed candidates on macOS and Windows 11 covered rework, open reviews, recently closed reviews, and valid later checkpoints for [#54](https://github.com/SeJonJ/SAGE/issues/54). [Phase 04](plan_docs/04/compact-reentry-snapshot-selection.md) distinguishes native compaction, synthetic hook input, and regression coverage. See the [completion record](plan_docs/06/compact-reentry-snapshot-selection.md) for independent code review and release verification references.

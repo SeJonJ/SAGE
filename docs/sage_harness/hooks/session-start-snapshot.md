@@ -28,6 +28,11 @@ Identical generation/source copies are the same guidance, not repeated actions. 
 catalogs replace earlier catalog guidance, but historical messages are not deleted. Manual
 reselection after compaction does not establish automatic recovery.
 
+For a compact event with an active cycle and saved packets, the runtime emits
+`sage context restore --active-cycle=STEM`. The CLI selects and validates the
+checkpoint using phase documents and review history. The hook emits the hint
+without opening or modifying a review run.
+
 At session start, snapshot the baseline of this session's Phase 06 documents — existence plus the
 sha256 of their contents. The Stop hook's retro gate compares against that baseline to detect a
 06 written during this session **regardless of which tool wrote it**. post-tool-logger only logs

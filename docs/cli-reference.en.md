@@ -1,4 +1,4 @@
-<!-- sage-doc-source: cli-reference.md sha256:cf330ab8a671d282f596d1a59de2f926d83024dc1879450ed9d46f18cc6b4018 -->
+<!-- sage-doc-source: cli-reference.md sha256:34a1db2ae5653791ebfeed891ac13261eb845bf63a1bc482b811bf11287ad28f -->
 # SAGE CLI Reference
 
 [한국어](cli-reference.md) | [Documentation index](README.en.md) | Run `sage <command> --help` for
@@ -547,6 +547,7 @@ the engine cannot stop, so a person has to.
 | `sage knowledge write-back --append-log` | Write completed knowledge to a vault note and `wiki/log.md` |
 | `sage context snapshot --cycle-stem STEM --phase ID` | Save a packet binding the completed phase to profile, manifest, and document hashes |
 | `sage context restore --snapshot PATH` | Verify a snapshot against current sources and generate a resume briefing |
+| `sage context restore --active-cycle=STEM` | Select and verify a recovery packet for the active cycle after compaction |
 
 ## CI authority
 

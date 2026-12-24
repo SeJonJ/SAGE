@@ -1,7 +1,7 @@
 """sage context: explicit PDCA context snapshot and verified restore."""
 import sys
 
-from sage.context_packet import ContextError, create_snapshot, restore_snapshot
+from sage.context_packet import ContextError, create_snapshot, restore_active_cycle, restore_snapshot
 from sage.i18n import tr
 
 
@@ -17,7 +17,9 @@ def register(sub, context):
     snapshot.set_defaults(func=_run_snapshot)
 
     restore = actions.add_parser("restore", help=tr(context, "cli.context.restore"))
-    restore.add_argument("--snapshot", required=True, help=tr(context, "cli.context.snapshot_2"))
+    source = restore.add_mutually_exclusive_group(required=True)
+    source.add_argument("--snapshot", help=tr(context, "cli.context.snapshot_2"))
+    source.add_argument("--active-cycle", help=tr(context, "cli.context.active_cycle"))
     restore.add_argument("--root", default=None)
     restore.set_defaults(func=_run_restore)
 
@@ -35,7 +37,10 @@ def _run_snapshot(args):
 
 def _run_restore(args):
     try:
-        result = restore_snapshot(args.root or ".", args.snapshot)
+        if args.active_cycle is not None:
+            result = restore_active_cycle(args.root or ".", args.active_cycle)
+        else:
+            result = restore_snapshot(args.root or ".", args.snapshot)
     except (ContextError, OSError) as exc:
         print(f"[sage context restore] rejected: {exc}", file=sys.stderr)
         return 2

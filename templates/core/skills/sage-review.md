@@ -59,7 +59,8 @@ may still require the host's next request; do not require a special `continue` p
   workflow or authorize switching to another one. Leave unrelated work alone; if
   the active task/cycle is unclear, stop and report the ambiguity.
 - Read the current catalog and phase documents. If a snapshot exists, run the supplied
-  `sage context restore --snapshot <path>` and read its verified briefing. Its
+  `sage context restore --active-cycle=<stem>` from the hook and read its verified
+  briefing. For a user-supplied exact packet, use `sage context restore --snapshot <path>`. Its
   `Next-Phase` is a historical boundary hint, never a completed-work verdict.
   A stale, corrupt, unsafe or rejected packet is a hard stop: never delete it,
   regenerate it to bypass rejection, or treat it as absent. Only genuine absence

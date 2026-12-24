@@ -948,3 +948,7 @@ sage review-loop abort --run-id <rl-id> --reason '<사용자의 실제 중단 �
 이 종료는 미승인입니다. reason/확인자/확인 누락·종료된 run·손상 기록은 거부하며 지적·사용량·누적 cap을 보존합니다. `close --reason USER_STOPPED`는 사용하지 않습니다. Fast close/abort가 live review를 안내하면 해당 run들을 먼저 중단하고 Fast 명령을 재시도하세요. Fast만 먼저 끝난 과거 이력도 review abort로 남은 run을 중단할 수 있습니다.
 
 runtime 호환 거부는 `sage upgrade --check` 확인 후 `sage upgrade --apply`로 프로젝트 자산까지 갱신합니다. 사용자 파일 충돌 등 적용 거부는 기존 upgrade 복구 절차를 따르며 감사 파일을 삭제하지 않습니다. `USER_STOPPED`가 기록된 stem을 구형 reader로 운영하지 마세요. 롤백 후 계속 작업하려면 신형 자산을 복원해야 합니다.
+
+## 압축 뒤 과거 Phase05가 안내되는 경우
+
+패키지를 1.3.14 이상으로 갱신한 뒤 [업그레이드 절차](../README.md#업그레이드)로 프로젝트 자산을 갱신하세요. 새 훅은 `sage context restore --active-cycle=STEM`을 안내합니다. 패킷 손상이나 모호한 감사 이력으로 멈추면 현재 완료 경계를 확인하고 정확한 패킷을 `--snapshot PATH`로 검증할 수 있습니다. [복구 절차](context-recovery.md)를 참고하세요.

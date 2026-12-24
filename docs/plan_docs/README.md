@@ -3,6 +3,12 @@
 이 디렉터리는 개발 당시의 계획과 실행 근거를 보존합니다. 과거 기록의 `COMPLETE`나 `APPROVED`를
 다른 제품 hash의 승인으로 옮겨 쓰지 않습니다.
 
+## 1.3.14 압축 후 재작업 스냅샷 선택
+
+[00](00/compact-reentry-snapshot-selection.md) → [01](01/compact-reentry-snapshot-selection.md) → [02](02/compact-reentry-snapshot-selection.md) → [03](03/compact-reentry-snapshot-selection.md) → [04](04/compact-reentry-snapshot-selection.md) → [05](05/compact-reentry-snapshot-selection.md) → [06](06/compact-reentry-snapshot-selection.md).
+
+[#54](https://github.com/SeJonJ/SAGE/issues/54)를 수정했습니다. 과거 리뷰가 남은 동일 사이클의 압축 복구를 macOS와 Windows 실기에서 확인했습니다.
+
 ## 1.3.13 한글 사이클·Fast 합본 인수 면제 발급
 
 [00](00/acceptance-waiver-grant.md) → [01](01/acceptance-waiver-grant.md) → [02](02/acceptance-waiver-grant.md) → [03](03/acceptance-waiver-grant.md) → [04](04/acceptance-waiver-grant.md) → [05](05/acceptance-waiver-grant.md) → [06](06/acceptance-waiver-grant.md).

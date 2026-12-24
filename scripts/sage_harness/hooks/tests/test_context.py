@@ -116,6 +116,410 @@ class TestContextPacket(unittest.TestCase):
         self.assertNotIn("IN_PROGRESS", Path(result["path"]).read_text(encoding="utf-8"))
         self.assertNotEqual(before["snapshot_id"], refreshed["snapshot_id"])
 
+    def test_automatic_restore_follows_rework_before_during_and_after_review(self):
+        runtime = str(Path(context_packet._resources.hooks_src_dir()) / "runtime")
+        sys.path.insert(0, runtime)
+        self.addCleanup(sys.path.remove, runtime)
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        self._write_phase("03", "03-implementation", "Implementation complete.\n")
+        self._write_phase("04", "04-analyze", "QA complete.\n")
+        self._write_phase("05", "05-expert-review", "Final Status: BLOCKED\n")
+        first = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268000)
+        loop_audit.close_loop(str(self.root), first, "BLOCKED", "BLOCKED_ARCH", 1, now=1784268060)
+        old = create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:02:00Z")
+
+        self._write_phase("02", "02-design", "Reworked design.\n")
+        lower = create_snapshot(self.root, stem, "02", created_at="2026-07-17T06:03:00Z")
+        def current(expected):
+            before = Path(loop_audit.audit_path(str(self.root))).read_bytes()
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = cli_main(["context", "restore", "--active-cycle", stem, "--root", str(self.root)])
+            self.assertEqual(code, 0)
+            self.assertIn(f"snapshot_id={expected['snapshot_id']}", output.getvalue())
+            self.assertEqual(Path(loop_audit.audit_path(str(self.root))).read_bytes(), before)
+
+        current(lower)
+        refreshed = create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:04:00Z")
+        create_snapshot(self.root, stem, "03", created_at="2026-07-17T06:04:30Z")
+        current(refreshed)
+        second = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268300)
+        latest = create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:06:00Z")
+        os.utime(refreshed["path"], (1784280000, 1784280000))
+        current(latest)
+        Path(latest["path"]).write_text("{broken", encoding="utf-8")
+        with self.assertRaisesRegex(ContextError, "JSON is invalid"):
+            context_packet.restore_active_cycle(self.root, stem)
+        create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:06:00Z")
+        loop_audit.close_loop(str(self.root), second, "BLOCKED", "BLOCKED_ARCH", 1, now=1784268420)
+        current(latest)
+        self._write_phase("05", "05-expert-review", "Final Status: BLOCKED\nCurrent review report.\n")
+        current(create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:08:00Z"))
+        self.assertTrue(Path(old["path"]).is_file())
+
+    def test_fast_reopen_requires_current_checkpoint_and_preserves_fast_audit(self):
+        context_packet._cycle_state()
+        import fast_cycle_audit
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        self._write_phase("03", "03-implementation", "Implementation complete.\n")
+        self._write_phase("04", "04-analyze", "QA complete.\n")
+        self._write_phase("05", "05-expert-review", "Final Status: BLOCKED\n")
+        lenses = ["correctness", "security"]
+        fast_cycle_audit.open_fast(str(self.root), cycle_stem=stem, actual_risk="L3",
+            fast_review_level="L2", reason="test", minimum_rounds=2, lenses=lenses,
+            profile_hash="a" * 64, plan_hash_open="b" * 64, now=1784267999)
+        first = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, lenses=lenses, now=1784268000)
+        loop_audit.close_loop(str(self.root), first, "BLOCKED", "BUDGET_ITER", 1, now=1784268060)
+        historical = create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:02:00Z")
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         historical["snapshot_id"])
+        loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, lenses=lenses, now=1784268240)
+        with self.assertRaisesRegex(ContextError, "superseded"):
+            context_packet.restore_active_cycle(self.root, stem)
+        self._write_phase("05", "05-expert-review", "Status: IN_PROGRESS\n")
+        latest = create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:05:00Z")
+        fast_audit = Path(fast_cycle_audit.audit_path(str(self.root)))
+        previous = fast_audit.read_bytes()
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         latest["snapshot_id"])
+        self.assertEqual(fast_audit.read_bytes(), previous)
+
+    def test_successor_supersedes_a_05_even_if_04_predates_the_old_close(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        for phase, directory in (("03", "03-implementation"), ("04", "04-analyze"),
+                                 ("05", "05-expert-review")):
+            self._write_phase(phase, directory, f"Evidence for {phase}.\n")
+        original = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268000)
+        create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:01:00Z")
+        current = create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:02:00Z")
+        loop_audit.close_loop(str(self.root), original, "BLOCKED", "BLOCKED_ARCH", 1, now=1784268180)
+        loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268240)
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         current["snapshot_id"])
+        self._write_phase("05", "05-expert-review", "Current review in progress.\n")
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         current["snapshot_id"])
+
+    def test_automatic_restore_uses_configured_phase_ids_for_pre_review_rework(self):
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        self.profile["pdca"]["phases"] = [
+            {"id": "design", "glob": "plan_docs/02-design/**/*.md"},
+            {"id": "qa", "glob": "plan_docs/04-analyze/**/*.md"},
+        ]
+        self._write_profile()
+        self._write_phase("qa", "04-analyze", "Original QA.\n")
+        create_snapshot(self.root, stem, "qa", created_at="2026-07-17T06:01:00Z")
+        self._write_phase("design", "02-design", "Updated design.\n")
+        current = create_snapshot(self.root, stem, "design", created_at="2026-07-17T06:02:00Z")
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         current["snapshot_id"])
+
+    def test_automatic_restore_reopens_after_only_the_review_document_changes(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        for phase, directory in (("03", "03-implementation"), ("04", "04-analyze"),
+                                 ("05", "05-expert-review")):
+            self._write_phase(phase, directory, f"Evidence for {phase}.\n")
+        previous = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268000)
+        loop_audit.close_loop(str(self.root), previous, "BLOCKED", "BUDGET_ITER", 1, now=1784268060)
+        historical = create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:02:00Z")
+        current = create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:03:00Z")
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         historical["snapshot_id"])
+        self._write_phase("05", "05-expert-review", "Status: IN_PROGRESS\n")
+        audit = Path(loop_audit.audit_path(str(self.root)))
+        before = audit.read_bytes()
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         current["snapshot_id"])
+        self.assertEqual(audit.read_bytes(), before)
+        verify = context_packet._verified_briefing
+
+        def undo_review_update(*args):
+            briefing = verify(*args)
+            self._write_phase("05", "05-expert-review", "Evidence for 05.\n")
+            return briefing
+
+        with mock.patch.object(context_packet, "_verified_briefing", side_effect=undo_review_update):
+            with self.assertRaisesRegex(ContextError, "rework evidence changed"):
+                context_packet.restore_active_cycle(self.root, stem)
+
+    def test_automatic_restore_uses_configured_review_and_report_phase_ids(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        self.profile["pdca"].update(
+            approve_phase="review", report_phase="report",
+            phases=[
+                {"id": "qa", "glob": "plan_docs/04-analyze/**/*.md"},
+                {"id": "review", "glob": "plan_docs/05-expert-review/**/*.md"},
+                {"id": "report", "glob": "plan_docs/06-report/**/*.md"},
+                {"id": "retro", "glob": "plan_docs/07-retro/**/*.md"},
+            ],
+        )
+        self._write_profile()
+        for phase, directory in (("qa", "04-analyze"), ("review", "05-expert-review"),
+                                 ("report", "06-report"), ("retro", "07-retro")):
+            self._write_phase(phase, directory, f"Evidence for {phase}.\n")
+        previous = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268000)
+        loop_audit.close_loop(str(self.root), previous, "BLOCKED", "BUDGET_ITER", 1, now=1784268060)
+        create_snapshot(self.root, stem, "review", created_at="2026-07-17T06:02:00Z")
+        create_snapshot(self.root, stem, "report", created_at="2026-07-17T06:03:00Z")
+        create_snapshot(self.root, stem, "retro", created_at="2026-07-17T06:04:00Z")
+        loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268300)
+        with self.assertRaisesRegex(ContextError, "superseded"):
+            context_packet.restore_active_cycle(self.root, stem)
+        current = create_snapshot(self.root, stem, "qa", created_at="2026-07-17T06:06:00Z")
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         current["snapshot_id"])
+
+    def test_automatic_restore_rejects_reversed_review_audit_time(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        for phase, directory in (("03", "03-implementation"), ("04", "04-analyze"),
+                                 ("05", "05-expert-review")):
+            self._write_phase(phase, directory, f"Evidence for {phase}.\n")
+        previous = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268000)
+        loop_audit.close_loop(str(self.root), previous, "BLOCKED", "BUDGET_ITER", 1, now=1784268060)
+        create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:02:00Z")
+        loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268030)
+        with self.assertRaisesRegex(ContextError, "review audit time"):
+            context_packet.restore_active_cycle(self.root, stem)
+
+    def test_automatic_restore_refuses_a_review_boundary_without_preceding_history(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        for phase, directory in (("03", "03-implementation"), ("04", "04-analyze"),
+                                 ("05", "05-expert-review"), ("06", "06-report")):
+            self._write_phase(phase, directory, f"Evidence for {phase}.\n")
+        loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268300)
+        for re_saved in (False, True):
+            if re_saved:
+                create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:04:00Z")
+            for phase in ("05", "06"):
+                highest = create_snapshot(self.root, stem, phase, created_at="2026-07-17T06:02:00Z")
+                with self.subTest(highest=phase, refreshed=re_saved):
+                    with self.assertRaisesRegex(ContextError, "review history"):
+                        context_packet.restore_active_cycle(self.root, stem)
+                Path(highest["path"]).unlink()
+
+    def test_automatic_restore_uses_audit_order_for_same_second_close_and_open(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        for phase, directory in (("03", "03-implementation"), ("04", "04-analyze"),
+                                 ("05", "05-expert-review")):
+            self._write_phase(phase, directory, f"Evidence for {phase}.\n")
+        first = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268000)
+        create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:01:00Z")
+        loop_audit.close_loop(str(self.root), first, "BLOCKED", "BUDGET_ITER", 1, now=1784268120)
+        loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268120)
+        current = create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:02:01Z")
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         current["snapshot_id"])
+        create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:02:00.500000Z")
+        with self.assertRaisesRegex(ContextError, "same second"):
+            context_packet.restore_active_cycle(self.root, stem)
+
+    def test_automatic_restore_rejects_ambiguous_save_time_and_corrupt_audit(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        self._snapshot()
+        self._write_phase("02", "02-design", "Different design saved at the same time.\n")
+        other = self._snapshot()
+        with self.assertRaisesRegex(ContextError, "ambiguous save order"):
+            context_packet.restore_active_cycle(self.root, stem)
+        Path(other["path"]).unlink()
+        audit = Path(loop_audit.audit_path(str(self.root)))
+        audit.write_text("{bad json\n", encoding="utf-8")
+        with self.assertRaisesRegex(ContextError, "review audit cannot be read"):
+            context_packet.restore_active_cycle(self.root, stem)
+        self.assertFalse((self.root / ".sage/context/restored").exists())
+
+    def test_rework_preserves_new_05_after_predecessor_06_and_lower_resave(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        for phase, directory in (("03", "03-implementation"), ("04", "04-analyze"),
+                                 ("05", "05-expert-review"), ("06", "06-report")):
+            self._write_phase(phase, directory, f"Evidence for phase {phase}.\n")
+        first = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268000)
+        loop_audit.close_loop(str(self.root), first, "APPROVED", "CONVERGED", 1, now=1784268060)
+        old = create_snapshot(self.root, stem, "06", created_at="2026-07-17T06:02:00Z")
+        second = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268180)
+        with self.assertRaisesRegex(ContextError, "superseded"):
+            context_packet.restore_active_cycle(self.root, stem)
+        self._write_phase("05", "05-expert-review", "New review in progress.\n")
+        current = create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:04:00Z")
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         current["snapshot_id"])
+        loop_audit.close_loop(str(self.root), second, "APPROVED", "CONVERGED", 1, now=1784268300)
+        self._write_phase("05", "05-expert-review", "Current review complete.\n")
+        current = create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:06:00Z")
+        create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:07:00Z")
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         current["snapshot_id"])
+        self.assertTrue(Path(old["path"]).is_file())
+
+    def test_rework_recovers_after_manifest_change_before_and_during_review(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        for phase, directory in (("03", "03-implementation"), ("04", "04-analyze"),
+                                 ("05", "05-expert-review")):
+            self._write_phase(phase, directory, f"Evidence for phase {phase}.\n")
+        first = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268000)
+        loop_audit.close_loop(str(self.root), first, "BLOCKED", "BLOCKED_ARCH", 1, now=1784268060)
+        old = create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:02:00Z")
+        self._write("docs/sage_harness/.manifest.json", '{"sage_version": "upgraded"}')
+        self._write_phase("02", "02-design", "Verified rework after upgrade.\n")
+        latest = create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:03:00Z")
+        for _ in range(2):
+            self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                             latest["snapshot_id"])
+            if not loop_audit._live_review_opens(loop_audit.read_records(str(self.root))):
+                loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268240)
+        with self.assertRaisesRegex(ContextError, "manifest binding changed"):
+            restore_snapshot(self.root, old["path"])
+
+    def test_automatic_restore_preserves_valid_upper_phase_and_refuses_corrupt_fallback(self):
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        for phase, directory in (("03", "03-implementation"), ("04", "04-analyze"),
+                                 ("05", "05-expert-review"), ("06", "06-report")):
+            self._write_phase(phase, directory, f"Evidence for phase {phase}.\n")
+        upper = create_snapshot(self.root, stem, "06", created_at="2026-07-17T06:04:00Z")
+        lower = create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:05:00Z")
+        restored = context_packet.restore_active_cycle(self.root, stem)
+        self.assertEqual(restored["snapshot_id"], upper["snapshot_id"])
+        briefing = Path(restored["path"])
+        old_bytes = briefing.read_bytes()
+        Path(lower["path"]).write_text("{invalid", encoding="utf-8")
+        with self.assertRaisesRegex(ContextError, "JSON is invalid"):
+            context_packet.restore_active_cycle(self.root, stem)
+        self.assertEqual(briefing.read_bytes(), old_bytes)
+
+    def test_second_rework_before_reopening_uses_latest_bound_boundary(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        for phase, directory in (("03", "03-implementation"), ("04", "04-analyze"),
+                                 ("05", "05-expert-review")):
+            self._write_phase(phase, directory, f"Original evidence for {phase}.\n")
+        first = loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268000)
+        loop_audit.close_loop(str(self.root), first, "BLOCKED", "BLOCKED_ARCH", 1, now=1784268060)
+        create_snapshot(self.root, stem, "05", created_at="2026-07-17T06:02:00Z")
+        self._write_phase("03", "03-implementation", "First rework.\n")
+        create_snapshot(self.root, stem, "03", created_at="2026-07-17T06:03:00Z")
+        create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:04:00Z")
+        self._write_phase("03", "03-implementation", "Second rework, QA pending.\n")
+        current = create_snapshot(self.root, stem, "03", created_at="2026-07-17T06:05:00Z")
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         current["snapshot_id"])
+
+    def test_automatic_restore_stops_when_declaration_changes_before_publication(self):
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        create_snapshot(self.root, stem, "02", created_at="2026-07-17T06:01:00Z")
+        original = context_packet._verified_briefing
+        def change_declaration(*args):
+            result = original(*args)
+            self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": "other-stem",
+                "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+            return result
+
+        with mock.patch.object(context_packet, "_verified_briefing", side_effect=change_declaration):
+            with self.assertRaisesRegex(ContextError, "active cycle or review"):
+                context_packet.restore_active_cycle(self.root, stem)
+        self.assertFalse((self.root / ".sage/context/restored").exists())
+
+    def test_rework_selects_new_lower_boundary_without_any_review(self):
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        self._write_phase("03", "03-implementation", "Old implementation.\n")
+        self._write_phase("04", "04-analyze", "Old QA.\n")
+        create_snapshot(self.root, stem, "04", created_at="2026-07-17T06:01:00Z")
+        self._write_phase("02", "02-design", "Reopen design before review.\n")
+        create_snapshot(self.root, stem, "03", created_at="2026-07-17T06:02:00Z")
+        self._write_phase("02", "02-design", "A second design revision.\n")
+        current = create_snapshot(self.root, stem, "02", created_at="2026-07-17T06:03:00Z")
+        self.assertEqual(context_packet.restore_active_cycle(self.root, stem)["snapshot_id"],
+                         current["snapshot_id"])
+
+    def test_automatic_restore_rejects_new_review_or_packet_during_publication(self):
+        context_packet._cycle_state()
+        import loop_audit
+
+        stem = "sandbox-cycle"
+        self._write(".sage/cycle.json", json.dumps({"version": 2, "cycle_stem": stem,
+            "document_language": "ko", "declared_at": "2026-07-17T06:00:00Z"}))
+        create_snapshot(self.root, stem, "02", created_at="2026-07-17T06:01:00Z")
+        verify = context_packet._verified_briefing
+
+        def with_review(*args):
+            briefing = verify(*args)
+            loop_audit.open_loop(str(self.root), "L3", cycle_stem=stem, now=1784268120)
+            return briefing
+
+        def with_packet(*args):
+            briefing = verify(*args)
+            create_snapshot(self.root, stem, "02", created_at="2026-07-17T06:03:00Z")
+            return briefing
+
+        for change in (with_review, with_packet):
+            with self.subTest(change=change), mock.patch.object(context_packet, "_verified_briefing", side_effect=change):
+                with self.assertRaisesRegex(ContextError, "state changed"):
+                    context_packet.restore_active_cycle(self.root, stem)
+        self.assertFalse((self.root / ".sage/context/restored").exists())
+
     def test_snapshot_and_restore_materialize_verified_preserved_context(self):
         made = self._snapshot()
         packet_path = Path(made["path"])

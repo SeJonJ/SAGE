@@ -23,10 +23,10 @@ AI 에이전트에게 "계획부터 세우고, 위험한 파일은 조심히 다
 
 이 확인들은 AI의 "판단"이 아니라 코드가 "결정론적으로" 검사합니다 — 같은 상황이면 항상 같은 결과가 나오고, 사람이 매번 다시 설명할 필요가 없습니다.
 
-**1.3.13에서 한글 사이클과 Fast 합본의 인수 면제 발급을 복구했습니다.** 표준 Phase 01과 Fast 합본의 Phase 01에서 필수 인수 항목을 지정할 수 있습니다. [인수 면제 사용법](docs/cli-reference.md#인수-면제-발급)과 [검증 범위](docs/plan_docs/04/acceptance-waiver-grant.md)를 확인하세요.
+**1.3.14에서 압축 후 재작업 경계의 스냅샷 선택을 수정했습니다.** 같은 사이클의 과거 Phase05보다 현재 문서와 리뷰 상태에 맞는 경계를 복구합니다. [복구 방법](docs/context-recovery.md)과 [검증 범위](docs/plan_docs/04/compact-reentry-snapshot-selection.md)를 확인하세요.
 
-패키지를 올린 뒤 `sage upgrade --check`와 `sage upgrade --apply`로 프로젝트 자산도 갱신하세요.
-이전 주요 변경: [1.3.12 리뷰 종료·사용자 중단](docs/plan_docs/06/review-termination-abort.md), [1.3.11 Critical P2 최종 일괄 판단](docs/plan_docs/06/critical-p2-final-review.md), [1.3.10 사이클 연속 실행·압축 복구](docs/context-recovery.md), [1.3.9 EGM 계획 맥락 검토](docs/cli-reference.md#구현-전-계획-맥락-검토), [1.3.8 요구사항·검증 근거와 Windows runner 보존](docs/plan_docs/06/q00-evidence-adoption.md).
+패키지와 기존 설치 훅을 함께 갱신하려면 [업그레이드 절차](#업그레이드)를 따르세요.
+이전 주요 변경: [1.3.13 한글 사이클·Fast 인수 면제](docs/plan_docs/06/acceptance-waiver-grant.md), [1.3.12 리뷰 종료·사용자 중단](docs/plan_docs/06/review-termination-abort.md), [1.3.11 Critical P2 최종 일괄 판단](docs/plan_docs/06/critical-p2-final-review.md), [1.3.10 사이클 연속 실행·압축 복구](docs/context-recovery.md), [1.3.9 EGM 계획 맥락 검토](docs/cli-reference.md#구현-전-계획-맥락-검토), [1.3.8 요구사항·검증 근거와 Windows runner 보존](docs/plan_docs/06/q00-evidence-adoption.md).
 
 ## 빠른 시작
 
@@ -125,7 +125,7 @@ sage upgrade --apply
 sage status
 ```
 
-`--check`는 계획만 보여 줍니다. `--apply`는 실패 시 관리 대상 변경을 복구합니다. 정상적인 1.0 설치본에
+`--check`로 계획을 확인하세요. 새 패키지와 설치·생성 자산의 버전 차이만 보고되고 차단 사유가 없다면, 계획 확인 후 `sage upgrade --apply --force`로 함께 갱신합니다. 적용 실패 시 관리 대상 변경은 복구됩니다. 정상적인 1.0 설치본에
 사용자 hook·review strategy가 있으면 **기존 위치에서 버전과 관리 자산을 갱신하고 경로 이행만 보류**합니다.
 확장이 없는 설치본은 새 `sage_harness/` 트리를 검증한 뒤 소유가 확인된 옛 파일만 지웁니다.
 손상·경로 충돌은 계속 차단하며, Codex 전역 스킬 복구의 범위와 한계는 [문제 해결](docs/troubleshooting.md)을 따릅니다.

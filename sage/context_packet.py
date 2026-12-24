@@ -12,7 +12,7 @@ import platform
 import re
 import stat
 import tempfile
-from typing import Any
+from typing import Any, NamedTuple
 
 import yaml
 
@@ -570,11 +570,9 @@ def _verify_manifest_binding(root: Path, expected: dict[str, Any], limit: int) -
         raise ContextError("manifest binding changed since snapshot")
 
 
-def _verify_phase_bindings(root: Path, docs: Any, limit: int) -> list[dict[str, Any]]:
+def _phase_bindings(docs: Any) -> list[dict[str, Any]]:
     if not isinstance(docs, list) or not docs:
         raise ContextError("malformed context packet phase document bindings")
-    verified = []
-    total = 0
     seen_phases = set()
     for item in docs:
         item = _expect_mapping(item, "phase document", {"phase", "path", "sha256", "size"})
@@ -584,6 +582,13 @@ def _verify_phase_bindings(root: Path, docs: Any, limit: int) -> list[dict[str, 
                 or isinstance(item["size"], bool) or not isinstance(item["size"], int) or item["size"] < 0):
             raise ContextError("malformed context packet phase document binding")
         seen_phases.add(item["phase"])
+    return docs
+
+
+def _verify_phase_bindings(root: Path, docs: Any, limit: int) -> list[dict[str, Any]]:
+    verified = []
+    total = 0
+    for item in _phase_bindings(docs):
         remaining = limit - total
         raw = _read_regular(root, root / item["path"], f"phase {item['phase']} document", remaining)
         total += len(raw)
@@ -652,13 +657,7 @@ def _render_briefing(packet: dict[str, Any], profile: dict[str, Any], docs: list
     return "\n".join(lines).rstrip() + "\n"
 
 
-def restore_snapshot(root: str | os.PathLike[str], snapshot_path: str | os.PathLike[str]) -> dict[str, Any]:
-    """Verify a packet and materialize a briefing for a resumed SAGE skill."""
-    project_root = _root_path(root)
-    profile, profile_raw = _load_profile(project_root)
-    _profile_contract(profile)
-    config = _config(profile)
-    packet, _ = _load_packet(project_root, snapshot_path, config["max_snapshot_bytes"])
+def _verified_briefing(project_root, profile, profile_raw, config, packet):
     payload = packet["payload"]
     cycle = payload["cycle"]
     phases, completed_index = _phase_contract(profile, cycle["completed_phase"])
@@ -668,15 +667,6 @@ def restore_snapshot(root: str | os.PathLike[str], snapshot_path: str | os.PathL
         raise ContextError("context packet next phase does not match the profile phase boundary")
     _verify_profile_binding(profile, profile_raw, payload["profile"])
     _verify_manifest_binding(project_root, payload["manifest"], config["max_snapshot_bytes"])
-    docs = _verify_phase_bindings(project_root, payload["phase_docs"], config["max_snapshot_bytes"])
-    if [item["phase"] for item in docs] != expected_phases:
-        raise ContextError("context packet phase sequence does not match the completed profile boundary")
-    binding = _cycle_binding()
-    for item, phase in zip(docs, phases[:completed_index + 1]):
-        if (not binding.matches_glob(item["path"], phase["glob"])
-                or binding.path_stem(item["path"]) != cycle["stem"]):
-            raise ContextError(f"context packet phase path binding is invalid: {item['path']}")
-
     runtime = _expect_mapping(payload["runtime"], "runtime", {"active_host", "installed_hosts"})
     snapshot_hosts = runtime["installed_hosts"]
     if (runtime["active_host"] not in ("claude", "codex")
@@ -696,9 +686,24 @@ def restore_snapshot(root: str | os.PathLike[str], snapshot_path: str | os.PathL
                    "prefix": str(current_project.get("prefix") or "")}:
         raise ContextError("project identity binding changed since snapshot")
 
+    docs = _verify_phase_bindings(project_root, payload["phase_docs"], config["max_snapshot_bytes"])
+    if [item["phase"] for item in docs] != expected_phases:
+        raise ContextError("context packet phase sequence does not match the completed profile boundary")
+    binding = _cycle_binding()
+    for item, phase in zip(docs, phases[:completed_index + 1]):
+        if (not binding.matches_glob(item["path"], phase["glob"])
+                or binding.path_stem(item["path"]) != cycle["stem"]):
+            raise ContextError(f"context packet phase path binding is invalid: {item['path']}")
+
     briefing = _render_briefing(packet, profile, docs).encode("utf-8")
     if len(briefing) > config["max_snapshot_bytes"]:
         raise ContextError(f"restored briefing exceeds byte budget ({len(briefing)} > {config['max_snapshot_bytes']})")
+    return briefing
+
+
+def _write_briefing(project_root, profile, packet, briefing):
+    payload = packet["payload"]
+    cycle, runtime = payload["cycle"], payload["runtime"]
     directory = _ensure_directory(project_root, ".sage/context/restored", "restore directory")
     path = directory / f"{cycle['stem']}-{packet['snapshot_id']}.md"
     _assert_confined(project_root, path, "restore path")
@@ -714,3 +719,224 @@ def restore_snapshot(root: str | os.PathLike[str], snapshot_path: str | os.PathL
         "next_phase": cycle["next_phase"],
         "document_language": cycle["document_language"],
     }
+
+
+def restore_snapshot(root: str | os.PathLike[str], snapshot_path: str | os.PathLike[str]) -> dict[str, Any]:
+    """Verify the explicitly selected packet and materialize its briefing."""
+    project_root = _root_path(root)
+    profile, profile_raw = _load_profile(project_root)
+    _profile_contract(profile)
+    config = _config(profile)
+    packet, _ = _load_packet(project_root, snapshot_path, config["max_snapshot_bytes"])
+    briefing = _verified_briefing(project_root, profile, profile_raw, config, packet)
+    return _write_briefing(project_root, profile, packet, briefing)
+
+
+def _resume_state(root, stem, reentry):
+    import fast_cycle_audit
+
+    audit = reentry.loop_audit
+    problems = []
+    try:
+        _, records, issues = audit._read_status_unlocked(audit.audit_path(root))
+        if issues:
+            raise ContextError("review audit cannot be read for automatic recovery")
+        open_runs = audit._live_review_opens(records)
+        choice, ambiguous = reentry._cycle_choice(root, os.environ, records, problems, open_runs=open_runs)
+        live = [r for r in open_runs if r.get("cycle_stem") == stem]
+        fast_mode = fast_cycle_audit.mode_for_stem(root, stem)
+        paths = reentry.snapshot_paths(root, stem)
+    except (audit.AuditWriteError, ValueError) as exc:
+        raise ContextError(str(exc)) from exc
+    if problems or ambiguous or not choice or choice[0] != stem or len(live) > 1:
+        raise ContextError("active cycle or review is missing, changed, or ambiguous")
+    if fast_mode[0] == "UNKNOWN":
+        raise ContextError("Fast cycle audit cannot establish the active recovery mode")
+    if not paths:
+        raise ContextError("no context snapshots for the active cycle")
+    return records, paths, fast_mode
+
+
+def _packet_time(value):
+    if not isinstance(value, str):
+        raise ContextError("invalid context packet save time")
+    return datetime.fromisoformat(_created_at(value).replace("Z", "+00:00")).timestamp()
+
+
+class _ResumeCandidate(NamedTuple):
+    saved_at: float
+    rank: int
+    path: str
+    packet: dict[str, Any]
+
+
+def _resume_candidates(root, paths, profile, config):
+    remaining = 16 * 1024 * 1024
+    entries = []
+    now = datetime.now(timezone.utc).timestamp()
+    for path in paths:
+        size = Path(path).lstat().st_size
+        limit = min(config["max_snapshot_bytes"], remaining)
+        packet, _ = _load_packet(root, path, limit)
+        remaining -= size
+        phase = packet["payload"]["cycle"]["completed_phase"]
+        _, rank = _phase_contract(profile, phase)
+        saved = _packet_time(packet["created_at"])
+        if saved > now:
+            raise ContextError("context packet save time is in the future")
+        entries.append(_ResumeCandidate(saved, rank, path, packet))
+    return entries
+
+
+def _unique_latest(entries):
+    save_time = max(entry.saved_at for entry in entries)
+    newest = [entry for entry in entries if entry.saved_at == save_time]
+    if len(newest) != 1:
+        raise ContextError("context snapshots have ambiguous save order")
+    return newest[0]
+
+
+def _review_timeline(records, stem):
+    opens = [(index, row) for index, row in enumerate(records)
+             if row.get("event") == "loop_open" and row.get("cycle_stem") == stem]
+    if any(not isinstance(row.get("run_id"), str) or not row["run_id"] for _, row in opens):
+        raise ContextError("review audit run ID is invalid for automatic recovery")
+    run_ids = {row["run_id"] for _, row in opens}
+    closes = {}
+    last_epoch = None
+    for index, row in enumerate(records):
+        event, run_id = row.get("event"), row.get("run_id")
+        if event not in ("loop_open", "loop_close") or not isinstance(run_id, str) or run_id not in run_ids:
+            continue
+        epoch = row.get("epoch")
+        if type(epoch) is not int or (last_epoch is not None and epoch < last_epoch):
+            raise ContextError("review audit time is inconsistent for automatic recovery")
+        if event == "loop_close":
+            closes[run_id] = (index, row)
+        last_epoch = epoch
+    return opens, closes
+
+
+def _review_transition(timeline, higher_time, lower_time):
+    """Find the preceding review and evidence that it ended before the lower save."""
+    opens, closes = timeline
+    saved_second = int(higher_time)
+    if any(row["epoch"] == saved_second for _, row in opens):
+        raise ContextError("review opened in the same second as the snapshot; verify the checkpoint")
+    previous = next((row for _, row in reversed(opens) if row["epoch"] < saved_second), None)
+    if previous is None:
+        if opens:
+            raise ContextError("review history before the saved boundary is missing; verify the checkpoint")
+        return None, False
+    close = closes.get(previous["run_id"])
+    if close is None:
+        return None, False
+    close_index, terminal = close
+    successor = any(index > close_index and row["epoch"] > higher_time for index, row in opens)
+    if terminal["epoch"] >= lower_time and not successor:
+        return None, False
+    result = terminal.get("result")
+    if result not in ("APPROVED", "BLOCKED"):
+        raise ContextError("review audit result is invalid for automatic recovery")
+    return result, successor
+
+
+def _highest_candidate(entries):
+    rank = max(entry.rank for entry in entries)
+    return _unique_latest([entry for entry in entries if entry.rank == rank])
+
+
+def _replaces_documents(root, profile, limit, historical, replacement, stem, blocked_review_phase):
+    old = {doc["phase"]: doc for doc in _phase_bindings(historical.packet["payload"]["phase_docs"])}
+    replacement_payload = replacement.packet["payload"]
+    new = _phase_bindings(replacement_payload["phase_docs"])
+    phase = replacement_payload["cycle"]["completed_phase"]
+    phases, index = _phase_contract(profile, phase)
+    # Validate the exact source now, including ambiguities or a moved phase doc.
+    # No briefing is published while checking an archival boundary.
+    if new != _load_phase_docs(root, phases, index, stem, limit):
+        return False
+    if any(doc["phase"] in old and doc != old[doc["phase"]] for doc in new):
+        return True
+    # A code-only rework may update just the blocked review. Its immediate
+    # predecessor must be current before that changed review can be superseded.
+    if blocked_review_phase and phases[index + 1]["id"] == blocked_review_phase:
+        if blocked_review_phase not in old:
+            raise ContextError("historical snapshot is missing its review phase binding")
+        current_review, = _load_phase_docs(root, [phases[index + 1]], 0, stem, limit)
+        return current_review != old[blocked_review_phase]
+    return False
+
+
+def _select_recovery(root, profile, limit, records, stem, entries):
+    timeline = _review_timeline(records, stem)
+    pdca = profile["pdca"]
+    approve_phase = str(pdca.get("approve_phase") or "05")
+    report_phase = str(pdca.get("report_phase") or "06")
+    review_ranks = [rank for rank, phase in enumerate(pdca["phases"])
+                    if str(phase["id"]) in (approve_phase, report_phase)]
+    first_review_rank = min(review_ranks, default=len(pdca["phases"]))
+    remaining = entries
+    while remaining:
+        highest = _highest_candidate(remaining)
+        phase = highest.packet["payload"]["cycle"]["completed_phase"]
+        later = [entry for entry in remaining if entry.rank < highest.rank and entry.saved_at > highest.saved_at]
+        next_time = max((entry.saved_at for entry in later), default=float("inf"))
+        review_boundary = highest.rank >= first_review_rank
+        terminal, successor = (None, False)
+        if review_boundary:
+            terminal, successor = _review_transition(timeline, highest.saved_at, next_time)
+        archived_review = successor
+        if not later:
+            if archived_review:
+                raise ContextError("previous review checkpoint is superseded; verify the current checkpoint")
+            return highest
+
+        # Archived bindings to the old profile/manifest are expected to differ
+        # after an upgrade. Only the current candidate needs live validation.
+        can_rework = terminal is not None or not review_boundary
+        if not archived_review:
+            blocked_review_phase = approve_phase if terminal == "BLOCKED" and phase == approve_phase else None
+            later_ranks = sorted({entry.rank for entry in later}, reverse=True)
+            witnesses = (_unique_latest([entry for entry in later if entry.rank == rank])
+                         for rank in later_ranks)
+            if not can_rework or not any(
+                _replaces_documents(root, profile, limit, highest, witness, stem, blocked_review_phase)
+                for witness in witnesses
+            ):
+                return highest
+        # Keep all later candidates, not only the one with the newest time: a
+        # valid 04 still outranks a later re-save of 03 within the same rework.
+        remaining = later
+    raise ContextError("no unambiguous context checkpoint for the active cycle")
+
+
+def restore_active_cycle(root: str | os.PathLike[str], stem: str) -> dict[str, Any]:
+    """Resolve the automatic hint without writing review or snapshot state."""
+    project_root = _root_path(root)
+    _cycle_state()  # Make the bundled engine-independent readers importable.
+    import compact_reentry as reentry
+    state = _resume_state(project_root, stem, reentry)
+    records, paths, _ = state
+    profile, profile_raw = _load_profile(project_root)
+    _profile_contract(profile)
+    config = _config(profile)
+    entries = _resume_candidates(project_root, paths, profile, config)
+    entry = _select_recovery(project_root, profile, config["max_snapshot_bytes"], records, stem, entries)
+    packet, _ = _load_packet(project_root, entry.path, config["max_snapshot_bytes"])
+    current_profile, current_raw = _load_profile(project_root)
+    if packet != entry.packet or current_raw != profile_raw:
+        raise ContextError("profile or selected snapshot changed during automatic recovery")
+    briefing = _verified_briefing(project_root, current_profile, current_raw, config, packet)
+    phases, index = _phase_contract(current_profile, packet["payload"]["cycle"]["completed_phase"])
+    current_docs = _load_phase_docs(project_root, phases, index, stem, config["max_snapshot_bytes"])
+    if current_docs != packet["payload"]["phase_docs"]:
+        raise ContextError("current phase documents changed during automatic recovery")
+    if any(candidate.rank > entry.rank for candidate in entries):
+        confirmed = _select_recovery(project_root, current_profile, config["max_snapshot_bytes"],
+                                     records, stem, entries)
+        if confirmed != entry:
+            raise ContextError("rework evidence changed during automatic recovery")
+    if _resume_state(project_root, stem, reentry) != state:
+        raise ContextError("review or snapshot state changed during automatic recovery")
+    return _write_briefing(project_root, current_profile, packet, briefing)

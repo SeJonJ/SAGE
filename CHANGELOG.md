@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.14 — 2026-12-25
+
+- 같은 사이클에 과거 Phase05와 재작업 후 유효한 Phase04가 함께 있을 때, 자동 압축 복구에서 현재 경계를 선택합니다.
+- 새 리뷰 전, 열린 리뷰 중 스냅샷 갱신, 종료 직후, 정상 Phase05·06의 경계를 문서 결속과 감사 이력으로 구분합니다. 판단 근거가 모호하거나 패킷이 손상되면 복구를 중단합니다.
+- 패키지를 올린 뒤 `sage upgrade --check`로 계획을 확인하고 [프로젝트 자산 갱신 절차](README.md#업그레이드)를 따르세요. [복구 절차](docs/context-recovery.md)와 [macOS·Windows 검증 범위](docs/plan_docs/04/compact-reentry-snapshot-selection.md)를 확인하세요.
+
 ## 1.3.13 — 2026-12-13
 
 - `sage acceptance-waiver grant`에서 한글을 포함한 Cycle-Stem으로 면제를 발급할 수 있습니다.

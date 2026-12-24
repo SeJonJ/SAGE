@@ -5,6 +5,8 @@
 1.3.10부터 정상적인 Phase04 QA가 끝나면 상태를 저장하고 바로 Phase05 독립 리뷰로 진행합니다.
 `/compact` 실행이나 `continue` 입력은 이 전환의 필수 조건이 아닙니다.
 
+1.3.14는 재작업 전후 스냅샷이 함께 남은 경우의 복구 선택을 수정합니다. 기존 프로젝트에서는 패키지를 갱신한 뒤 `sage upgrade --check`로 계획을 확인하세요. 설치·생성 자산에 예상한 버전 차이만 있고 차단 사유가 없다면 `sage upgrade --apply --force`로 갱신합니다. 다른 차단 사유가 있으면 [업그레이드 복구](troubleshooting.md)를 확인하세요.
+
 ## 일반적인 실행 흐름
 
 1. `/sage-cycle` 또는 `$sage-cycle`로 승인된 사이클을 진행합니다.
@@ -24,8 +26,9 @@
 압축 후에는 다음 근거를 확인합니다.
 
 - 진행 중이던 workflow와 cycle을 먼저 식별합니다. 단독 계획 작업을 구현 작업으로 바꾸지 않습니다.
-- snapshot이 있으면 hook이 제시한 실제 경로로 `sage context restore --snapshot PATH`를 실행하고
-  출력된 briefing을 읽습니다. 현재 문서·profile·manifest와의 결속 검증을 통과해야 합니다.
+- snapshot이 있으면 hook이 제시한 `sage context restore --active-cycle=STEM`을 실행하고
+  출력된 briefing을 읽습니다. 현재 감사 상태와 저장된 단계 경계를 대조해 후보를 선택하고
+  문서·profile·manifest 결속을 검사합니다. 직접 지정한 패킷은 `--snapshot PATH`로 검증할 수 있습니다.
 - 현재 phase 문서·현재 overlay catalog·열린 리뷰 run을 다시 읽어 실제 다음 작업을 결정합니다.
   snapshot의 `Next-Phase`만으로 완료 여부나 실행 권한을 판단하지 않습니다.
 - 해당 cycle의 snapshot이 실제로 없을 때만 문서 기반 복구 경로를 사용합니다. 손상·stale·읽기 실패를
@@ -34,6 +37,8 @@
 문서·bound 입력이 바뀌거나 리뷰 rework 라운드가 끝나면 다음 작업 전에 마지막 실제 완료 경계의
 snapshot을 갱신합니다. 갱신은 재QA 완료나 리뷰 승인을 뜻하지 않습니다.
 문서 수정 뒤 snapshot 갱신 전에 압축되면 stale 검사로 중단될 수 있습니다. 이를 우회해 자동 진행하지 않습니다.
+이미 승인된 사이클에서 과거 리뷰 문서만 바꿨고 후속 리뷰 근거가 아직 없으면 자동 선택이 멈출 수 있습니다.
+계속할 권한과 현재 완료 경계를 확인한 뒤, 현재 자료와 결속된 패킷을 `--snapshot PATH`로 검증할 수 있습니다.
 파일에 기록하지 않은 대화 결정은 복구되지 않을 수 있으므로 중요한 결정은 즉시 문서에 남기세요.
 
 ## 여전히 멈추는 경우
@@ -48,9 +53,9 @@ snapshot을 갱신합니다. 갱신은 재QA 완료나 리뷰 승인을 뜻하�
 
 ## Windows에서 확인할 점
 
-일반 CLI·설치 hook은 기존 Windows 지원 범위를 유지합니다. 다만 복구 안내의 명령 인용은
-POSIX shell 기준입니다. 작은따옴표가 든 cycle 경로의 POSIX 인자를 PowerShell에 그대로 붙이면
-실패할 수 있습니다. Git Bash에서 실행하거나 실제 경로를 PowerShell 규칙으로 인용하세요.
+일반 CLI·설치 hook은 기존 Windows 지원 범위를 유지합니다. 자동 안내는 cycle stem을 인자로
+사용합니다. `--snapshot PATH`로 직접 경로를 지정할 때 공백이 있는 경로는 사용하는 셸의 규칙으로
+인용하세요.
 
 PowerShell 5.1의 native 출력·리다이렉션은 cp949/UTF16로 처리될 수 있습니다. 파일이 생겼거나
 부모 프로세스가 exit0이라고 해서 리뷰 성공으로 판단하지 말고 실제 reviewer 상태와 원문을 확인하세요.
