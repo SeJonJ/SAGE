@@ -46,7 +46,7 @@ Branch: fix/overlay-context-delivery
 - 신규 collector24개와 runtime20개는 R3에서 모두 통과했다. Fast BACKING, 설치/업그레이드/원본 보존, hash drift/missing, 기존 hook_runtime150 등은 공식 runner 결과를 따른다.
 - 최종 열린 실패1개는 아래 엔진 자체 manifest 검사다. 마지막 기대값 조정 후 전체 runner를 다시 실행한 것은 아니며, 전체 녹색이라고 보고하지 않는다.
 - `git diff --check` exit0, 수정·신규 Python AST 구문검사 통과. R3 시작/종료 및 후속 scoped 재검사 뒤 제품 소스 hash는 동일하다: `sha256:a28e77ee9c85b1e27eb0dbe70db36f1d07946aa9f824b13f9c03538fd98721bd`.
-- 원자료: [최종 집계](/Users/sejon/project/sage_project_worktree/overlay-context-evidence/final-test-summary.json), [전체 R3 로그](/Users/sejon/project/sage_project_worktree/overlay-context-evidence/full-run-r3.log), [API 사전검사 최종 로그](/Users/sejon/project/sage_project_worktree/overlay-context-evidence/runtime-api-preflight-final.log).
+- 원자료: 최종 집계 (로컬 검증 자료 `overlay-context-evidence/final-test-summary.json`), 전체 R3 로그 (로컬 검증 자료 `overlay-context-evidence/full-run-r3.log`), API 사전검사 최종 로그 (로컬 검증 자료 `overlay-context-evidence/runtime-api-preflight-final.log`).
 
 ## 실제 구현 결과
 
@@ -97,7 +97,9 @@ A1~A8은 구현 후04에서 평가한다. 03 단위/fixture 시험은 부분 근
 
 ### 최종 경계 검사에서 재현한 alias root 회귀
 
-parent가 immutable candidate R1에서 같은 실제파일을canonical경로와symlink checkout경로로전달했다. eventroot를realpath로바꾸고기존gate make_rel은문자열root를비교해같은src대상이2차경로에서는outside로분류되고pre-implementation-gate가rc0으로통과했다. 기존base는환경root의lexical절대경로를유지했으므로이번rootresolver변경이새롭게노출한회귀다. parent소유test_overlay_runtime_delivery.py 통합회귀를먼저작성하고hook_runtime.make_rel에서문자열상밖인경로가실제로현재root안으로해결되는경우만정상상대경로로복원한다. event/collector의canonicalroot계약은유지한다. 실제밖경로나기존내부경로분류·gate정책은변경하지않는다. 기존candidateR1/R6결과는보존하되새candidate를고정해관련회귀·전체검사를다시확인한다.
+parent가 immutable candidate R1에서 같은 실제파일을canonical경로와symlink checkout경로로전달했다. eventroot를realpath로바꾸고기존gate make_rel은문자열root를비교해같은src대상이2차경로에서는outside로분류되고pre-implementation-gate가rc0으로통과했다. 기존base는환경root의lexical절대경로를유지했으므로이번rootresolver변경이새롭게노출한회귀다.
+
+parent소유test_overlay_runtime_delivery.py 통합회귀를먼저작성하고hook_runtime.make_rel에서문자열상밖인경로가실제로현재root안으로해결되는경우만정상상대경로로복원한다. event/collector의canonicalroot계약은유지한다. 실제밖경로나기존내부경로분류·gate정책은변경하지않는다. 기존candidateR1/R6결과는보존하되새candidate를고정해관련회귀·전체검사를다시확인한다.
 
 ## R1 정식 FIND·REFUTE 이후 재작업 소유
 

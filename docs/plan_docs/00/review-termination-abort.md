@@ -37,7 +37,9 @@ A01~A15를 01에 그대로 연결하고 실행 환경/대상/명령/통과·실�
 - [x] A03: 완전 증거·지적0은 기존 APPROVED. 거짓 BUDGET_ITER·미도달 cap/budget·arch·조기 승인 우회 거부
 - [x] A04: 정책2 next/close의 전 분기·residual writer·decide·compact가 동일 snapshot context 사용. 실행 중 반복/토큰 threshold 및 early_completion.enabled/최소라운드 양방향 편집에서 자격·authorization/disclosure·writer·재생 대조. 앞선 잘못된 terminal은 모두 INVALID로 거부. legacy/all/전P2 차단 threshold 의미 보존. termination_enforce·Done Criteria는 live 유지
 - [x] A05: 중단: 0round/CONTINUE/P1잔류/ASK Critical/ASK cap/STOP 대기, enforce/advisory, legacy/all/전P2차단. 정상 terminal, 실제 수치 보존
-- [x] A06: reason/확인자/confirm 누락·오류, 중복 terminal·미지 run·손상 chain/seq·형식 불량 cancellation, APPROVED+USER_STOPPED·다른 reason+cancellation 모두 거부. legacy/all/전P2 차단 포함 CLI/runtime/summary/CI/compact live-helper 동일. canonical last-event hash는 0round/마지막 decision/legacy에도 검증. 완전 unsequenced legacy open-only/다중 이벤트는 실제 abort append 뒤에도 seq=None 호환·정상 chain, 기존 혼합 seq는 append 전 거부
+- [x] A06: reason/확인자/confirm 누락·오류, 중복 terminal·미지 run·손상 chain/seq·형식 불량 cancellation, APPROVED+USER_STOPPED·다른 reason+cancellation 모두 거부. legacy/all/전P2 차단 포함 CLI/runtime/summary/CI/compact live-helper 동일. canonical last-event hash는 0round/마지막 decision/legacy에도 검증.
+
+  완전 unsequenced legacy open-only/다중 이벤트는 실제 abort append 뒤에도 seq=None 호환·정상 chain, 기존 혼합 seq는 append 전 거부
 - [x] A07: abort 뒤 round/decision/close/재abort 거부, 같은 cfg로 같은 stem 재open 시 누적 round cap·Critical 이월 유지. abort→0round 재open→abort→재open에도 과거 Critical 삭제 불가. profile/risk 변경 재open은 기존 latest-open cap 규칙 유지하며 abort 자체가 연장 decision을 생성하지 않음
 - [x] A08: 중단 run만 남으면 다른 stem compact에서 모호성 없음. 정상 live run은 계속 모호성 후보. 06 gate는 중단 run 승인 거부
 - [x] A09: live loop 있는 Fast abort: exit2·두 파일 terminal 추가0·정확한 run_id/다음 명령 안내. review abort→Fast abort 순서 성공. 기존 Fast-aborted orphan도 review abort 가능
@@ -56,12 +58,16 @@ A01~A15를 01에 그대로 연결하고 실행 환경/대상/명령/통과·실�
 
 ## 2026-12-04 Phase05 종료 상태
 
-2026-12-04 종료 당시 05의 독립 리뷰·반박·수정 확인은 종료했으나 Windows 실제 증거가 없어 승인 보류였다. A01~A13/A15의 체크는 03~05에 명시한 named scenario, 소비자 코드 대조와 한정된 실제 시험 범위다. A04의 전 소비자 context 결속을 대조했고 양방향 설정 편집 시험을 수행했다. A07의 profile/risk 변경·Critical 이월 재개와 A11의 named OS-lock 경합은 최종 source4에서 추가 재실행했다(source4-locks/extra-races/acceptance-gaps 로그). 모든 입력·모든 CLI 경합의 곱조합을 전수 증명했다는 뜻은 아니다. 이후 12-05 Windows 실제 검증으로 A14의 named platform 증거를 확보했다(아래 후속 기록). SAGE 자기 waiver로 공백을 면제하지 않았다. 사용자 지시대로06은 미시작, commit/push/release 없음.
+2026-12-04 종료 당시 05의 독립 리뷰·반박·수정 확인은 종료했으나 Windows 실제 증거가 없어 승인 보류였다. A01~A13/A15의 체크는 03~05에 명시한 named scenario, 소비자 코드 대조와 한정된 실제 시험 범위다. A04의 전 소비자 context 결속을 대조했고 양방향 설정 편집 시험을 수행했다. A07의 profile/risk 변경·Critical 이월 재개와 A11의 named OS-lock 경합은 최종 source4에서 추가 재실행했다(source4-locks/extra-races/acceptance-gaps 로그).
+
+모든 입력·모든 CLI 경합의 곱조합을 전수 증명했다는 뜻은 아니다. 이후 12-05 Windows 실제 검증으로 A14의 named platform 증거를 확보했다(아래 후속 기록). SAGE 자기 waiver로 공백을 면제하지 않았다. 사용자 지시대로06은 미시작, commit/push/release 없음.
 
 
 ## Windows 실기 후속 검증 — 2026-12-05
 
-source4를 변경하지 않고 Windows 11 Pro/NTFS에서 Python3.10.11·3.11.9·3.12.10을 실행했다. 각 버전 선별9회귀모듈과 잠금·경합·수용보충·native Windows검사 합계는 1,203실행 =1,194통과 +9조건부skip·최종 실패0이다. 실제 msvcrt 별도프로세스 잠금 대기/해제·단일terminal과 native junction 거부를3버전에서 확인했다. 각 버전 실제 symlink 회귀도 통과했다. 9skip은 FIFO·POSIX subprocess lock·POSIX 권한 검사 각1개씩3버전이며 native잠금은 별도로 실제 확인했다. Windows 전체 스위트나 모든 경합 조합의 전수 검증은 아니다.
+source4를 변경하지 않고 Windows 11 Pro/NTFS에서 Python3.10.11·3.11.9·3.12.10을 실행했다. 각 버전 선별9회귀모듈과 잠금·경합·수용보충·native Windows검사 합계는 1,203실행 =1,194통과 +9조건부skip·최종 실패0이다. 실제 msvcrt 별도프로세스 잠금 대기/해제·단일terminal과 native junction 거부를3버전에서 확인했다. 각 버전 실제 symlink 회귀도 통과했다.
+
+9skip은 FIFO·POSIX subprocess lock·POSIX 권한 검사 각1개씩3버전이며 native잠금은 별도로 실제 확인했다. Windows 전체 스위트나 모든 경합 조합의 전수 검증은 아니다.
 
 양host 설치후보126 CLI단계(예상 거부exit2 포함)와 Critical이월 역사재생6 API, platform smoke30개도 확인했다. 설치probe는 `-I -X utf8` 조건이다. 초기fixture parent부재 및 부모/자식출력 인코딩 불일치는 제품변경 없이 테스트 준비를 보완하고 재실행했다. 원 실패와 보완내역은 보존했다. 원 driver summary의 초기FAIL은 유지하며 후속 성공을 합친 consolidated-summary가 최종 결과다.
 

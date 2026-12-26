@@ -13,7 +13,9 @@ This skill turns user intent into a SAGE-conformant shared `sage/project-profile
 and machine-local `sage/project-profile.local.yaml`
 **through conversation**, then hands off to the deterministic backend
 (`sage generate` / `sage validate`). The user supplies intent and approves; you
-author the profile values to the schema. This is the designed entry point — the
+author the profile values to the schema.
+
+This is the designed entry point — the
 governance gate is inert until the profile is bootstrapped, and `sage generate`
 is BLOCKED while the profile is unbootstrapped (`project.name` empty, or
 `risk`/`components` unset).
@@ -103,7 +105,9 @@ For **each** topic below, in order, take a single conversational turn:
 3. **Ask one focused question about *this topic only*.** The test is the user's
    *burden*, not the field count: a turn may present several **inferred** values at
    once for a single confirm (e.g. "here are the three risk globs I derived —
-   correct?"), because the user only has to confirm. But never ask the user to
+   correct?"), because the user only has to confirm.
+
+   But never ask the user to
    *produce* more than one unknown per turn — when a value can't be inferred and
    the user must supply it (e.g. which domains are security-sensitive), that is its
    own turn with one open question. Batched *proposals* are fine; batched *demands*
@@ -149,7 +153,9 @@ reach thoroughness through the back-and-forth, not a wall of questions.
    State that the requirement-level acceptance-evidence matrix is on by default
    (`enabled: true`) and already enforces L3 (`require_for_risk: [L2, L3]`,
    `report_gate_by_risk.L3: enforce` — Phase 06 is blocked on an unresolved `FAIL`/`NOT
-   TESTED` unless an exact waiver exists). Most projects keep the default — this turn is a
+   TESTED` unless an exact waiver exists).
+
+   Most projects keep the default — this turn is a
    single confirm surfacing that the gate exists, not a new open question. Only dig into
    `require_for_risk`/`waiver` if the user wants to change scope.
 5. **`risk` tiers L0–L2** — propose from file types. **Briefly explain what the
@@ -165,7 +171,9 @@ reach thoroughness through the back-and-forth, not a wall of questions.
    requires the plan phases to exist before you may edit, and the change also needs
    independent review later in the workflow before it's considered done.** Here you
    usually must *ask*, not infer: which areas are
-   security-sensitive (auth, payment, crypto, secrets)? From the answer set
+   security-sensitive (auth, payment, crypto, secrets)?
+
+   From the answer set
    `l3_filename_globs` + `l3_content_keywords`, and the `desktop_block_glob` /
    `desktop_block_hint` for generated/sync outputs that must never be hand-edited.
    In the same turn, also ask whether any L1/L2 area should escalate on content alone —
@@ -185,6 +193,7 @@ reach thoroughness through the back-and-forth, not a wall of questions.
    discover at session start. Propose from the Step 0 repo scan: architecture notes,
    security policy (including hidden paths like `.github/SECURITY.md`), domain protocol
    docs, or convention docs **not already wired** through `risk.domains[].protocol_pointer`.
+
    Each entry is `{ doc: <relative path>, label: <short one-line description ≤80 chars> }`
    and renders into the AGENT_GUIDE **project routing block** as a read-pointer —
    **path + label only, never classification triggers** (`path_globs`/`content_keywords`
@@ -223,7 +232,9 @@ toggle's detail entirely when it stays off.
   default and get a single confirm. Only offer pinning to a fixed `claude`/`codex` if the
   user explicitly wants one, and explain the cost: a pinned value lives in the shared
   committed profile (a local profile cannot override it), so changing which host a
-  developer runs from later means an L2-gated edit to `project-profile.yaml`. If the project
+  developer runs from later means an L2-gated edit to `project-profile.yaml`.
+
+  If the project
   is double-host, connect this to the `cross_model.policy` turn right after — a double-host
   project should also set `options.cross_model: true` so Phase 05 calls the runtime opposite
   the active host.
@@ -256,8 +267,9 @@ toggle's detail entirely when it stays off.
     - peer `claude` (codex-host): `low | medium | high | xhigh | max`
     Ask the user for `cross_model.reviewer.host` and `.model`. The `host` says which peer
     the model was chosen for — model ids belong to one runtime — and the reviewer itself is
-    resolved at run time by excluding the host that is actually executing. If the resolved
-    peer differs from this `host`, SAGE skips the model and uses the peer CLI default. Show
+    resolved at run time by excluding the host that is actually executing.
+
+    If the resolved peer differs from this `host`, SAGE skips the model and uses the peer CLI default. Show
     that host's `sage models` output first. If the reviewer block is omitted, explain that
     SAGE uses the peer CLI default model.
 - **`options.obsidian` / `knowledge_capture`** — shared automation flags and note
@@ -277,7 +289,9 @@ toggle's detail entirely when it stays off.
   skill and `sage-profile-modify` never diverge: loop on/off → if on, author
   `lenses` / `max_iterations` / `budget_tokens` / `refuters` / `dry_rounds` /
   `severity_block` / `cross_model` (reuse the `options.cross_model` value already
-  settled above — do not re-ask). Each value gets its one-line meaning, per that set.
+  settled above — do not re-ask).
+
+  Each value gets its one-line meaning, per that set.
   Also surface that set's **token-cost note** (each lens = one reviewer subagent per round;
   `refuters` = reviewers per round batched over findings; cross_model adds a peer) so the
   user sets `lenses`/`refuters` knowing the subagent/token impact.
@@ -286,7 +300,9 @@ toggle's detail entirely when it stays off.
     `enabled: true` and optionally `minimum_completed_rounds` (engine floor 1). State the gate
     consequence: the approval stays `APPROVED` but carries
     `Review-Assurance: REDUCED_BY_USER_AUTHORIZATION` so a later reader and the CI authority
-    can tell it apart. Say plainly that the authorization reason, approver and confirmation
+    can tell it apart.
+
+    Say plainly that the authorization reason, approver and confirmation
     token always come from the user at close time and are never inferred by a skill.
   - **Vault outputs (conditional)**: only when the loop is **on AND
     `knowledge_capture.vault_path` is set**, ask the one vault turn from the shared set —
@@ -304,7 +320,9 @@ toggle's detail entirely when it stays off.
     `sage fast-cycle convert` may switch a cycle already past Phase 00 to the Fast contract.
     State the gate consequence: the run can reach Fast review minimums without a composite
     plan, so the audit record — not a document — becomes the only evidence of how it entered
-    Fast. The conversion writes no document, and its confirmation token, reason and approver
+    Fast.
+
+    The conversion writes no document, and its confirmation token, reason and approver
     always come from the user at conversion time and are never inferred by a skill.
   If effective vault capability/path is configured, ask in the vault-output turn
   whether `knowledge_capture.fast_cycle_dashboard` should be enabled. This is a
@@ -319,16 +337,17 @@ toggle's detail entirely when it stays off.
 - **Feedback (`feedback.*`)** — raise as its own toggle, default `enabled: false`. Explain
   in one line: when on, developers can leave `sage-feedback ::` markers in completed-cycle
   code for `/sage-feedback` to resolve later; `!sage-feedback ::` markers additionally block
-  starting new implementation over them. If enabled, confirm three values in the same turn:
-  `record` (default `false` — leave off for chat-only responses with no audit trail, or turn
-  on to persist every resolution), `block_release` (CI blocks a release on unresolved blocking
-  markers when it calls `sage feedback --release-gate`), and — **only if `record` is
-  true** — `record_target` (`auto` — a vault note only if `knowledge_capture.vault_path` is
-  set, `sage` — audit log only, `vault` — vault note required). `record_target` never writes
-  anything by itself: `.sage/feedback.jsonl` is written only when `record: true`, and
-  `record_target` then decides only whether a human-readable vault note is written in
-  addition. Do not present `record_target` as controlling whether the audit log itself is
-  written.
+  starting new implementation over them.
+
+  If enabled, confirm these values in the same turn.
+
+  | Setting | What to ask |
+  | --- | --- |
+  | `record` | Default `false`. Leave it off for chat-only responses with no audit log. Turn it on to save every resolution to `.sage/feedback.jsonl`. |
+  | `block_release` | Whether unresolved blocking markers block a release when CI runs `sage feedback --release-gate`. |
+  | `record_target` | Ask only when `record: true`. `auto` writes a vault note if `knowledge_capture.vault_path` is set. `sage` keeps only the audit log. `vault` requires a vault note. |
+
+  `record` controls the audit log. `record_target` controls whether to write a human-readable note as well.
 - **`options.codegraph` / `codegraph`** — toggle and MCP name.
 
 MCP servers themselves are governed as the `mcp` asset kind
@@ -347,7 +366,9 @@ If active hooks reject in-session tools because the shared YAML/compiled JSON pa
 differs or a physical render is pending, hand off the commands below to a **terminal
 outside the guarded AI session**, in this project root. Compile JSON first, sync
 routing next, then validate and run `sage doctor`. Use the already installed host
-target (`codex` for Codex-only, `both` for cross-model). Earlier Auto approval cannot
+target (`codex` for Codex-only, `both` for cross-model).
+
+Earlier Auto approval cannot
 make a blocked Bash tool perform this recovery. Keep guards enabled, leave generated
 JSON untouched, and resume after the next boundary validates the repaired state.
 Otherwise the approved Auto/Manual choice applies.

@@ -414,6 +414,7 @@ project-hook contract/runtime, generate plan/transaction으로 분리해 책임�
 건너뛰고, `--id` 없는 전체 generate도 authored project hook을 strict parser로 검증하며, install/generate의
 manifest 직렬화는 재귀 key 정렬로 통일했다. compiled profile `0600`, project hook profile 필수,
 `event.changes`/snapshot 구조를 release-facing 문서에 명시했다.
+
 재검증 후 production 호출이 없는 구 `_stamp_manifest` 비정렬 writer도 제거하고, 해당 테스트를 실제
 `gen.run()` transaction 경로의 version stamp와 manifest write failure 검증으로 이전했다.
 

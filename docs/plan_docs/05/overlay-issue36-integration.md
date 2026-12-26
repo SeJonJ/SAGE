@@ -64,7 +64,9 @@ correctness 원문의 unexplored3개는 source/CI 직접 조회·실제OOM/Windo
 
 사용자가 승인한 누적 신규IO한도1,800,000을 유지했으나 실제합계 **1,953,432**, 초과 **153,432**다. 기존사용1,511,409를 계승했고 이번통합추가442,023을 지웠거나 초기화하지 않았다. Claude호출전1,738,141에서 해당호출215,291이 추가됐다. cache read와 root/구현/QA의 원장밖미측정사용량은 별도이며0이 아니다.
 
-진행자가 CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192와 --max-turns1을 전체호출비용의 통제수단으로 잘못 판단했다. 실제CLI는 max_output_tokens 오류 뒤 내부호출을 반복했고 num_turns4/aggregate input8+cache_creation182,515+output32,768을 기록했다. 최종exit1/is_error=true/api_error=max_output_tokens로 검토가 실패했다. 반복을 비활성화하거나 최악재시도비용을 확보하지 못한 진행자의 비용통제 실패다. 제품 개발범위가 늘어서 생긴 비용으로 설명하지 않는다. 추가 peer/reviewer/refuter 호출·counter reset·상한 증액·면제·자동승인은 하지 않았다.
+진행자가 CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192와 --max-turns1을 전체호출비용의 통제수단으로 잘못 판단했다. 실제CLI는 max_output_tokens 오류 뒤 내부호출을 반복했고 num_turns4/aggregate input8+cache_creation182,515+output32,768을 기록했다. 최종exit1/is_error=true/api_error=max_output_tokens로 검토가 실패했다. 반복을 비활성화하거나 최악재시도비용을 확보하지 못한 진행자의 비용통제 실패다.
+
+제품 개발범위가 늘어서 생긴 비용으로 설명하지 않는다. 추가 peer/reviewer/refuter 호출·counter reset·상한 증액·면제·자동승인은 하지 않았다.
 
 ## 수행한 검토와 자료 보완
 
@@ -113,11 +115,15 @@ PEER-01은 두 반박자 모두 유효하다고 판단했다. 사용자 Python �
 
 수정 커밋6f6c992의 로컬 layout54/upgrade92와 fresh isolated wheel consumer는PASS였다. 최초 global Python 실행의 validator_unavailable 실패는 동일5523148 baseline에서도 재현되었고, 기존 검증 venv에서는 통과했다. 환경 실패를 제품 수정으로 해결한 것으로 기록하지 않는다.
 
-다만6f6c992의 CI42657175958은 Python3.12에서 새 테스트1건이 실패했다. Claude R5-PEER-01이 지적한 대로 unary+3000이 모든 인터프리터에서 오류라는 가정이 잘못됐다. 3.10/3.11에서는 실제 RecursionError였지만3.12에서는 유효 코드로 컴파일되어 upgrade가 정상 성공했다. 제품의 예외 처리는 변경하지 않고 테스트만 public CLI main에 두 컴파일 예외를 직접 주입하는 방식으로 바꿨다. 두 경우 모두 관리·사용자 파일 불변과 정확히1개의 blocked 보고서를 검증한다. 수정 후 로컬 layout54 PASS. 실제 깊은 식 재현과 최초 CI 실패는 별도 원자료로 보존한다. 실제 OOM은 실행하지 않았다.
+다만6f6c992의 CI42657175958은 Python3.12에서 새 테스트1건이 실패했다. Claude R5-PEER-01이 지적한 대로 unary+3000이 모든 인터프리터에서 오류라는 가정이 잘못됐다. 3.10/3.11에서는 실제 RecursionError였지만3.12에서는 유효 코드로 컴파일되어 upgrade가 정상 성공했다. 제품의 예외 처리는 변경하지 않고 테스트만 public CLI main에 두 컴파일 예외를 직접 주입하는 방식으로 바꿨다.
+
+두 경우 모두 관리·사용자 파일 불변과 정확히1개의 blocked 보고서를 검증한다. 수정 후 로컬 layout54 PASS. 실제 깊은 식 재현과 최초 CI 실패는 별도 원자료로 보존한다. 실제 OOM은 실행하지 않았다.
 
 R2A는 Claude와 Codex4관점의 부분 FIND만 있고 최종 반박·라운드 승인은 없다. 테스트 수정으로 이전 후보 보고서를 최종 후보 승인에 옮기지 않는다. 후속 후보는 모든5관점·Claude가 변경 테스트를 재확인하고 반박자2명이 판단해야 한다. 기존 completed cycle4/5 및 모든 비용을 유지한다. 현재 I6/Final Status는BLOCKED다. Phase06·main merge·release는 실행하지 않는다.
 
-원자료: sibling overlay-review-resume-20261110의 reset-authorization.json, calls/*/{metadata.json,parsed.json,stdout}, round1-adjudication.json, budget-checkpoint-298238.json, r2a-qa-rework.json, rework-*-green.log, r2-ci-python312.log, r2-consumer-integrity/report.json. 호출별 source/prompt/report hash·실제 model/session·캐시와 신규IO를 보존한다. TLS0비용 실패와 peer 의견이 섞여 폐기한 concurrency26,891토큰도 남겼다. 원문CLEAR에 finding이 있으면 승인으로 취급하지 않았다. 원래 stash/ref와 #36 원본은 유지한다.
+원자료: sibling overlay-review-resume-20261110의 reset-authorization.json, calls/*/{metadata.json,parsed.json,stdout}, round1-adjudication.json, budget-checkpoint-298238.json, r2a-qa-rework.json, rework-*-green.log, r2-ci-python312.log, r2-consumer-integrity/report.json.
+
+호출별 source/prompt/report hash·실제 model/session·캐시와 신규IO를 보존한다. TLS0비용 실패와 peer 의견이 섞여 폐기한 concurrency26,891토큰도 남겼다. 원문CLEAR에 finding이 있으면 승인으로 취급하지 않았다. 원래 stash/ref와 #36 원본은 유지한다.
 
 
 ## 2026-11-10 운영 상한 조정 승인

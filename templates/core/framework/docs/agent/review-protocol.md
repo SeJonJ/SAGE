@@ -13,19 +13,24 @@ L3 changes require an independent review before they are considered done.
      `cross_model.reviewer.model` is configured, `sage cross-check` passes it explicitly
      to the peer CLI; otherwise the peer CLI default remains in effect.
    The peer runtime is whichever installed host is not the one currently executing —
-   resolved from the process environment, never from a shared `both` state. A pinned
-   `runtime.active_host` that disagrees with the running process is reported and ignored, so a
+   resolved from the process environment, never from a shared `both` state.
+
+   A pinned `runtime.active_host` that disagrees with the running process is reported and ignored, so a
    host can never review its own work; when the running host cannot be determined, the profile
    value is the fallback. The same-runtime command must match the running host and must emit
    process/host/model/mode/status evidence. By default, a missing CLI, timeout,
    nonzero exit, or unparseable output leaves the review incomplete: BLOCKED, or
-   PARTIAL when findings were preserved. A human may explicitly choose
+   PARTIAL when findings were preserved.
+
+   A human may explicitly choose
    `sage cross-check --packet-file <packet> --on-peer-failure same-runtime` for
    this invocation. Unless policy is `required`, only `timeout`, `usage_limit`,
    `exit_nonzero`, and `startup_failed` permit a fallback; a missing CLI,
    rejected control flags, or unparseable output do not. Each invocation attempts
    the peer first, then at most one fresh host process with timeout
-   `max(1, timeout // 2)` seconds. No per-round retry counter is enforced.
+   `max(1, timeout // 2)` seconds.
+
+   No per-round retry counter is enforced.
    A successful fallback is COMPLETE_DEGRADED with actual mode same_runtime
    (same_runtime_degraded if controls were violated). A failed fallback ends with
    PARTIAL if the fallback preserved partial findings, otherwise BLOCKED; any
@@ -41,7 +46,9 @@ Keep a small table with target, relative source path, observed SHA-256, and deli
 (`host`, `worker`, or `reviewer packet`). Use actual `overlay-local` responses and
 `SAGE_LOCAL_OVERLAY_REF` lines emitted by the review CLI. Only delivered guidance counts;
 other files scanned for validation are not active. Deduplicate the same path/hash, but
-record both hashes if the file changed between calls. Never rescan current files to invent
+record both hashes if the file changed between calls.
+
+Never rescan current files to invent
 past usage. Record `none` only when absence of personal usage was confirmed; if references were
 lost, record `UNRECORDED`. Do not put personal bodies, secrets, or user absolute paths in
 shared Phase 05 documents. This is an agent-authored observation, not a new gate, approval
@@ -134,72 +141,106 @@ across every run of the cycle — default L3 5 · L2 3):
    fresh findings in one batched pass (not one refuter per finding — that fanned out to
    refuters×findings subagents and re-read each file per finding). A finding is dropped only
    when refuting votes `> refuters/2` (strict majority, tallied per finding); a tie survives,
-   so with `refuters: 2` one refuter cannot drop a finding alone. Refuters bias to "refuted when
+   so with `refuters: 2` one refuter cannot drop a finding alone.
+
+   Refuters bias to "refuted when
    uncertain", so weak findings drop; a wrongly-dropped real issue is caught by the human
    BLOCKED path. A P0/P1 raised only by the cross-model peer is not dropped by host refuters
    alone — the dispute goes into the next round's packet for the peer to re-check.
 3. **TRIAGE** — surviving findings are classified `within_design` vs `architecture_change`.
    An `architecture_change` at L3 stops the loop and escalates to a human (never auto-reworked).
-4. **TERMINATION** (`sage review-loop next`, fixed priority): architecture escalation →
-   BLOCKED(BLOCKED_ARCH); token budget hit → BLOCKED(BUDGET_TOK); run iteration cap hit →
-   APPROVED(CONVERGED) if no survivors, else BLOCKED(BUDGET_ITER); cycle round cap hit →
-   APPROVED(CONVERGED) if no survivors, else **ASK(CYCLE_CAP)**; no survivors →
-   APPROVED(CONVERGED); otherwise continue. `dry_rounds` consecutive empty rounds remain a valid
-   APPROVED(DRY) close. At `ASK` no round may be recorded until the user decides: continue
-   (`decide --cycle continue --extend N`, recorded in the audit), approve the residual
-   (user-authorized early completion, also allowed at BUDGET_ITER) or stop (BLOCKED(CYCLE_CAP)).
-   Each round's findings are recorded as a sidecar (`round --findings-file`, schema
+4. **TERMINATION.** Follow `sage review-loop next` in the priority below.
+
+   | Condition | Outcome |
+   | --- | --- |
+   | Architecture escalation | `BLOCKED(BLOCKED_ARCH)` |
+   | Token budget reached | `BLOCKED(BUDGET_TOK)` |
+   | Critical P2 decision is due | `ASK(CRITICAL_P2)` |
+   | Run iteration cap reached | Use the approval reason from `next` if converged. Otherwise, `BLOCKED(BUDGET_ITER)`. |
+   | Cycle round cap reached before effective convergence | `ASK(CYCLE_CAP)` |
+   | Effective convergence | `APPROVED(CONVERGED)` or `APPROVED(CONVERGED_RESIDUAL)` as returned by `next` |
+   | Otherwise | Continue |
+
+   Effective convergence includes the minimum round count for Fast. Policy 2 uses the approval reason
+   returned by `next`. Close paths that support `DRY` also check the configured count of consecutive
+   rounds with zero new findings.
+
+   At `ASK(CYCLE_CAP)`, pause new rounds. The user can extend the cap
+   (`decide --cycle continue --extend N`), authorize early completion if eligible, or stop
+   (`BLOCKED(CYCLE_CAP)`). At `ASK(CRITICAL_P2)`, follow the per-finding decision procedure below.
+
+   **Round evidence.** Each round's findings are recorded as a sidecar (`round --findings-file`, schema
    `sage.review-round/1`, kept under `.sage/review-rounds/`); the audit stores its sha256, the
-   derived counts and receipt, and the working-tree delta since the previous round. Pass
-   `--lens-receipts` for the configured lenses actually completed; missing coverage cannot
+   derived counts and receipt, and the working-tree delta since the previous round.
+
+   Pass `--lens-receipts` for the configured lenses actually completed; missing coverage cannot
    establish policy-2 confirmation.
+
    **Blocking convergence** (`converge_on: blocking`, opt-in, read from the run's open
    snapshot): Critical P2 is never auto-fixed. New blocking CLI runs pin internal policy 2:
    continue P0/P1 and other automatic-rework blockers without a Critical user-response gate.
-   After a complete round with those blockers zero and only Critical pending, perform one
+
+   If a complete round clears those blockers and active Critical P2 findings remain, perform one
    complete confirmation round. New P0/P1/other blockers return to rework; new Critical joins
    the final list without restarting confirmation. Dedup is only for new discovery: explicitly
    carry/review every active Critical's five-field origin in `critical_review`; missing/empty/
    counts-only coverage cannot delete it. `critical_inventory.active` and this round's `terminal`
    transitions preserve history; refutation/reclassification require evidenced strict majorities.
+
    Partial lenses, timeout, unexplored or pending refutation are not confirmation. Preserve Fast
    minimums and caps. Before confirmation, cap/budget exits report a partial inventory and
    unverified areas; BLOCKED BUDGET_ITER/CYCLE_CAP remains possible, without automatic extension.
    Only then **ASK(CRITICAL_P2)** with the final snapshot, origin, claim/category/location/impact/
-   fix scope, first/follow-up review and terminal history. Keep the run open and not APPROVED.
+   fix scope, first/follow-up review and terminal history.
+
+   **Final user decisions.** Keep the run open and withhold approval.
    Record actual per-item answers using `decide --finding <id>
    --claim <claimprefix>@<finalroundhashprefix> --fix|--accept` (displayed 12@12; round prefix
    minimum 12). Partial answers keep remaining items at ASK and prohibit another round/approval.
    `fix` needs independent closure verification; `accept` applies only to the same origin/claim/
-   impact and preserves user words/decision round across runs. Changed impact needs new judgment.
-   Only carried Critical in policy-2 blocking without all-P2 severity blocking may use
+   impact and preserves user words/decision round across runs.
+
+   Changed impact needs new judgment.
+
+   **Verified repair.** Only carried Critical in policy-2 blocking without all-P2 severity blocking may use
    `status: fixed`: exact origin/claim/impact and recorded user fix authority, plus `critical_review.resolution`
    with nonempty actual-change `change` and `verification` votes (`refuter`, unique; `verdict:
-   verified|unverified|uncertain`; nonempty `reason`). Verified votes must be a strict majority
+   verified|unverified|uncertain`; nonempty `reason`).
+
+   Verified votes must be a strict majority
    of max(configured refuters, received unique verifiers), with that item's `refute_pending: false`. Preserve
    terminal `fixed`, resolution/evidence and original decision; repaired is not `refuted` and
    REFUTE votes do not stand in for verification. Incidental-repair claims without exact fix
-   authority remain active for final user judgment. General/legacy behavior is unchanged; generic
+   authority remain active for final user judgment.
+
+   General/legacy behavior is unchanged; generic
    counts conservatively retain fixed until v2 validation. Audit-only close consumers recheck
    the common verdict on the prefix immediately before close; an APPROVED label/hash chain
    alone cannot bypass blockers.
    Legacy version-absent runs keep immediate ASK/plain claim prefixes (8+); never rewrite audits.
-   No new public option/command. `all` and all-P2 blocking retain existing behavior. Compaction
-   resumes the common `loop_verdict`, without duplicate runs or invented authority.
+   No new public option/command. `all` and all-P2 blocking retain existing behavior.
+
+   **Compaction and convergence.** Compaction resumes the common `loop_verdict`, without duplicate runs or invented authority.
    "Converged" becomes: blocking findings
    (P0/P1 and other severity_block survivors + undecided or fix-decided critical P2) = 0, no pending refutation,
-   no unexplored lens, and a sidecar receipt. With survivors left that is
+   no unexplored lens, and a sidecar receipt.
+
+   With survivors left that is
    APPROVED(**CONVERGED_RESIDUAL**), recorded as reduced assurance `REDUCED_BY_POLICY`; Phase 05
    and 06 carry the same four markers as an early completion, with that value. A loop bound to a
    Fast run keeps going until the Fast minimum rounds even when it converged earlier.
 5. **REWORK + re-validate** — exclude Critical without the user's exact recorded `fix`
    authorization. The remaining `within_design` survivors are reworked within the approved
    design; executed checks in `verify-changes.sh` and `sage validate` must PASS before
-   the next round. Command or validation failure retains the existing retry rule. Under
+   the next round. Command or validation failure retains the existing retry rule.
+
+   Under
    blocking convergence a non-blocking survivor is fixed only locally (no new state, lock,
    marker, protocol or background process) and otherwise stays residual; a blocking finding
    whose fix needs such a mechanism is `architecture_change`. A rework lists what it closes
-   (`closes`) and the next round records whether each closed (`closure`). Pre-existing defects
+   (`closes`) and the next round records whether each closed (`closure`).
+
+   Pre-existing defects
    (`preexisting`, `exposure`) are dropped as `out_of_scope_preexisting` into the ledger unless
    this change touched them or changed their reach — a P0/P1/critical one stays when it did.
    If rework changes acceptance coverage, update Phase 03 and Phase 04 before
@@ -215,7 +256,9 @@ Determinism boundary: the loop *body* (find/refute/rework) is judgement and runs
 host runtime. SAGE owns the deterministic gates only — round counters, budget, termination,
 and the append-only audit trail (`.sage/loop_audit.jsonl`, recorded via `sage review-loop`).
 The hard backstop is unchanged: the report←approve hook blocks Phase 06 until Phase 05
-records `APPROVED`. The loop never relaxes that gate; it adds audited find→refute→rework
+records `APPROVED`.
+
+The loop never relaxes that gate; it adds audited find→refute→rework
 rounds in front of it. Configuration values live only in `profile.pdca.review_loop`
 (validated fail-closed by `sage doctor`/`sage validate`).
 
@@ -223,7 +266,9 @@ When `profile.verification.acceptance.enabled` is true, the report gate warns fo
 blocks for L3/unknown if Phase 04 lacks evidence or has unresolved required statuses.
 Only an explicit `sage acceptance-waiver` grant for the exact L3 cycle and required ID
 can turn `NOT TESTED` into a residual warning. Use the declared Cycle-Stem, including Korean
-names, and the required ID from Phase 01. In a Fast composite, use the embedded Phase 01
+names, and the required ID from Phase 01.
+
+In a Fast composite, use the embedded Phase 01
 matrix. This gate reads recorded status and audit
 markers; it does not infer product quality or user identity by itself.
 

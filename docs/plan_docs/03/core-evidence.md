@@ -45,8 +45,12 @@ hook spec은 양 host PreToolUse matcher `*`, 공통 입력검사 후 기존 wri
 
 DOC-R1-01의 한영 architecture/troubleshooting 4개 문서에서 낡은 Phase04 미검증 표현을 제거하고 관측한 Claude2.1.318/Codex0.166.0의 유한 검증과 미실행 범위를 구분했다. 영어 source hash를 한국어 전체 bytes와 정렬했다.
 
-C4-P-03: sage-profile-modify는 YAML 직접 편집과 derived JSON 생성을 구분하고, 외부 generate(기존 설치 host target 유지) → 필요한 routing sync → validate/doctor → 다음 경계 검증 순서로 정리했다. sage-asset-override는 physical worker/routing 변경의 외부 sync와 유효한 root context-only/personal 입력의 비물리 경로를 구분했다. sage-init와 공용 bootstrap-authoring은 활성 hook이 도구를 차단할 때 Auto 승인으로 우회할 수 없다는 외부 복구 조건을 명시했다. 세 spec/render와 공유 참조만 변경했다.
+C4-P-03: sage-profile-modify는 YAML 직접 편집과 derived JSON 생성을 구분하고, 외부 generate(기존 설치 host target 유지) → 필요한 routing sync → validate/doctor → 다음 경계 검증 순서로 정리했다. sage-asset-override는 physical worker/routing 변경의 외부 sync와 유효한 root context-only/personal 입력의 비물리 경로를 구분했다.
 
-별도 tool-less 모델 세션의 입력·응답·SHA·usage는 B/supplement-r1/authoring-* 및 authoring-procedure-assessment.json에 보존했다. profile baseline은 generate 금지 때문에 JSON 복구 명령을 빠뜨렸고 수정 후 정확한 순서를 제시했다. override baseline은 context-only 예외를 판별하지 못했고 수정 후 구분했다. init baseline은 외부 복구를 이미 추론했으므로 행동 RED라고 주장하지 않는다. 기존 Auto 문구와 실제 활성 hook 차단의 통합 충돌을 명시적으로 정렬했으며 후속 응답은 이를 따른다. 초기 qa(차단 대상) 시나리오는 유효 worker 근거에서 제외하고 비용만 보존했다. 단일 표본을 모든 미래 모델 준수 보장으로 확대하지 않는다. 독립 코드 리뷰를 대체하지 않는다.
+sage-init와 공용 bootstrap-authoring은 활성 hook이 도구를 차단할 때 Auto 승인으로 우회할 수 없다는 외부 복구 조건을 명시했다. 세 spec/render와 공유 참조만 변경했다.
+
+별도 tool-less 모델 세션의 입력·응답·SHA·usage는 B/supplement-r1/authoring-* 및 authoring-procedure-assessment.json에 보존했다. profile baseline은 generate 금지 때문에 JSON 복구 명령을 빠뜨렸고 수정 후 정확한 순서를 제시했다. override baseline은 context-only 예외를 판별하지 못했고 수정 후 구분했다. init baseline은 외부 복구를 이미 추론했으므로 행동 RED라고 주장하지 않는다.
+
+기존 Auto 문구와 실제 활성 hook 차단의 통합 충돌을 명시적으로 정렬했으며 후속 응답은 이를 따른다. 초기 qa(차단 대상) 시나리오는 유효 worker 근거에서 제외하고 비용만 보존했다. 단일 표본을 모든 미래 모델 준수 보장으로 확대하지 않는다. 독립 코드 리뷰를 대체하지 않는다.
 
 검증: skill interview coverage 17 PASS, bilingual documentation 18 PASS, git diff --check exit0. 커밋·푸시·실사용 설치는 하지 않았다.

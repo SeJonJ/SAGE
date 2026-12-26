@@ -135,6 +135,8 @@ MacBook Pro에서 `DEVELOPMENT-HANDOFF.md`가 지정한 Python3.11·TMPDIR로 �
 
 ## 현재 추가 검증 — 2026-11-29
 
-Windows11의Python3.10/3.11/3.12 선별 검증 완료: 신규Critical258 PASS/skip0, 최종유효1353cases(1346PASS/7skip). 시험준비2곳만YAML경로직렬화·LFbyte작성으로보완했고제품runtime/CORE/정책은source6와동일하다. source7제품24 SHA fac12a6462a03ffefa2c20a712c644f2545e0d23d33b9bbec14bbb300608ddaf, wheel7SHA d11140e7833fe5cd95d6204646119546e37ad61bda072db026fe8d8d8e7a9e94. Mac영향100/Windows영향300/설치후보검증·추가독립검토PASS. 상세는동일stem04/06의11월29일부록·형제evidence/windows-20261129-001017/report.md를따른다.
+Windows11의Python3.10/3.11/3.12 선별 검증 완료: 신규Critical258 PASS/skip0, 최종유효1353cases(1346PASS/7skip). 시험준비2곳만YAML경로직렬화·LFbyte작성으로보완했고제품runtime/CORE/정책은source6와동일하다. source7제품24 SHA fac12a6462a03ffefa2c20a712c644f2545e0d23d33b9bbec14bbb300608ddaf, wheel7SHA d11140e7833fe5cd95d6204646119546e37ad61bda072db026fe8d8d8e7a9e94.
+
+Mac영향100/Windows영향300/설치후보검증·추가독립검토PASS. 상세는동일stem04/06의11월29일부록·형제evidence/windows-20261129-001017/report.md를따른다.
 
 상단source6/WindowsNOT_TESTED는11월28일완료당시기록이다. 최신미커밋인수후보는source7이며기존candidate.patch는역사로두고 candidate-with-windows.patch 및 windows-final-delivery.json을사용한다. 전체Windows회귀·실모델/hostcompaction·GitHubCI/통합/릴리즈/사용자전역설치는여전히미실행이다.

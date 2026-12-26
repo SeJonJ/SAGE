@@ -37,7 +37,9 @@ M1: 전달 오류를 일반 도구 권한과 분리했다. 회복 가능한 오�
 
 최종 전체 `full-final.log`:115개 스크립트·4,163 Ran(15skip 포함)·failure/error0·exit0. 관련 신규8테스트와 기존 runtime/collector71도 통과했다. 설치145·doctor52·문서18·인벤토리15의 보완 실행은 최종 전체에 포함되므로 따로 더해 고유 PASS 수를 만들지 않는다.
 
-`consumer-complete/report.json`:fresh wheel bundle/RECORD·격리 설치·정상 검증·고의 변조 검출 PASS, engine sentinel 불변. wheel SHA256 `b6d411b9b439ca28ec9341836e9bf8ea7f138959a62178f7adb5ba15ce492662`. 최종 source snapshot과 현재 제품/test347경로의 bytes 일치 확인. `protocol-complete/report.json`:설치 CLI/hook33사례 PASS(앱 모델 세션 아님). macOS platform smoke10/0. Python3.10 문법247파일 오류0은 native3.10 실행이 아니다.
+`consumer-complete/report.json`:fresh wheel bundle/RECORD·격리 설치·정상 검증·고의 변조 검출 PASS, engine sentinel 불변. wheel SHA256 `b6d411b9b439ca28ec9341836e9bf8ea7f138959a62178f7adb5ba15ce492662`.
+
+최종 source snapshot과 현재 제품/test347경로의 bytes 일치 확인. `protocol-complete/report.json`:설치 CLI/hook33사례 PASS(앱 모델 세션 아님). macOS platform smoke10/0. Python3.10 문법247파일 오류0은 native3.10 실행이 아니다.
 
 04 분석·보고를 마치며 멈춘다. C2 실제 모델·C6 Windows는 미실행이다. 로컬 성공을 원격 CI·독립 승인·릴리즈 가능으로 올리지 않는다.05/06 미착수, 새 이슈·커밋·푸시·PR·머지·태그·배포·전역 설치 없음. 사용자에게 이 결과와 남은 검증을 보고한 뒤 새 지시를 기다린다.
 

@@ -112,7 +112,9 @@ Claude는 실제 claude-opus-5-5, 단일 upstream 요청·1턴·완전한 usage 
 
 ## 리뷰·사용량 초기화 후 새1라운드 (2026-11-12)
 
-사용자가 “리뷰 초기화하고 1라운드부터 다시 시작해”, 이어 “사용량도 초기화하고, 1라운드부터 시작해”라고 지시했다. 기존850,390 신규IO와 원문/지적은 이전 외부 run에 보존하고 새 run의 집계는0, 상한은 직전과 같은400,000 신규IO로 적용한다. 기존 검토·반박 결과는 새 라운드 완료 수에 포함하지 않는다. 제품 source는 동일하며 reset을 수리나 승인으로 간주하지 않는다. fresh Codex5관점/Claude peer/반박2명을 다시 진행한다. 새 근거 경로: `/Users/sejon/project/sage_project_worktree/overlay-recovery-phase05-reset-20261112-r1`. C2/C6 미검증과 기존 미수리 지적이 있어 Final Status는BLOCKED를 유지한다.
+사용자가 “리뷰 초기화하고 1라운드부터 다시 시작해”, 이어 “사용량도 초기화하고, 1라운드부터 시작해”라고 지시했다. 기존850,390 신규IO와 원문/지적은 이전 외부 run에 보존하고 새 run의 집계는0, 상한은 직전과 같은400,000 신규IO로 적용한다. 기존 검토·반박 결과는 새 라운드 완료 수에 포함하지 않는다. 제품 source는 동일하며 reset을 수리나 승인으로 간주하지 않는다. fresh Codex5관점/Claude peer/반박2명을 다시 진행한다.
+
+새 근거 경로: `/Users/sejon/project/sage_project_worktree/overlay-recovery-phase05-reset-20261112-r1`. C2/C6 미검증과 기존 미수리 지적이 있어 Final Status는BLOCKED를 유지한다.
 
 
 ## 리뷰·사용량 초기화 후 새1라운드 완료 (2026-11-12)
@@ -177,7 +179,9 @@ G4 추가 fixture는 실제 frozen 코드의 hook entry를 실행하면서 manif
 
 ## 리뷰 방식 변경·03 재작업 연결 (2026-11-13)
 
-사용자: “cross-review 말고 same-review 로 진행해”. 이후 재검토는 fresh Codex clean-context same-runtime으로 한다. 의도적 방식 선택이며 degraded fallback으로 표기하지 않는다. 5관점/반박2명과 독립 peer를 보존하되 peer runtime도 Codex로 대체한다. 기존 raw model/session/result는 실제 cross-model 이력으로 그대로 보존한다. 현재 새 source 리뷰 actual은NOT_RUN이다.03 필수5묶음 보완→04 재검증→05 변경 source 검토 순으로 연결한다. 기존 리뷰 원장399,074/400,000·잔액926은 유지하며 추가 호출/비용 초기화/증액은 하지 않는다. Final Status는BLOCKED를 유지한다.
+사용자: “cross-review 말고 same-review 로 진행해”. 이후 재검토는 fresh Codex clean-context same-runtime으로 한다. 의도적 방식 선택이며 degraded fallback으로 표기하지 않는다. 5관점/반박2명과 독립 peer를 보존하되 peer runtime도 Codex로 대체한다. 기존 raw model/session/result는 실제 cross-model 이력으로 그대로 보존한다.
+
+현재 새 source 리뷰 actual은NOT_RUN이다.03 필수5묶음 보완→04 재검증→05 변경 source 검토 순으로 연결한다. 기존 리뷰 원장399,074/400,000·잔액926은 유지하며 추가 호출/비용 초기화/증액은 하지 않는다. Final Status는BLOCKED를 유지한다.
 
 
 ## 필수5묶음03→04 완료·same-review 대기 (2026-11-13)
@@ -187,7 +191,9 @@ G1/G3/G5/G6/G8은 코드 보완·로컬 재검증을 마쳤다. 이는 IMPLEMENT
 
 ## same-runtime 검토 준비 subject (2026-11-13)
 
-새 subject/전체 branch patch 및 보완 delta를 고정했다. `/Users/sejon/project/sage_project_worktree/overlay-recovery-rework-20261113/same-review-ready`의 subject.json·patch.diff·rework.diff·packet.txt·review-plan.json을 따른다. 새 source와 보완 delta hash는 분리 기록한다. 기존 source의 모델 결과를 재사용하지 않고 5관점+same-runtime peer+반박2명 모두 fresh Codex로 진행하는 준비다. 범위는 필수 보완분·직접 호출부·기존 미해소 원장이다. required 미검증은 그대로다.
+새 subject/전체 branch patch 및 보완 delta를 고정했다. `/Users/sejon/project/sage_project_worktree/overlay-recovery-rework-20261113/same-review-ready`의 subject.json·patch.diff·rework.diff·packet.txt·review-plan.json을 따른다. 새 source와 보완 delta hash는 분리 기록한다.
+
+기존 source의 모델 결과를 재사용하지 않고 5관점+same-runtime peer+반박2명 모두 fresh Codex로 진행하는 준비다. 범위는 필수 보완분·직접 호출부·기존 미해소 원장이다. required 미검증은 그대로다.
 
 패킷 106690bytes·완전한 함수/메서드 38개를 준비했다. 추가 신규IO300,000을 상한으로 제안한다(예상6FIND210,000+반박2명60,000+예비30,000; 실측/수렴 보장 아님). 기존399,074/400,000을 초기화하지 않고 승인 시 누적상한700,000이 된다. 현재 추가 예산은 미승인, 추가 모델 호출0이며 승인 파일은 만들지 않았다.
 
@@ -208,7 +214,9 @@ Codex6관점/peer 및반박2명 완료. 중복6지적은 malformed/nonmapping �
 
 ## 2라운드 R1 보완·04 검증 후 same-review3 준비 (2026-11-13)
 
-공통parser는이전AST그대로보존하고unavailable mapping정규화·baseline 비객체no-claim·invalid_event상태유지를보완했다. 회귀20/기존71·전체115요약4175Ran15skip0fail/error runner0·새wheel23/설치hook잘못된입력24통과. 03→04 갱신을마쳤다. 3라운드는 G5 및소비자G6를fresh6관점/peer와반박2명으로검토한다. G1/G3/G8의명령코드는2라운드와bytes동일한근거로이어간다. 기존619,583/700,000·잔여80,417을유지하며새승인/예산초기화/증액은하지않았다. subject와delta는 `/Users/sejon/project/sage_project_worktree/overlay-recovery-rework-20261113/same-review-round3`에고정했다. C2/C6는NOT_TESTED로남는다.
+공통parser는이전AST그대로보존하고unavailable mapping정규화·baseline 비객체no-claim·invalid_event상태유지를보완했다. 회귀20/기존71·전체115요약4175Ran15skip0fail/error runner0·새wheel23/설치hook잘못된입력24통과. 03→04 갱신을마쳤다. 3라운드는 G5 및소비자G6를fresh6관점/peer와반박2명으로검토한다. G1/G3/G8의명령코드는2라운드와bytes동일한근거로이어간다.
+
+기존619,583/700,000·잔여80,417을유지하며새승인/예산초기화/증액은하지않았다. subject와delta는 `/Users/sejon/project/sage_project_worktree/overlay-recovery-rework-20261113/same-review-round3`에고정했다. C2/C6는NOT_TESTED로남는다.
 
 
 ## same-review 3라운드 부분 결과·현재 중단 상태 (2026-11-13)
@@ -250,7 +258,9 @@ Codex6관점/peer 및반박2명 완료. 중복6지적은 malformed/nonmapping �
 
 ### 이번 승인과 비용
 
-사용자 “80 만으로 조정해서 한번 더 진행해”에 따라 누적상한700,000→800,000, 기존694,235 보존·가용105,765로 재개했다. 비용/라운드 초기화는 없다. 이번4호출은 convention 문맥보충23,127, peer22,741, 반박1 25,150, 반박2 25,103으로 **96,121 신규IO**다. 각 호출의 cache read는0이며 예약에 cache 절약을 가정하지 않았다. 누적은 **790,356 / 800,000**, 잔여 **9,644**다. 활성 reset run cache read183,424는 별도다. 과거850,390은 별도 원장 보존·현cap 제외, 진행자 준비/실행 토큰은 미계량(0 아님)이다. 추가 모델 호출이나 상한 증액은 하지 않는다.
+사용자 “80 만으로 조정해서 한번 더 진행해”에 따라 누적상한700,000→800,000, 기존694,235 보존·가용105,765로 재개했다. 비용/라운드 초기화는 없다. 이번4호출은 convention 문맥보충23,127, peer22,741, 반박1 25,150, 반박2 25,103으로 **96,121 신규IO**다. 각 호출의 cache read는0이며 예약에 cache 절약을 가정하지 않았다. 누적은 **790,356 / 800,000**, 잔여 **9,644**다.
+
+활성 reset run cache read183,424는 별도다. 과거850,390은 별도 원장 보존·현cap 제외, 진행자 준비/실행 토큰은 미계량(0 아님)이다. 추가 모델 호출이나 상한 증액은 하지 않는다.
 
 ### 독립 검토 결과와 한계
 
@@ -264,11 +274,15 @@ Codex6관점/peer 및반박2명 완료. 중복6지적은 malformed/nonmapping �
 
 중요도·실질 위험·재현도3축과 최소 수정·수정 자체 위험을 판단한다. P0/P1 또는 기존결함 여부만으로 필수수정/제외하지 않는다. 낮은 중요도/위험도 또는 낮은 재현도로 미루는 항목은 근거와 재검토 조건을 남긴다. 정적 후보·모의 재현·설치hook·실제 모델/플랫폼을 구분하고 같은 원인의 증상을 중복 확대하지 않는다. 이번 완료 조건을 막는 재현·이번 변경 회귀·독립 안전 경계 실제 우회 여부로 범위 편입을 판단한다.
 
-G2 child, G4 integrity 분류, G9 transaction 입력 경쟁, 이전R5 별도목적지는 추가 실행 근거가 필요한 후보로 보존한다. G7 cleanup 요약과 G10 동시 유지보수는 낮은 실질 영향/낮은 재현 근거로 현재 자동 수정에 넣지 않는다. 기존결함이라서 제외한 것이 아니며, 사용자 잔여위험 수용을 새로 만들지 않았다. 항목별3축·최소범위·재검토 조건은 round-3-result.json의triage에 남긴다. 이전 stale-profile WARN 하위 지적 중 asset-filter 경로는 G3의 새 회귀가 WARN/strict비0·전체routing FAIL 유지까지 검증한 정확한 범위만 해소 근거로 쓴다. 다른 형태를 일괄 해소했다고 하지 않는다.
+G2 child, G4 integrity 분류, G9 transaction 입력 경쟁, 이전R5 별도목적지는 추가 실행 근거가 필요한 후보로 보존한다. G7 cleanup 요약과 G10 동시 유지보수는 낮은 실질 영향/낮은 재현 근거로 현재 자동 수정에 넣지 않는다. 기존결함이라서 제외한 것이 아니며, 사용자 잔여위험 수용을 새로 만들지 않았다. 항목별3축·최소범위·재검토 조건은 round-3-result.json의triage에 남긴다.
+
+이전 stale-profile WARN 하위 지적 중 asset-filter 경로는 G3의 새 회귀가 WARN/strict비0·전체routing FAIL 유지까지 검증한 정확한 범위만 해소 근거로 쓴다. 다른 형태를 일괄 해소했다고 하지 않는다.
 
 ### 응답 형식 오류와 원문 보존
 
-기존 잘못된 delta 응답은 무효·비용 포함 상태로 보존한다. 이번 반박1은 raw lens에 `refuter-1 across the entire candidate.`라고 전달받은 역할 줄 전체를 그대로 답했다. 실행자가 지정한 role·prompt hash·독립 session·세 고정 해시·전체 반박 배치가 일치함을 확인했다. 정해진 역할명 또는 실제 전달한 문구의 정확한 literal echo만 허용하는5개 오프라인 검사로 판별했고, 원문 lens/결론/stdout/result를 수정하지 않은 채 초기 무효 metadata를 별도 보존했다. 임의 이름이나 다른 반박 역할은 거부한다. 추가 모델 재호출 비용0이며 기존 예약·해시/사용량·독립성 통제는 유지했다. 다음 호출의 역할 표기를 명확히 하고 기존8개통제검사를 재통과했다.
+기존 잘못된 delta 응답은 무효·비용 포함 상태로 보존한다. 이번 반박1은 raw lens에 `refuter-1 across the entire candidate.`라고 전달받은 역할 줄 전체를 그대로 답했다. 실행자가 지정한 role·prompt hash·독립 session·세 고정 해시·전체 반박 배치가 일치함을 확인했다. 정해진 역할명 또는 실제 전달한 문구의 정확한 literal echo만 허용하는5개 오프라인 검사로 판별했고, 원문 lens/결론/stdout/result를 수정하지 않은 채 초기 무효 metadata를 별도 보존했다.
+
+임의 이름이나 다른 반박 역할은 거부한다. 추가 모델 재호출 비용0이며 기존 예약·해시/사용량·독립성 통제는 유지했다. 다음 호출의 역할 표기를 명확히 하고 기존8개통제검사를 재통과했다.
 
 ### 고정 대상과 근거
 
@@ -308,7 +322,9 @@ C6 Windows는 사용자 환경 준비 통보를 기다리는 NOT_TESTED다. 사�
 
 ## Windows 실제기기 검증 착수 (2026-11-14)
 
-사용자 “window 테스트 시작해줘” 지시로 Windows11실기기에접속했다. SSH세션은관리자권한이므로별도Limited작업에서일반사용자권한을검증하며시험한다. 후보wheel953e5b35660fdbd2f2b5ccdfeff989d151eee554a9ecfe2688d9c3d8b4766ab9와현재제품/시험코드가검토대상과같음을확인했다. Python3.12부터3.10/3.11,기존관련91회귀·격리wheelnative복구/host/권한/UTF8·platformsmoke를진행한다. C6실행중이며성공결과전PASS/APPROVED로쓰지않는다. 코드수정·추가리뷰호출·commit/push/merge/release·엔진자체승인없음. 근거: 노트북(macOS) `/Users/sejon/project/sage_project_worktree/overlay-recovery-windows-20261114`.
+사용자 “window 테스트 시작해줘” 지시로 Windows11실기기에접속했다. SSH세션은관리자권한이므로별도Limited작업에서일반사용자권한을검증하며시험한다. 후보wheel953e5b35660fdbd2f2b5ccdfeff989d151eee554a9ecfe2688d9c3d8b4766ab9와현재제품/시험코드가검토대상과같음을확인했다. Python3.12부터3.10/3.11,기존관련91회귀·격리wheelnative복구/host/권한/UTF8·platformsmoke를진행한다.
+
+C6실행중이며성공결과전PASS/APPROVED로쓰지않는다. 코드수정·추가리뷰호출·commit/push/merge/release·엔진자체승인없음. 근거: 노트북(macOS) `/Users/sejon/project/sage_project_worktree/overlay-recovery-windows-20261114`.
 
 
 ## Windows 실기기 검증 완료·C6 해소 (2026-11-14)

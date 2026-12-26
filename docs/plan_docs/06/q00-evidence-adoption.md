@@ -4,7 +4,9 @@ Issue: https://github.com/SeJonJ/SAGE/issues/40
 
 # Q00 원칙의 제한 적용 완료·릴리즈 인계
 
-개발·일반/Windows 대상 검증·독립 검토를 마쳤다. 사용자 지시에 따라 문서 갱신→커밋/PR→CI 확인→머지→1.3.8 릴리즈→위키 갱신을 수행한다. 이 문서는 배포 전에 작성한 개발 완료 기록이며 아직 수행하지 않은 CI·게시를 성공으로 미리 적지 않는다. 실제 결과는 [PR](https://github.com/SeJonJ/SAGE/pulls), [tag workflow](https://github.com/SeJonJ/SAGE/actions/workflows/publish.yml), [v1.3.8 Release](https://github.com/SeJonJ/SAGE/releases/tag/v1.3.8), [PyPI1.3.8](https://pypi.org/project/sage-harness/1.3.8/)와 대조한다.
+개발·일반/Windows 대상 검증·독립 검토를 마쳤다. 사용자 지시에 따라 문서 갱신→커밋/PR→CI 확인→머지→1.3.8 릴리즈→위키 갱신을 수행한다. 이 문서는 배포 전에 작성한 개발 완료 기록이며 아직 수행하지 않은 CI·게시를 성공으로 미리 적지 않는다.
+
+실제 결과는 [PR](https://github.com/SeJonJ/SAGE/pulls), [tag workflow](https://github.com/SeJonJ/SAGE/actions/workflows/publish.yml), [v1.3.8 Release](https://github.com/SeJonJ/SAGE/releases/tag/v1.3.8), [PyPI1.3.8](https://pypi.org/project/sage-harness/1.3.8/)와 대조한다.
 
 ## 적용 결과
 

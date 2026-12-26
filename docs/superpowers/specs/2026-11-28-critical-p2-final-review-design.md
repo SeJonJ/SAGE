@@ -106,7 +106,9 @@ Critical P2 외 일반 P2/P3가 있어도 비차단이면 critical-only 상태�
 - 일반 finding id의 현행 유일성 범위(해당 sidecar)를 바꾸지 않는다. Critical 이력이 있는 지적만 `critical_review` 선택 객체로 원 지적을 참조한다.
 - 논리 식별자 origin은 `(cycle_stem, origin_run_id, origin_sidecar_sha256, origin_finding_id, original_claim_sha256)`이다. 현재 finding id는 표시용 locator이며 같은 id의 다른 지적이나 다른 run의 F1과 섞이지 않는다.
 - 최초 발견에는 critical_review가 없어도 된다. 엔진이 원 사이드카 digest에서 origin을 만든다. 이월·기각·재분류·수정확인은 critical_review.origin을 반드시 제시한다. 원 claim을 바꾸면 새 지적으로 기록하고 옛 활성 지적은 해결 근거 없이 삭제하지 않는다.
-- `critical_review`는 `origin`, 선택 `classification_votes`, 상태 변경 `reason`, 수정확인의 선택 `resolution`을 담는다. resolution은 실제 변경 change와 고유 검증자의 verification 표(verified/unverified/uncertain)이며 신규 정책2의 exact fix권한을 갖춘 이월 Critical fixed에만 적용한다. classification_votes의 각 항목은 `refuter`, `verdict: critical|noncritical|uncertain`, `reason`이다. 중복 refuter는 거부한다. 결함 자체 반박은 기존 refute 표를 사용한다. 일반 finding에는 새 필드를 강제하지 않는다.
+- `critical_review`는 `origin`, 선택 `classification_votes`, 상태 변경 `reason`, 수정확인의 선택 `resolution`을 담는다. resolution은 실제 변경 change와 고유 검증자의 verification 표(verified/unverified/uncertain)이며 신규 정책2의 exact fix권한을 갖춘 이월 Critical fixed에만 적용한다.
+
+  classification_votes의 각 항목은 `refuter`, `verdict: critical|noncritical|uncertain`, `reason`이다. 중복 refuter는 거부한다. 결함 자체 반박은 기존 refute 표를 사용한다. 일반 finding에는 새 필드를 강제하지 않는다.
 - 기존 `status`, `critical`, `critical_category`, `severity`, `refute`, `refute_pending`, `disposition`으로 현재 판정을 기록한다. `closes`/`closure`를 반박·재분류 증거로 오용하지 않는다.
 - round receipt에 선택 필드 `critical_inventory`를 추가한다. 현재 활성 지적의 origin·locator·결정 참조와 이번 기각/일반화/수정확인 전이를 기록한다. 과거 terminal 항목을 매번 복제하지 않고 감사에서 복원한다. 기존 sidecar 1MiB/500건 상한은 유지한다. 기존 `critical_findings`는 그중 현재 활성 critical 집합으로 유지한다.
 - inventory의 최초 출처에 현재 audit record_hash를 넣지 않는다(자기 해시 의존 금지). 이미 존재하는 origin sidecar digest와 원 claim hash를 사용한다. 사용자 결정·confirmation 기준은 이미 기록된 round record_hash로 결속한다. iteration 번호만으로 연결하지 않는다.
@@ -131,7 +133,9 @@ Critical P2 외 일반 P2/P3가 있어도 비차단이면 critical-only 상태�
 
 ### 5.3 확인 검토 완료 영수증
 
-별도의 타이머·cursor 파일 대신 감사 round receipt에서 도출한다. `critical_confirmation` 선택 receipt는 기준 round_hash, baseline에 있던 모든 origin의 확인 결과(유지/기각/일반화/수정확인), 누락 0, refute_pending 0, unexplored 0을 담는다. baseline 이후의 완전한 확인 라운드임을 공통 순수 함수가 검산한다. 단순 sidecar 개수나 iteration 숫자로 완료를 주장하지 않는다. 후속 검토에서는 같은 cycle에서 마지막 상태가 terminal인 origin의 과거 검증 증거만 baseline 확인에 재사용한다. 재활성 active는 제외하고, 이번 coverage는 실제 이번 입력만 남겨 과거 기각을 새 검토처럼 복제하지 않는다. 현재 활성 누락 검사는 먼저 수행한다. 부분 렌즈·timeout·미결 반박은 확인 완료가 아니다.
+별도의 타이머·cursor 파일 대신 감사 round receipt에서 도출한다. `critical_confirmation` 선택 receipt는 기준 round_hash, baseline에 있던 모든 origin의 확인 결과(유지/기각/일반화/수정확인), 누락 0, refute_pending 0, unexplored 0을 담는다. baseline 이후의 완전한 확인 라운드임을 공통 순수 함수가 검산한다. 단순 sidecar 개수나 iteration 숫자로 완료를 주장하지 않는다.
+
+후속 검토에서는 같은 cycle에서 마지막 상태가 terminal인 origin의 과거 검증 증거만 baseline 확인에 재사용한다. 재활성 active는 제외하고, 이번 coverage는 실제 이번 입력만 남겨 과거 기각을 새 검토처럼 복제하지 않는다. 현재 활성 누락 검사는 먼저 수행한다. 부분 렌즈·timeout·미결 반박은 확인 완료가 아니다.
 
 ## 6. 최종 보고와 사용자 판단
 
@@ -192,7 +196,9 @@ Critical P2 외 일반 P2/P3가 있어도 비차단이면 critical-only 상태�
 | AC15 | 모든 Critical 기각·일반화 또는 명시적 수용 | 기존 승인 자격을 만족할 때만 정상/정책 잔여 승인, 05/06 보증 표기 유지 |
 | AC16 | 신규 wheel의 CLI/runtime/양 호스트 CORE | 같은 정책·문구·receipt 해석. 무승인 fix disposition 거부와 실제 호스트 무편집 행동을 구분해 검증. 사용자 전역 설치본은 미변경 |
 
-검증은 Python 제품 fixture와 CLI 왕복을 우선한다. 개발 후 관련 전체 회귀, audit-only CI/06 소비, 두 호스트 CORE 설치 후보, Python 3.10 문법/지원 런타임, KO/EN, wheel consumer를 확인한다. 실제 모델에서 critical 자동 수정 금지와 무입력 R1→R2→최종 ASK를 관측하는 bounded probe는 별도 수용 증거다. 엔진은 무승인 fix 처분·해결 주장·전이를 거부하는 계약을 소유한다. 실제 모든 코드 편집을 파일시스템 수준에서 막는 장치로 과장하지 않으며, CORE 자동 수정 금지는 실제 호스트 probe로 별도 확인한다. fixture 성공을 실모델·Windows 실기 성공으로 확대하지 않는다. Windows/실모델을 실행하지 않았으면 NOT_TESTED로 남긴다.
+검증은 Python 제품 fixture와 CLI 왕복을 우선한다. 개발 후 관련 전체 회귀, audit-only CI/06 소비, 두 호스트 CORE 설치 후보, Python 3.10 문법/지원 런타임, KO/EN, wheel consumer를 확인한다. 실제 모델에서 critical 자동 수정 금지와 무입력 R1→R2→최종 ASK를 관측하는 bounded probe는 별도 수용 증거다. 엔진은 무승인 fix 처분·해결 주장·전이를 거부하는 계약을 소유한다.
+
+실제 모든 코드 편집을 파일시스템 수준에서 막는 장치로 과장하지 않으며, CORE 자동 수정 금지는 실제 호스트 probe로 별도 확인한다. fixture 성공을 실모델·Windows 실기 성공으로 확대하지 않는다. Windows/실모델을 실행하지 않았으면 NOT_TESTED로 남긴다.
 
 ## 10. 개발 실행 단위
 
@@ -263,7 +269,9 @@ Critical P2 외 일반 P2/P3가 있어도 비차단이면 critical-only 상태�
 
 ## 16. Windows 후속 검증 — 2026-11-29
 
-[[SAGE - Phase05 Critical P2 Windows 실기 검증 결과 (26.11.29)]] 참조. Windows11 NTFS·Python3.10/3.11/3.12 선별검증을수행했고 신규Critical258 PASS/skip0, 최종유효1346PASS/7skip이다. Windows YAML경로와 LFbyte testfixture2곳만보완했으며 runtime·CORE·정책은source6와동일하다. source7/새wheel7·수정후Windows300/Mac100·독립fixture검토의결속을보존했다. 15절WindowsNOT_TESTED는11월28일당시기록이며, 이번선별범위는현재PASS다. 전체Windows회귀·실모델/hostcompaction·사용자인수·통합/배포는미실행이다.
+[[SAGE - Phase05 Critical P2 Windows 실기 검증 결과 (26.11.29)]] 참조. Windows11 NTFS·Python3.10/3.11/3.12 선별검증을수행했고 신규Critical258 PASS/skip0, 최종유효1346PASS/7skip이다. Windows YAML경로와 LFbyte testfixture2곳만보완했으며 runtime·CORE·정책은source6와동일하다. source7/새wheel7·수정후Windows300/Mac100·독립fixture검토의결속을보존했다.
+
+15절WindowsNOT_TESTED는11월28일당시기록이며, 이번선별범위는현재PASS다. 전체Windows회귀·실모델/hostcompaction·사용자인수·통합/배포는미실행이다.
 
 ## 실모델 후속 상태 — 2026-11-29
 

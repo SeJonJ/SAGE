@@ -10,13 +10,16 @@ If the current boundary supplies `SAGE_OVERLAY_UNAVAILABLE_V1` for this root/rol
 Current overlay target: `sage-plan-fast`. Before acting, use the current boundary's supplied
 schema-version-2 catalog for the actual checkout `root` and `role: root`, with a definite
 `generation`. Use only `targets["sage-plan-fast"]` references into `sources`; each source has
-`path`, `sha256`, and the exact delivered `content`. The applicable source order is:
+`path`, `sha256`, and the exact delivered `content`.
+
+The applicable source order is:
 `skills/sage-plan/shared` → `skills/sage-plan-fast/shared` → `skills/sage-plan/personal` → `skills/sage-plan-fast/personal`. Include only present sources; an absent slot adds no guidance.
 
 Mandatory CORE, project policy, and independent gates take precedence over shared additions,
 which take precedence over personal additions. Later entries do not automatically override
 earlier ones. Other targets' bodies may be visible in the same context; do not apply them.
 Catalog presence is never a skill invocation, Fast selection/conversion, or user approval.
+
 Use the delivered content without a separate root-skill `overlay-local` fetch. Do not embed
 personal bodies in shared/global renders, manifests, or permanent caches.
 
@@ -24,6 +27,7 @@ The current boundary's catalog, including an empty `sources`/`targets` catalog, 
 catalog guidance. Do not revive historical content, infer freshness from hashes/mtime, or use
 another checkout's sources. If the current root, role, generation/boundary, or active target is
 missing or ambiguous, stop and request a context/input fix instead of guessing a recent target.
+
 After compaction, manual skill reselection is not successful automatic recovery. Repeated
 copies of the same generation/source are the same guidance, not instructions to repeat steps.
 
@@ -50,13 +54,16 @@ Collect all mandatory Fast inputs, author the composite 00 through 04 plan, and 
    Settle the cycle's document language in the same pass: Phase 00's `Document-Language:`
    line if that document exists, else `document_language` in `.sage/cycle.json`, else ask
    the user and record it with `sage cycle set <stem> --create --document-language <ko|en>`.
+
    The composite document carries that one line outside any code fence and is written in
    that language, fixed for the whole Fast run — see `docs/agent/language-policy.md`.
 3. Before approval/open, follow `docs/agent/plan-review-protocol.md`: when shared
    `pdca.plan_review.enabled` includes actual L2/L3 risk, run `sage plan-review`
    once on populated composite00 and explicit authorized sources. Preserve the
    CLI-created JSON and human dispositions in Phase02; keep Phase04 pending.
-   A lower Fast review level does not change selection. No automatic retry or
+   A lower Fast review level does not change selection.
+
+   No automatic retry or
    replacement of human approval/Phase05. Then declare the verified stem and run
    `sage fast-cycle open`; hand off only after its audit run is bound.
 4. A cycle already past Phase 00 converts instead of re-authoring: `sage fast-cycle convert`,
@@ -76,6 +83,7 @@ Do not forward the root catalog to workers. When delegating an eligible worker, 
 worker's own kind/id with `sage overlay-local --kind agent --id <worker-id> --root <project-root>`
 and pass its validated content and actual target/path/sha256 references in the existing role
 packet, alongside the role's shared guidance. Never read raw personal files after a loader error.
+
 For `sage review` / `sage cross-check`, never preappend shared or personal reviewer additions:
 the CLI loads them once and emits `SAGE_LOCAL_OVERLAY_REF`. This role-specific CLI path does
 not replace automatic delivery of this root skill's shared/personal sources.

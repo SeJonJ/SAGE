@@ -71,6 +71,7 @@ invocation.
 the skill starts, which is already too late for the greeting, the "reading the profile" note and
 the progress line a session prints on the way there — those land in the default language while the
 setting says otherwise, and the user reads a Korean session that was configured as English.
+
 So the session entrypoints (`CLAUDE.md`, `AGENTS.md`) read the local profile silently before any
 output, and emit nothing until they have. Switching mid-session does not repair a first line
 already sent in the wrong language. Once resolved, the language holds for every question, progress
@@ -96,6 +97,7 @@ the cycle-opening skill, then the local profile, then `ko`.
 - **Prose includes the human-facing structure**, not just paragraphs: section headings, list
   labels, table headers and checklist text. A Korean document under English headings is the
   mixed state this rule exists to prevent, and the gate's prose sampling does not catch it.
+
   The exceptions are the marker lines above and the two headings a parser reads by their exact
   string — `## 5. Done Criteria` and `## 6. Done Criteria Revision Log`. Translating either one
   reads to `done_criteria_contract` as a missing heading, so both stay English in every language.
@@ -107,21 +109,27 @@ the cycle-opening skill, then the local profile, then `ko`.
   cycle state reads back `document_language=None`, `sage retro` reports the language as
   undeclared instead of naming one, and a skill resuming the cycle follows the language the
   existing documents already use. Filling it in would turn "never declared" and "declared
-  Korean" into the same value, and an English legacy cycle would be told it chose Korean. Its
+  Korean" into the same value, and an English legacy cycle would be told it chose Korean.
+
+  Its
   historical documents are never rewritten; the marker starts from the first document written
   after the resume, in the language those documents already use.
 - **The Loop C retro note follows this declaration, not the display language.** Its headings,
   guidance text and placeholder are written in the cycle's document language, and the `[LANGUAGE]`
   line `sage retro` hands the distiller names that language rather than the one on screen. A note
   is cycle evidence, and evidence is never retranslated, so a note written in the wrong language
-  stays wrong. The same run still prints its progress notes and warnings in the display language —
+  stays wrong.
+
+  The same run still prints its progress notes and warnings in the display language —
   the two axes deliberately differ within one command. When the cycle declares nothing, the note
   keeps the display language and the `[LANGUAGE]` line says the language is undeclared instead of
   naming one — a `.sage/cycle.json` entry on its own is a mirror, not a declaration, and never
   supplies a language Phase 00 does not state. `sage retro` fails closed before writing when
   Phase 00 and the mirror disagree, and equally when either one cannot be read — or when the
   profile that locates them cannot be read: an unverifiable declaration is not an absent one, and
-  treating it as absent would make damaging one file the way to skip the check. A project with
+  treating it as absent would make damaging one file the way to skip the check.
+
+  A project with
   neither profile layer is still the absent case and still runs; a local layer left behind without
   its shared layer is a broken layering, not an absence. An invalid `interface.language` is none of
   these — it is a display preference, so it falls back to Korean with a diagnostic and the run keeps

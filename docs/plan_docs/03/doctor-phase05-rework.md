@@ -7,7 +7,9 @@ Status: REWORKED — 소유 영역 개발 회귀 확인, 전체 05 판정은 par
 
 ## 근거와 수정 범위
 
-[05 기록](../05/overlay-context-delivery.md)의 R1-08 및 CONV-R1-01과 `overlay-context-phase05-20261106/reproductions-corrected/results.json`을 읽고 수정했다. 최초 잘못된 인자의 doctor 재현을 제품 결함의 근거로 사용하지 않았다. 정확한 root/profile/manifest 인자에서 nested `hooks:null`이 list 전제 comprehension에 들어가 `'NoneType' object is not iterable`을 일으킨 경로가 원인이다. `systematic-debugging` 절차에 따라 원인을 확인하고 실패 검사를 먼저 만들었다.
+[05 기록](../05/overlay-context-delivery.md)의 R1-08 및 CONV-R1-01과 `overlay-context-phase05-20261106/reproductions-corrected/results.json`을 읽고 수정했다. 최초 잘못된 인자의 doctor 재현을 제품 결함의 근거로 사용하지 않았다.
+
+정확한 root/profile/manifest 인자에서 nested `hooks:null`이 list 전제 comprehension에 들어가 `'NoneType' object is not iterable`을 일으킨 경로가 원인이다. `systematic-debugging` 절차에 따라 원인을 확인하고 실패 검사를 먼저 만들었다.
 
 - `sage/commands/doctor.py`: JSON 문서, hooks mapping, event별 list, block mapping, block의 hooks list, handler mapping, matcher 문자열을 확인하는 입력 경계를 추가했다. 손상된 구조는 기존 `native_registration=invalid` 진단으로 수렴한다. 정상 빈 등록은 `incomplete`로 구분한다. 파일 본문이나 예외 원문은 출력하지 않는다. doctor의 정보성 exit 정책은 바꾸지 않았다.
 - `scripts/sage_harness/hooks/runtime/overlay_context.py`: 오류 표시 함수만 `error_message(issue, root=None)`로 확장했다. 명시 root에는 기존 hook `i18n.context.resolve(root)`를 사용하고, root가 없으면 cwd를 추측하지 않고 기본 ko를 쓴다. 표시 설정의 예외 원문은 내보내지 않는다. 수집·검증 판정의 `current`는 수정하지 않았다.
@@ -34,7 +36,9 @@ Status: REWORKED — 소유 영역 개발 회귀 확인, 전체 05 판정은 par
 
 ## 추가 R1-05 역할 식별 최소 수정
 
-parent의 실제 Claude `--agent diagnostic-root` 관측(`runtime`의 별도 원자료)에서 main SessionStart/UPS에 `agent_type`만 존재하고 child id는 없었다. 기존 코드가 generic agent_type을 child로 해석하여 root catalog를 억제했다. parent 요청으로 같은 `overlay_context.py`의 `role_for`에서 `agent_type` 단독을 child 증거에서 제외했다. `agent_id`, `parent_session_id`, `parent_thread_id`는 양성 child 증거로 유지하고 명시 `SAGE_OVERLAY_ROLE`의 우선순위도 유지한다.
+parent의 실제 Claude `--agent diagnostic-root` 관측(`runtime`의 별도 원자료)에서 main SessionStart/UPS에 `agent_type`만 존재하고 child id는 없었다. 기존 코드가 generic agent_type을 child로 해석하여 root catalog를 억제했다.
+
+parent 요청으로 같은 `overlay_context.py`의 `role_for`에서 `agent_type` 단독을 child 증거에서 제외했다. `agent_id`, `parent_session_id`, `parent_thread_id`는 양성 child 증거로 유지하고 명시 `SAGE_OVERLAY_ROLE`의 우선순위도 유지한다.
 
 - `$PY D/reproduce_agent_type_role.py` → 수정 전 rc 1, agent_type 단독 actual child / expected root (`D/r1-05-role-red.log`).
 - 동일 명령 → 수정 후 rc 0, main agent_type/root, 실제 세 child marker, 빈 event/root, 명시 reviewer 역할 우선순위 확인 (`D/r1-05-role-green.log`).
@@ -76,7 +80,9 @@ parent가 새 package와 `8e17a88`의 구형 project runtime/CORE 및 API-1 mani
 
 추가 install fixture에서는 구형 CORE와 runtime을 만든 뒤 force upgrade가 새 지원 파일을 먼저 설치하고 source 원문을 유지하는 것을 확인했다. manifest 작성 시점에 실패를 주입하면 전체 이전 tree가 동일 bytes로 복구되어 legacy span과 구runtime도 복원되었다. 두 경우 모두 전역 설치 없이 임시 consumer에서 시험했다.
 
-R1-04 추가 10파일 freeze의 `2026-11-06T03:56:53Z` 관측 aggregate는 `sha256:6450e36ece176d4216f87c51622e173de9409923f90b8e22d9285e970a41e809`이며 각 파일 SHA-256은 `D/source-hashes-after-r104.json`에 있다. 이것도 parent의 최종 통합 pin을 대신하지 않는다. 제품·테스트 10경로 `git diff --check`는 rc 0이었다. parent의 최종 freeze 통보 이후 제품/테스트 수정은 하지 않았다. 혼합 설치 native 재시험, 전체 통합, 독립 리뷰 최종 판정은 parent/runtime 담당이 기록한다.
+R1-04 추가 10파일 freeze의 `2026-11-06T03:56:53Z` 관측 aggregate는 `sha256:6450e36ece176d4216f87c51622e173de9409923f90b8e22d9285e970a41e809`이며 각 파일 SHA-256은 `D/source-hashes-after-r104.json`에 있다. 이것도 parent의 최종 통합 pin을 대신하지 않는다. 제품·테스트 10경로 `git diff --check`는 rc 0이었다.
+
+parent의 최종 freeze 통보 이후 제품/테스트 수정은 하지 않았다. 혼합 설치 native 재시험, 전체 통합, 독립 리뷰 최종 판정은 parent/runtime 담당이 기록한다.
 
 ## 유효 R1 재검토 후 C4-P-02·C4-P-03 보완
 
@@ -84,7 +90,9 @@ R1-04 추가 10파일 freeze의 `2026-11-06T03:56:53Z` 관측 aggregate는 `sha2
 
 ### C4-P-02 — root routing 블록 수렴
 
-root context 분기가 legacy shared span만 제거하고 `insert_routing_block` 이전에 반환한 것이 원인이었다. `_materialized_render`와 `plan_blocked_cleanup`의 context 경로 모두 기존 routing helper로 routing 블록을 제거한다. routing이 없으면 helper가 받은 문자열을 그대로 반환하므로 다른 bytes와 trailing newline을 바꾸지 않는다. legacy shared span의 실제 삭제 전에만 기존 capability guard를 적용하는 범위는 유지했다. guard에는 routing이 아닌 실제 CORE base를 공급해 routing 본문이 selector를 대신할 수 없게 했다. 손상·foreign marker 충돌 처리는 유지했다.
+root context 분기가 legacy shared span만 제거하고 `insert_routing_block` 이전에 반환한 것이 원인이었다. `_materialized_render`와 `plan_blocked_cleanup`의 context 경로 모두 기존 routing helper로 routing 블록을 제거한다. routing이 없으면 helper가 받은 문자열을 그대로 반환하므로 다른 bytes와 trailing newline을 바꾸지 않는다.
+
+legacy shared span의 실제 삭제 전에만 기존 capability guard를 적용하는 범위는 유지했다. guard에는 routing이 아닌 실제 CORE base를 공급해 routing 본문이 selector를 대신할 수 없게 했다. 손상·foreign marker 충돌 처리는 유지했다.
 
 - RED: `$PY -m unittest discover -s scripts/sage_harness/hooks/tests -p test_overlay_materialize.py -k ContextRouting -q` → rc 1, 3 tests 중 3 subtest FAIL (`E/p02-red.log`).
 - GREEN: `$PY -m unittest discover -s scripts/sage_harness/hooks/tests -p test_overlay_materialize.py -q` → rc 0, 43 tests OK (`E/p02-green.log`).
@@ -99,7 +107,9 @@ profile generate의 기본 Claude target이 Codex-only 등록을 변경하지 �
 
 실제 gate entry는 collector보다 먼저 `entry.profile_pair_mismatch`를 낼 수도 있으므로, 그 기존 ko/en FRAGMENTS 두 문장도 외부 프로젝트 터미널·정확한 target 명령·기존 설치 host 유지·필요시 외부 sync 안내로 마지막 보정했다. 최초 entry 시험은 profile preflight 대상이 아닌 generated-artifact guard를 골라 collector 경로가 호출되었으므로, 그 실패를 entry 결함 재현으로 세지 않았다. `_PROFILE_HOOKS`를 확인한 후 실제 `pre-implementation-gate` CLI로 정정했다.
 
-`doctor`는 catalog 입력의 유효성과 별개로 host별 `render_sync=CURRENT|REQUIRED|INVALID`를 출력한다. collector가 성공한 경우 실제 `current`와 같은 `plan_materialize(..., context_validated=True)` 읽기 전용 계획을 사용한다. pending plan은 REQUIRED, planning/input 오류는 해당 code의 INVALID다. 개인 본문·렌더 본문·예외 원문은 출력하지 않는다. 파일 bytes 불변과 materialization 적용 함수 미호출을 검사했다. budget·지원/신뢰의 별도 UNVERIFIED 및 doctor 정보성 exit 정책은 바꾸지 않았다.
+`doctor`는 catalog 입력의 유효성과 별개로 host별 `render_sync=CURRENT|REQUIRED|INVALID`를 출력한다. collector가 성공한 경우 실제 `current`와 같은 `plan_materialize(..., context_validated=True)` 읽기 전용 계획을 사용한다. pending plan은 REQUIRED, planning/input 오류는 해당 code의 INVALID다. 개인 본문·렌더 본문·예외 원문은 출력하지 않는다.
+
+파일 bytes 불변과 materialization 적용 함수 미호출을 검사했다. budget·지원/신뢰의 별도 UNVERIFIED 및 doctor 정보성 exit 정책은 바꾸지 않았다.
 
 | 실제 명령 | 결과 | 원자료 |
 |---|---|---|
@@ -116,8 +126,12 @@ profile generate의 기본 Claude target이 Codex-only 등록을 변경하지 �
 격리 임시 consumer에만 CLI를 실행했다. source tree나 전역 설치를 바꾸지 않았고 엔진 자신의 승인 근거로 사용하지 않는다.
 
 - YAML 편집 후 pair mismatch를 재현하고 `sage generate --kind hook --write`를 실행하여 rc 0 및 `current` issue 없음으로 복구했다. physical worker overlay의 pending render는 `sage sync-overlays`로 rc 0 및 issue 없음으로 복구했다.
-- legacy shared span과 구 CORE/runtime을 재현한 뒤 `sage upgrade --apply`가 rc 0으로 CORE와 hook을 실제 교체했다. source 원문은 보존되고 `current` issue가 없어졌다. 단지 API marker나 선언만 바뀐 것으로 세지 않았다. 설치된 sage-team CORE bytes가 bundle과 동일한 SHA-256 `5e79b5779adbe2c2694beed898be48ab48d3107cbc8087669f888a7c9596f2cb`인 것을 별도 확인했다. 실제 hook의 context 호출 존재, 설치 API 3도 기록했다 (`E/recovery-command-results.json`, `E/upgrade-artifact-check.json`). 이 시험의 before/after source hash는 `sha256:377417e376be773d48241efc6d45f2d442eb8c3c3eaa06dcfb7bcff9e15f1ca3`로 동일했다.
-- target 보정 후 Claude-only, Codex project-local-only, 양 host consumer를 각각 설치하고 안내된 `sage generate --kind hook --write --target claude|codex|both`를 실제 실행했다. 모두 rc 0, pair issue 해소, 기존 등록 surface 유지가 확인되었다. 특히 Codex-only에는 `.claude/settings.json`이 생기지 않았고 Claude-only에는 `.codex/hooks.json`이 생기지 않았다 (`E/recovery-target-results.json`). before/after source hash는 `sha256:477051110b91eb29e0a7d64dae52fec8710c71fb0edff32c9e2e48f688b9db2b`로 동일했다.
+- legacy shared span과 구 CORE/runtime을 재현한 뒤 `sage upgrade --apply`가 rc 0으로 CORE와 hook을 실제 교체했다. source 원문은 보존되고 `current` issue가 없어졌다. 단지 API marker나 선언만 바뀐 것으로 세지 않았다. 설치된 sage-team CORE bytes가 bundle과 동일한 SHA-256 `5e79b5779adbe2c2694beed898be48ab48d3107cbc8087669f888a7c9596f2cb`인 것을 별도 확인했다.
+
+  실제 hook의 context 호출 존재, 설치 API 3도 기록했다 (`E/recovery-command-results.json`, `E/upgrade-artifact-check.json`). 이 시험의 before/after source hash는 `sha256:377417e376be773d48241efc6d45f2d442eb8c3c3eaa06dcfb7bcff9e15f1ca3`로 동일했다.
+- target 보정 후 Claude-only, Codex project-local-only, 양 host consumer를 각각 설치하고 안내된 `sage generate --kind hook --write --target claude|codex|both`를 실제 실행했다. 모두 rc 0, pair issue 해소, 기존 등록 surface 유지가 확인되었다. 특히 Codex-only에는 `.claude/settings.json`이 생기지 않았고 Claude-only에는 `.codex/hooks.json`이 생기지 않았다 (`E/recovery-target-results.json`).
+
+  before/after source hash는 `sha256:477051110b91eb29e0a7d64dae52fec8710c71fb0edff32c9e2e48f688b9db2b`로 동일했다.
 
 마지막 entry 메시지 보정 후 `2026-11-06T11:45:33Z` 관측 aggregate는 `sha256:59a43307c6afc428b2bf3442a19d4e18bf9f5097a57aaecf4adcdc69a88bd534`다. 소유 제품/테스트 8경로의 개별 hash는 `E/source-hashes-final-entry.json`에 보존했다. 해당 8경로 diff check는 rc 0이었다. parent에게 제품/테스트 freeze를 통보했고 이후에는 문서·해시 근거만 추가했다. 전체 R10·wheel·C5 snapshot·R2 독립 판정은 parent 담당이다.
 
@@ -127,7 +141,9 @@ profile generate의 기본 Claude target이 Codex-only 등록을 변경하지 �
 
 두 refuter가 upheld한 F03과 `overlay-context-phase05-restart-20261106/repro-LIFE01.json`, `reproduce_life01.py`를 확인했다. 실제 `8e17a88` installer/generate/sync로 두 host에 공유 span을 만든 소비자에서 새 upgrade가 primary CORE만 갱신하고 all-host sync를 실행해 secondary의 구 selector guard에 막힌 뒤 rc 1로 롤백되는 경로였다.
 
-수정 소유는 `sage/commands/upgrade.py`, `test_upgrade.py`, 이 03 기록으로 제한했다. `_plan`이 기존 manifest의 primary·installed hosts·scope 영수증으로 CORE staging 목록을 한 번 고정한다. 기존 `core-assets` 단계 안에서 기존 primary install 다음 secondary의 **project-local Codex 또는 Claude local**만 기존 `install.run`에 위임한다. 그 뒤 기존 generate→all-host sync→validate 순서가 이어진다. apply에서 manifest를 다시 읽어 staging 대상을 계산하지 않는다.
+수정 소유는 `sage/commands/upgrade.py`, `test_upgrade.py`, 이 03 기록으로 제한했다. `_plan`이 기존 manifest의 primary·installed hosts·scope 영수증으로 CORE staging 목록을 한 번 고정한다. 기존 `core-assets` 단계 안에서 기존 primary install 다음 secondary의 **project-local Codex 또는 Claude local**만 기존 `install.run`에 위임한다.
+
+그 뒤 기존 generate→all-host sync→validate 순서가 이어진다. apply에서 manifest를 다시 읽어 staging 대상을 계산하지 않는다.
 
 - secondary Codex global/disabled는 추가 staging하지 않는다. primary Claude + secondary Codex global에서 새 외부 global 쓰기나 rollback 소유를 만들지 않았다.
 - 기존 primary Codex global 선택은 유지한다. 그 기존 동작의 외부 쓰기를 새로 root rollback에 포함한다고 주장하지 않는다.
@@ -147,7 +163,9 @@ profile generate의 기본 Claude target이 Codex-only 등록을 변경하지 �
 
 새 회귀는 양 primary 방향의 dual-local 업그레이드, validate 단계 직전의 late failure에서 root bytes/mode 롤백, secondary-global의 새 install 호출·global writes 없음, 계획 후 manifest scope를 바꿔도 고정한 staging을 사용하는 것, disabled/missing/malformed scope의 global 비선택, 기존 primary-global 선택 보존을 확인했다. root rollback은 기존 계약인 bytes/mode로 대조했고 managed 파일 mtime까지 복원한다고 주장하지 않는다. 실패 보고서는 기존 계약대로 남는다.
 
-첫 수정 후 실행 중 한 fixture install에서 다른 담당의 runtime resource 변경에 따른 source fingerprint drift가 발생했다. 그 실행은 통과 근거로 세지 않았다(`U/green.log`). 다른 실패에서는 in-process upgrade가 띄운 consumer smoke subprocess에 source package 경로가 전달되지 않아 `validator_unavailable`을 반환했다. test 환경의 `PYTHONPATH` 전달을 고쳤으며 product의 validator/gate를 완화하지 않았다(`U/green2.log`). 최초 RED 중 해당 harness 실패도 F03 제품 결함의 별도 증거로 세지 않는다. 실제 원인 귀속은 원 old-source 재현과 양 refuter의 caller trace에 따른다.
+첫 수정 후 실행 중 한 fixture install에서 다른 담당의 runtime resource 변경에 따른 source fingerprint drift가 발생했다. 그 실행은 통과 근거로 세지 않았다(`U/green.log`). 다른 실패에서는 in-process upgrade가 띄운 consumer smoke subprocess에 source package 경로가 전달되지 않아 `validator_unavailable`을 반환했다.
+
+test 환경의 `PYTHONPATH` 전달을 고쳤으며 product의 validator/gate를 완화하지 않았다(`U/green2.log`). 최초 RED 중 해당 harness 실패도 F03 제품 결함의 별도 증거로 세지 않는다. 실제 원인 귀속은 원 old-source 재현과 양 refuter의 caller trace에 따른다.
 
 실제 old-source 검사는 보존된 `repro-LIFE01/source-base`의 `8e17a88` 코드를 사용해 두 설치 순서를 각각 처음부터 만들고 old generate·old sync를 실행했다. 양 host의 legacy 본문 존재를 확인한 뒤 current `upgrade --apply --force`를 실행했다. 두 경우 모두 양 host에 새 selector가 설치되고 shared source가 보존되었다. primary/installed host 순서/scope는 전후 동일했고, 별도로 지정한 미사용 global directory도 생성되지 않았다. model call은 하지 않았다.
 

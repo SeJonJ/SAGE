@@ -28,4 +28,6 @@ stash: bcb1711da4a7d386d14220bf3ce3c13f24353354
 
 ## 2026-11-10 리뷰에서 확인한 최소 수리
 
-PEER-01은 upgrade.py의 read-only source compile 예외 묶음에 RecursionError/MemoryError 두 종류를 추가해 기존 unreadable_python_source 차단으로 처리했다. 테스트는 처음 depth3000으로 실제3.11 traceback을 재현했으나3.12에서 정상 컴파일되어 CI가 실패했다. 원본은 보존하고 public CLI main에 두 예외를 주입하여 파일 불변과 단일 blocked 보고서를 확인하는 방식으로 수리했다. 정상입력 대조는 applied/0, 두 주입은 실제 mock호출·blocked/1·unreadable_python_source다. 코드·테스트 최종 대상은2e79f77이며 후속 변경은 승인 기록 정리다. 새 기능·상태·의존성은 추가하지 않았다. local layout54/upgrade92/문서18, exact-source CI13success/1Windows skipped/0failure. 상세 원문·비용·독립 종료는05에 보존했다.
+PEER-01은 upgrade.py의 read-only source compile 예외 묶음에 RecursionError/MemoryError 두 종류를 추가해 기존 unreadable_python_source 차단으로 처리했다. 테스트는 처음 depth3000으로 실제3.11 traceback을 재현했으나3.12에서 정상 컴파일되어 CI가 실패했다. 원본은 보존하고 public CLI main에 두 예외를 주입하여 파일 불변과 단일 blocked 보고서를 확인하는 방식으로 수리했다.
+
+정상입력 대조는 applied/0, 두 주입은 실제 mock호출·blocked/1·unreadable_python_source다. 코드·테스트 최종 대상은2e79f77이며 후속 변경은 승인 기록 정리다. 새 기능·상태·의존성은 추가하지 않았다. local layout54/upgrade92/문서18, exact-source CI13success/1Windows skipped/0failure. 상세 원문·비용·독립 종료는05에 보존했다.

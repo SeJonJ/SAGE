@@ -269,14 +269,20 @@ AC13 의 PASS 를 유지하면서, 언어 우선순위·쓰기 전 차단·CLI c
 - Changed-At: Phase 05
 - Reason: marker 없는 legacy 사이클을 `ko`로 해석하면 영어로 작성된 legacy 사이클에 한국어를 선언한 적 있다고 허위로 단언하게 되고, "선언한 적 없음"과 "한국어로 선언함"이 같은 값이 되어 이행 완료 여부를 셀 수 없다. 독립 Phase 05 재검수가 `sage retro` 에서 이 해석이 실제로 미선언 사이클에 언어를 지어내는 것을 재현했고, 같은 재검수가 미러·Phase 00·profile 판독 실패를 부재로 뭉개 `en` 을 선언한 사이클이 미선언으로 보이는 경로도 재현했다.
 - Affected-Phases: 01, 02, 03, 04, 05
-- Summary: legacy 미선언의 의미를 `ko` 해석에서 미선언(`None`) 유지로 바꿨다. 역사 문서는 재작성하지 않고, 재개 시 기존 사이클 문서의 실제 언어를 따르며, 마커는 정식 재개·개정 절차로만 추가한다. `.sage/cycle.json`은 교차검증 미러일 뿐 Phase 00 대신 언어를 선언하지 않고, Phase 00·cycle state·profile 판독 실패는 부재가 아니라 쓰기 전 차단 사유다. 이 개정은 정본 문구만 바꾼 것이 아니라 `sage retro` 구현과 회귀를 바꿨다 — 이전 코드는 미선언을 미러 언어로 채웠고 세 종류의 판독 실패를 부재로 뭉갰다. 그래서 재실행 범위는 01·02 정본 동기화에 그치지 않는다: 03은 실제 구현 변경을, 04는 새 회귀·재현·전체 검증을 기록하고, 05는 새 Phase 00 hash에 대한 독립 재검수를 다시 받아야 한다. 기존 Phase 05(`Final Status: BLOCKED`, `Phase00-Hash: sha256:b0a79fff…`)는 이전 hash에 결속된 역사로 그대로 두므로 revision 3에 머무르며, 그 stale 상태가 곧 새 재검수가 아직 없다는 사실이다. 승인은 없었고 여기서 새로 만들지 않으며, 새 승인 전까지 Phase 06은 작성하지 않는다.
+- Summary: legacy 미선언의 의미를 `ko` 해석에서 미선언(`None`) 유지로 바꿨다. 역사 문서는 재작성하지 않고, 재개 시 기존 사이클 문서의 실제 언어를 따르며, 마커는 정식 재개·개정 절차로만 추가한다. `.sage/cycle.json`은 교차검증 미러일 뿐 Phase 00 대신 언어를 선언하지 않고, Phase 00·cycle state·profile 판독 실패는 부재가 아니라 쓰기 전 차단 사유다.
+
+  이 개정은 정본 문구만 바꾼 것이 아니라 `sage retro` 구현과 회귀를 바꿨다 — 이전 코드는 미선언을 미러 언어로 채웠고 세 종류의 판독 실패를 부재로 뭉갰다. 그래서 재실행 범위는 01·02 정본 동기화에 그치지 않는다: 03은 실제 구현 변경을, 04는 새 회귀·재현·전체 검증을 기록하고, 05는 새 Phase 00 hash에 대한 독립 재검수를 다시 받아야 한다.
+
+  기존 Phase 05(`Final Status: BLOCKED`, `Phase00-Hash: sha256:b0a79fff…`)는 이전 hash에 결속된 역사로 그대로 두므로 revision 3에 머무르며, 그 stale 상태가 곧 새 재검수가 아직 없다는 사실이다. 승인은 없었고 여기서 새로 만들지 않으며, 새 승인 전까지 Phase 06은 작성하지 않는다.
 
 ### Revision 5
 
 - Changed-At: Phase 05
 - Reason: `remote` 를 통째로 금지한 문구가 AC33 의 원격 Linux/Windows CI 증거 요구와 모순된다. 원격 CI 는 feature branch push 없이 얻을 수 없는데 같은 Done Criteria 가 그 push 를 금지하고 있어, 두 항목을 동시에 만족시킬 방법이 없고 이 항목은 영원히 닫히지 않는다. 실제로 금지하려던 것은 되돌릴 수 없는 변경(영구 버전·tag·publish)과 `main` 이며, 검증 통로인 branch push·PR 은 사용자 승인 아래 이미 수행됐고 merge 하지 않았다.
 - Affected-Phases: 01, 02, 04, 05
-- Summary: Done Criteria 의 `remote` 를 `main` 으로 좁히고 검증용 feature branch push·PR 을 허용으로 명시했다. 금지 대상은 `main`·version source·Git tag·PyPI·GitHub Release 다섯이고 모두 사용자 승인 전 변경하지 않는다. 문구 개정이며 구현 변경이 아니므로 Phase 03 재실행은 없고 03 은 Revision 4 에 머문다. 01·02·04 는 이 문구를 인용하거나 판정 근거로 삼고 있어 동기화한다. 이 개정으로 Phase 00 hash 가 `sha256:c696028a…` 에서 바뀌므로, 그 hash 를 대조한 독립 재검수 R2·R3 의 결속은 만료된다 — 그 두 라운드가 확인한 코드 사실은 유효하지만 새 hash 에 대한 Phase 05 는 다시 받아야 한다. 기존 Phase 05(`Final Status: BLOCKED`, `Phase00-Hash: sha256:b0a79fff…`)는 이전 hash 에 결속된 역사로 그대로 두고, 승인은 여기서 만들지 않으며 새 승인 전까지 Phase 06 은 작성하지 않는다.
+- Summary: Done Criteria 의 `remote` 를 `main` 으로 좁히고 검증용 feature branch push·PR 을 허용으로 명시했다. 금지 대상은 `main`·version source·Git tag·PyPI·GitHub Release 다섯이고 모두 사용자 승인 전 변경하지 않는다. 문구 개정이며 구현 변경이 아니므로 Phase 03 재실행은 없고 03 은 Revision 4 에 머문다. 01·02·04 는 이 문구를 인용하거나 판정 근거로 삼고 있어 동기화한다.
+
+  이 개정으로 Phase 00 hash 가 `sha256:c696028a…` 에서 바뀌므로, 그 hash 를 대조한 독립 재검수 R2·R3 의 결속은 만료된다 — 그 두 라운드가 확인한 코드 사실은 유효하지만 새 hash 에 대한 Phase 05 는 다시 받아야 한다. 기존 Phase 05(`Final Status: BLOCKED`, `Phase00-Hash: sha256:b0a79fff…`)는 이전 hash 에 결속된 역사로 그대로 두고, 승인은 여기서 만들지 않으며 새 승인 전까지 Phase 06 은 작성하지 않는다.
 
 ## 엔진 저장소 실행 예외
 

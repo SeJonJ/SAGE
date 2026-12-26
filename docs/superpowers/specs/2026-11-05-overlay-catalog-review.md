@@ -11,7 +11,7 @@
 - 결과: success, is_error=false, num_turns=1.
 - 입력: 새 catalog 후보, 기존 호스트 관측, 현재 자격 분류 코드 발췌. 전체 제품 실행이나 저장소 직접 검토는 하지 않은 tool-less 자문이다.
 - 판정: **전달 구조로 조건부 채택 가능. 승인 단계는 아니며 예산·compact·scope/역할 검증 필요.**
-- [입력](/Users/sejon/project/sage_project_worktree/overlay-catalog-redesign-neptj1og/catalog-challenge-prompt.txt) · [원문](/Users/sejon/project/sage_project_worktree/overlay-catalog-redesign-neptj1og/catalog-challenge-review.txt)
+- 입력 (로컬 검증 자료 `overlay-catalog-redesign-neptj1og/catalog-challenge-prompt.txt`) · 원문 (로컬 검증 자료 `overlay-catalog-redesign-neptj1og/catalog-challenge-review.txt`)
 
 | 지적 | 처분 |
 |---|---|
@@ -66,9 +66,9 @@ Claude 유효 표본 session은 각각 `f274666a-45dc-4e3b-bf40-1b4185c0d551`, `
 
 Codex 실모델 driver의 원래 `result.json`에 있는 `requests=0`은 **사용하지 않은 로컬 모의 서버의 요청 수**다. 실제 네트워크 요청 0건이라는 뜻이 아니다. 실모델 실행/결과 근거는 `app-events.json`의 두 thread/turn과 agentMessage다.
 
-- [Codex 실제 응답 이벤트](/Users/sejon/project/sage_project_worktree/overlay-catalog-redesign-neptj1og/codex-ui-behavior/app-events.json)
-- [Claude 유효 결과](/Users/sejon/project/sage_project_worktree/overlay-catalog-redesign-neptj1og/claude-behavior-results.json)
-- [파생 scope 대조 결과](/Users/sejon/project/sage_project_worktree/overlay-catalog-redesign-neptj1og/scope-assessment.json)
+- Codex 실제 응답 이벤트 (로컬 검증 자료 `overlay-catalog-redesign-neptj1og/codex-ui-behavior/app-events.json`)
+- Claude 유효 결과 (로컬 검증 자료 `overlay-catalog-redesign-neptj1og/claude-behavior-results.json`)
+- 파생 scope 대조 결과 (로컬 검증 자료 `overlay-catalog-redesign-neptj1og/scope-assessment.json`)
 
 계정 인증 내용은 보고서에 포함하지 않았다. Codex 시험은 격리 home에서 기존 CLI 인증을 로컬 참조했고, 시험 후 해당 임시 symlink만 제거했다. 사용자 인증 원본과 전역 설정은 수정하지 않았다.
 

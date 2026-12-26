@@ -439,7 +439,9 @@ rebase 재확인을 마치고 Phase 03을 열었다. 구현 결과는 `plan_docs
 - Changed-At: Phase 02 → 03 경계 (rebase 재확인)
 - Reason: 선행 `sage-operability-diagnostics`가 `main@3f34902`로 병합되어 R1~R6를 대조했고, R6가 깨져 설계 전제 하나가 바뀌었다. 아울러 §10.6의 필수 사용자 결정 셋이 확정됐다.
 - Affected-Phases: 00·01·02
-- Summary: R1·R2·R4의 실측값을 갱신하고 R6 결과를 별도 절로 고정했다. 선행이 `_read_status_unlocked`로 "조회는 lock을 잡지 않는다"를 정본화했으므로 D2(bounded lock)를 폐기하고 D3(lock 비생성·비획득, `absent`·`damaged`·부분 append의 명시적 표면화)으로 대체했다. G12를 "조회는 기다리지 않는다"로 다시 썼고 관련 Done Criteria·위험 표·구현 순서를 함께 고쳤다. UD-1(추적 사본만 조회하고 항상 표식) · UD-2(고정 토큰 `<redacted-path>`) · UD-3(엔진 트리 실행 허용, 단 종료 증거는 격리 wheel에서만) 결정을 기록하고 Phase 03 진입 판정을 **READY**로 바꿨다.
+- Summary: R1·R2·R4의 실측값을 갱신하고 R6 결과를 별도 절로 고정했다. 선행이 `_read_status_unlocked`로 "조회는 lock을 잡지 않는다"를 정본화했으므로 D2(bounded lock)를 폐기하고 D3(lock 비생성·비획득, `absent`·`damaged`·부분 append의 명시적 표면화)으로 대체했다. G12를 "조회는 기다리지 않는다"로 다시 썼고 관련 Done Criteria·위험 표·구현 순서를 함께 고쳤다.
+
+  UD-1(추적 사본만 조회하고 항상 표식) · UD-2(고정 토큰 `<redacted-path>`) · UD-3(엔진 트리 실행 허용, 단 종료 증거는 격리 wheel에서만) 결정을 기록하고 Phase 03 진입 판정을 **READY**로 바꿨다.
 
 ### Revision 3
 

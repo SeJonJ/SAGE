@@ -21,6 +21,7 @@ root가 순차 구현한다. 새 서브에이전트·독립 리뷰·유료 revie
 
 Python: `/Users/sejon/project/sage_project_worktree/overlay-issue36-platform-20261107/mac-venv/bin/python` (Python3.11, 기존 의존성 재사용; 엔진 설치 안 함).
 관련 baseline: `-m unittest discover -s scripts/sage_harness/hooks/tests -p test_overlay*delivery.py` →71tests/OK, 로그는 노트북(macOS) `/Users/sejon/project/sage_project_worktree/feedback-1.3.7-analysis-20261111/new-cycle-baseline.log`.
+
 전체 runner: `PATH=<위 venv>/bin:$PATH bash scripts/sage_harness/hooks/tests/run-all.sh`.
 실행 증거는 별도 scratch `/Users/sejon/project/sage_project_worktree/overlay-recovery-evidence-20261112/`에 보존한다. 제품·수리 원문·전역 설치는 engine 개발 환경과 분리한다.
 
@@ -54,11 +55,15 @@ Ruling: 새05 리뷰·commit/push는 사용자 지시의04 중지 경계를 우�
 
 ## 03 보완 실행 결과 (2026-11-13)
 
-필수5묶음을 보완했다. (1) upgrade hook target은 CORE skill scope와 분리해 계획된 설치 host를 사용한다. (2) force preflight는 결과 manifest와 같은 primary/installed/requested host 합집합을 검사한다. (3) validate의 전달 검사와 heuristic lint를 분리해 첫 lint 뒤 source/host 검사 누락을 막고 personal lint의 WARN/strict 정책을 적용한다. YAML의 예정 profile로 크기를 검사하되 기존 전체 프로젝트 routing 무결성 FAIL은 유지한다. (4) L1 동기화 실패 시 본문 없는 현재 invalid 상태를 reentry에 전달한다. (5) 병합 overflow는 catalog만 unavailable로 대체한 후 재검사하며 risk 렌더를 반복하거나 commit 전에 risk 상태를 바꾸지 않는다. 필수 독립 notice+상태도 안 들어가면 unchecked 출력 없이 실패한다.
+필수5묶음을 보완했다. (1) upgrade hook target은 CORE skill scope와 분리해 계획된 설치 host를 사용한다. (2) force preflight는 결과 manifest와 같은 primary/installed/requested host 합집합을 검사한다. (3) validate의 전달 검사와 heuristic lint를 분리해 첫 lint 뒤 source/host 검사 누락을 막고 personal lint의 WARN/strict 정책을 적용한다.
+
+YAML의 예정 profile로 크기를 검사하되 기존 전체 프로젝트 routing 무결성 FAIL은 유지한다. (4) L1 동기화 실패 시 본문 없는 현재 invalid 상태를 reentry에 전달한다. (5) 병합 overflow는 catalog만 unavailable로 대체한 후 재검사하며 risk 렌더를 반복하거나 commit 전에 risk 상태를 바꾸지 않는다. 필수 독립 notice+상태도 안 들어가면 unchecked 출력 없이 실패한다.
 
 새 회귀9개를 추가해 총17개 RED11failure/0error→GREEN17을 확인했다. 기존 runtime/collector71, 전체115실행 요약·4,172Ran(15skip)·0failure/error·runner0, 문서18/인벤토리15 통과. 전체 중 capability 검사가 요구하는 실제 merge_output 호출을 유지하도록 연동 회귀를 수리했다. 기존9990-unit SessionStart fixture의 무효 상태 누락 허용 계약은 최종 envelope 거부로 명시 갱신했다.
 
-새 wheel의 격리 build/install·Claude-primary/Codex global 및 disabled upgrade·strict validate·양 host invalid→사용자 source 수정 후 정상 공급·force host 누락 차단 등23검사가 통과했다. 실제 모델/Windows 검증은 아니다. Python3.10 문법268파일 오류0은 native3.10 실행이 아니다. wheel hash와 실패/fixture 교정 이력은 rework-report.json 및 wheel-check-isolated/report.json에 보존한다. 추가 모델 호출0·기존 리뷰399,074/400,000은 유지한다. 코드 보완은 구현·로컬 검증 상태이고 독립 리뷰 closure는 미완료다.
+새 wheel의 격리 build/install·Claude-primary/Codex global 및 disabled upgrade·strict validate·양 host invalid→사용자 source 수정 후 정상 공급·force host 누락 차단 등23검사가 통과했다. 실제 모델/Windows 검증은 아니다. Python3.10 문법268파일 오류0은 native3.10 실행이 아니다.
+
+wheel hash와 실패/fixture 교정 이력은 rework-report.json 및 wheel-check-isolated/report.json에 보존한다. 추가 모델 호출0·기존 리뷰399,074/400,000은 유지한다. 코드 보완은 구현·로컬 검증 상태이고 독립 리뷰 closure는 미완료다.
 
 
 ## 2라운드 R1 보완 착수 (2026-11-13)
@@ -70,7 +75,9 @@ malformed/nonmapping 이벤트를 unavailable이 재파싱하면서 baseline hel
 
 unavailable의 malformed/nonmapping JSON을 안전한 mapping으로 정규화하고, SessionStart의 invalid_event는 startup catalog 생략 필터에서 현재 invalid 상태를 잃지 않게 했다. baseline helper는 session_id를 알 수 없는 nonmapping 입력에 claim을 만들지 않고 기존 결과0으로 종료한다. 공통 parse_input_fail_open은 이전 AST 그대로 두어 다른 gate의 입력 처리 정책을 넓히지 않았다.
 
-최종 로컬 경계 회귀3개 RED16failure→20개 전체복구GREEN, runtime71GREEN. 전체115실행요약·4175Ran(15skip)·실패/오류0·runner0. 새 wheel23 및 실제 설치 hook의 malformed/array/null ×2host×2scope×2hook24검사에서 SessionStart invalid 상태, UPS의기존차단2, 기존session로그불변을확인했다. 실제모델/Windows검증은아니다. 새wheel953e5b35660fdbd2f2b5ccdfeff989d151eee554a9ecfe2688d9c3d8b4766ab9. fixture alias 교정과 중간 full 실행 중단은 원문으로 보존하고 제품 결함으로 가산하지 않았다. 다음은 같은700,000상한의same-review3라운드다.
+최종 로컬 경계 회귀3개 RED16failure→20개 전체복구GREEN, runtime71GREEN. 전체115실행요약·4175Ran(15skip)·실패/오류0·runner0. 새 wheel23 및 실제 설치 hook의 malformed/array/null ×2host×2scope×2hook24검사에서 SessionStart invalid 상태, UPS의기존차단2, 기존session로그불변을확인했다. 실제모델/Windows검증은아니다.
+
+새wheel953e5b35660fdbd2f2b5ccdfeff989d151eee554a9ecfe2688d9c3d8b4766ab9. fixture alias 교정과 중간 full 실행 중단은 원문으로 보존하고 제품 결함으로 가산하지 않았다. 다음은 같은700,000상한의same-review3라운드다.
 
 
 ## Windows 시험 단언의 이식성 보완 (2026-11-14)

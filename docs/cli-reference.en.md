@@ -1,4 +1,4 @@
-<!-- sage-doc-source: cli-reference.md sha256:34a1db2ae5653791ebfeed891ac13261eb845bf63a1bc482b811bf11287ad28f -->
+<!-- sage-doc-source: cli-reference.md sha256:75534818ebe88ad7463381d96fcb63bc6d609498f97fb09cc99b0c48faddd04b -->
 # SAGE CLI Reference
 
 [한국어](cli-reference.md) | [Documentation index](README.en.md) | Run `sage <command> --help` for
@@ -24,6 +24,7 @@ the profile's phase globs, or one populated Fast composite00 (before Fast open i
 allowed). The CLI checks stem, document language and actual Phase00 risk. It reads
 only explicit regular UTF-8 files (BOM accepted). Select sources authorized for
 transmission; omit `--source` if unavailable and source agreement stays unverified.
+
 There is no URL/link discovery or automatic conversation inclusion. Plans must stay
 inside the repository; explicitly selected sources may be external files.
 
@@ -70,7 +71,9 @@ sage overlay-local --kind skill --id sage-review --root <project-root>
 This read-only command returns JSON with `kind`, `id`, relative `path`, `sha256`, and `content`.
 A missing or whitespace-only selected file returns `null`, exit 0. SHA-256 covers the exact
 LF-normalized UTF-8 content returned. JSON `kind` uses the internal plural `agents` or `skills`. Automatic discovery stops at Git boundaries; an explicit
-`--root` never climbs into another project. The four workers and seven root skills are eligible under the executable policy, using the same relaxation, reserved-token, and path checks. Blocked/unknown assets,
+`--root` never climbs into another project.
+
+The four workers and seven root skills are eligible under the executable policy, using the same relaxation, reserved-token, and path checks. Blocked/unknown assets,
 noncanonical filenames, symlinks, and unreadable files elsewhere in the known personal inventory
 also fail. Errors return nonzero and body-free stderr. Fix inputs or upgrade an older CLI;
 never bypass errors by reading raw personal files.
@@ -85,17 +88,21 @@ The seven root skills do not require `overlay-local` as their normal body delive
 command above remains useful for manual diagnostics and existing worker role packets. See the
 [context contract](ARCHITECTURE.en.md#target-specific-overlay-context-delivery) for target scope,
 standard/Fast order, external repair, and host budgets. Common source/catalog ceilings are UTF-8
-10,000/49,152 bytes. Claude catalogs also fit 7,500 UTF-16 code units including wrapper/escaping,
+10,000/49,152 bytes.
+
+Claude catalogs also fit 7,500 UTF-16 code units including wrapper/escaping,
 and the final merged `additionalContext` fits 10,000 units. Emoji may occupy two units; these are
 not token counts. Codex retains `additionalContextLimit=60000`. Input within the common ceiling
 can exceed Claude's budget; `sage doctor` separates input validity from each host's support budget.
-Verified owned legacy shared
-spans for the seven skills are removed while originals remain; worker shared spans remain.
+
+Verified owned legacy shared spans for the seven skills are removed while originals remain; worker shared spans remain.
 
 Apply commands (`install`, `sync-overlays`, `upgrade`, `generate`) validate shared/personal inputs
 and destination-host budgets before mutation. `--force` does not bypass input or size checks. When
 both hosts are installed, hook regeneration and validation cover both independently of the Codex
-CORE skill scope (global, project-local or disabled). Heuristic lint from `validate` is WARN and
+CORE skill scope (global, project-local or disabled).
+
+Heuristic lint from `validate` is WARN and
 becomes a failure under `--strict`; source/delivery budgets and independent integrity checks remain
 separate. A lint warning does not override an apply command's rejection.
 
@@ -103,7 +110,9 @@ Retro/authoring confirms `scope: personal|project` per proposal, defaulting to p
 proposals without scope show the personal default candidate without moving applied files.
 Invalid scope fails; unapproved proposals produce no candidates. Hook/profile routes are unchanged.
 Phase 05 records only target, relative path, hash observed at the actual read/delivery, and delivery
-route. Other scanned files are not active. Never reconstruct past hashes by rescanning current
+route. Other scanned files are not active.
+
+Never reconstruct past hashes by rescanning current
 files. Confirmed absence is none; lost observations are UNRECORDED. Keep bodies, secrets, and user
 absolute paths out of shared reports. Ordinary agent compliance and recording remain instruction
 contracts; there is no cycle lock, full replay guarantee, or new approval gate.
@@ -111,7 +120,9 @@ contracts; there is no cycle lock, full replay guarantee, or new approval gate.
 Install/upgrade adds ignore rules and preserves personal originals. Uninstall preserves them too and retains the personal-path ignore rule outside its managed blocks.
 Ignore does not untrack already committed files. Upgrade only advises manual moves when shared
 overlays exist: no classification, migration, deletion, index mutation, or blocking for unmoved
-content. To move sections, a person removes personal guidance from shared originals, writes the
+content.
+
+To move sections, a person removes personal guidance from shared originals, writes the
 personal file, syncs shared renders, and validates personal guidance separately. There is no notice
 acknowledgment state, so later upgrades can repeat the notice.
 
@@ -152,8 +163,9 @@ For `decide(event, profile, snapshot)`, `event` provides `hook_id`, `hook_event_
 (`PreToolUse`), `runtime`, `session_id`, and `changes`. `changes` is a possibly empty list of
 `{path, op}` objects extracted from the host input. `op` is `write` on claude and
 `add`/`update`/`move` on codex, where `move` carries only the `apply_patch` move destination — the
-origin path is not a place where a document materializes, so it is excluded. Deletions are also
-excluded. Globs returned by optional `plan_reads()` read only regular files inside the project root.
+origin path is not a place where a document materializes, so it is excluded. Deletions are also excluded.
+
+Globs returned by optional `plan_reads()` read only regular files inside the project root.
 `snapshot` always has the shape `{glob_results, files}` whether or not `plan_reads()` is declared —
 both are empty when it is not. `plan_reads()` must return exactly `{'globs': [...]}`; a missing
 `globs` key is a contract failure. Directories matched by recursive globs are skipped; root escapes
@@ -202,7 +214,9 @@ temporary backup paths we could not clear.
 **Actual removal is supported on POSIX and on Windows 11 desktop workstation, x64, 64-bit Python,
 local NTFS.** The safety of this command comes from opening and holding the target's parent
 directory before the first change — after that, whatever happens to the ancestor path names, the
-work still lands in the original directory. Where that binding cannot be established (network/UNC
+work still lands in the original directory.
+
+Where that binding cannot be established (network/UNC
 paths, non-NTFS volumes, missing native primitives, **32-bit Python**, **a non-x64 architecture**)
 the command refuses with `uninstall.unsafe_platform` **before the first change**. Running anyway
 could create files outside the project, and for an irreversible command that risk cannot be replaced
@@ -274,13 +288,16 @@ SAGE installed into that host.
 **While an untouched host settings file remains, the install record (`docs/sage_harness`) is kept
 with it.** Discarding the receipt first would leave the next run with no way to prove why that file
 is there. Every run in that state is a `PARTIAL(1)` that changes nothing and repeats the same paths.
+
 Only once the user repairs the file — so the SAGE registration can actually be removed — is the
 install record deleted, as the last asset. Removing the CLI package while residue remains makes the
 host invoke a missing executable, so that ordering is called out too.
 
 Damage is reported as **coordinates**, not as one flattened sentence: the JSON pointer with expected
 and actual types, the line and column of a syntax error, the byte offset of a UTF-8 error, and the
-errno name of a failed read. Configuration values, command strings, surrounding JSON, and raw OS
+errno name of a failed read.
+
+Configuration values, command strings, surrounding JSON, and raw OS
 exception text are never included — that content belongs to the user and flows into logs and CI
 output. A JSON key that is not identifier-shaped is redacted from the pointer: losing the coordinate
 costs less than leaking the value.
@@ -314,10 +331,14 @@ requires `command`, `http` requires `url`, `mcp_tool` requires `server` and `too
 events accept all five kinds, some accept everything except `prompt` and `agent`, and `SessionStart`
 and `Setup` accept only `command` and `mcp_tool`. A handler an event does not accept makes the
 document one we do not understand, so the file is preserved rather than rewritten even when a SAGE
-registration is visible. For a host whose contract table we carry (currently Claude), an event
+registration is visible.
+
+For a host whose contract table we carry (currently Claude), an event
 missing from that table is likewise not assumed to allow everything — saying we do not know is
 better than guessing. Codex does not share Claude's table; it is tracked as a separate contract and
-is not restricted by kind until its own table is carried. SAGE ownership comparison and removal
+is not restricted by kind until its own table is carried.
+
+SAGE ownership comparison and removal
 apply **only to `command` handlers**, so a normal `prompt`, `agent`, `http`, or `mcp_tool` hook
 sitting alongside ours is not reported as damage and stays untouched. Another kind that happens to
 carry a `command` property equal to ours is still not ours. An unknown kind, or a missing field
@@ -344,7 +365,9 @@ prompt and JSON are never mixed into one stream.
 Path display goes through **one function** shared by the screen and `--json`. Project assets appear
 relative to the repository root, global assets as `$CODEX_HOME/skills/...`, and control characters
 or newlines inside file names are escaped — printed raw, one list line becomes two, and a name
-someone else chose gets to forge a line in our output. A path pointing outside the write root is
+someone else chose gets to forge a line in our output.
+
+A path pointing outside the write root is
 shown only as `<outside-project>` — that string was chosen by whatever tried to escape, not by us.
 That rendering is `path`; the old `project_path` field, which appended a relative path to an
 absolute one, is gone. Every entry also carries the reason code (`reason`), the structured damage
@@ -354,7 +377,9 @@ The install record (manifest) is first checked for **whether it can serve as own
 Required fields, types, `installed_hosts`, `assets` entries, `core_renders` receipts, and skill
 receipts are validated **all the way down** by the **same contract** install uses, and a violation
 ends the run with `BLOCKED(2)` before any confirmation. An empty receipt means "we do not know what
-was placed", and deleting from a state of not knowing is deleting someone else's file. Reading an
+was placed", and deleting from a state of not knowing is deleting someone else's file.
+
+Reading an
 empty manifest as normal means "the install is proven and nothing was placed", which erases the
 evidence first and then reports nothing left to do. A destination that is the filesystem root or one
 of its direct children (`/usr`, `/opt`, `/Users`) is likewise `BLOCKED(2)` at planning time, with
@@ -432,7 +457,9 @@ never waivable by override.
 `convert` additionally requires `pdca.fast_cycle.standard_transition.enabled: true`. It is the path
 for a cycle already past Phase 00 to adopt the Fast contract without authoring a composite plan. The
 conversion **writes no document**: existing Phases 00–04 are not deleted, moved, merged, or
-rewritten, and no conversion metadata is inserted into them. The record of authority is the single
+rewritten, and no conversion metadata is inserted into them.
+
+The record of authority is the single
 `fast_convert` entry in `.sage/fast_cycle.jsonl`, which lists the phases that existed at conversion
 time. A converted run waives **only the pre-implementation phases that list can show** — convert at
 Phase 00 and 01–03 are still required before source edits. Without all of
@@ -456,7 +483,9 @@ Fast commands are available only for L2/L3 when `pdca.fast_cycle.enabled: true`.
 separate from `--level`, which selects the Fast review contract. `open` validates the complete input
 set before writing either the plan or audit. An active Fast run blocks `sage cycle clear` and stem
 switching. Close normally with `fast-cycle close` before `cycle clear`; abandon with
-`fast-cycle abort` before `cycle clear`. Stop all live same-stem reviews explicitly with `review-loop abort` before Fast termination; Fast close/abort refuses while any remain.
+`fast-cycle abort` before `cycle clear`.
+
+Stop all live same-stem reviews explicitly with `review-loop abort` before Fast termination; Fast close/abort refuses while any remain.
 
 ## Reviews and loops
 
@@ -467,53 +496,61 @@ switching. Close normally with `fast-cycle close` before `cycle clear`; abandon 
 | `sage review-loop open [--cycle-stem S --lenses CSV]` | Start a review loop. A run is always bound to a cycle — without `--cycle-stem` the declared cycle (`SAGE_CYCLE_STEM` > `.sage/cycle.json`) is used, and the open is refused when none resolves. Fast binds exact stem and lenses |
 | `sage review-loop round --findings-file FILE [--tokens N --peer-tokens "<REVIEWER_TOKENS value>"]` | Record the round sidecar (`sage.review-round/1`: verbatim findings, sources, refutation reasons, dispositions). Counts and the severity receipt are derived from it; its sha256 and the working-tree delta since the previous round are recorded too |
 | `sage review-loop round [... --lens-receipts CSV] [--survived-by-severity P0=N,P1=N,P2=N,P3=N] [--peer-tokens "<REVIEWER_TOKENS value>"]` | Record counts by hand without a sidecar (`sidecar: absent`): findings, rebuttals, fixes, Fast lens receipts, the per-severity residual receipt, and the reviewer's measured usage. The working-tree id and the delta since the previous round are recorded with or without a sidecar |
-| `sage review-loop next` | Produce a deterministic continue, stop, or ask recommendation. When the cycle's rounds reach `max_cycle_rounds` it prints `NEXT: ASK kind=CYCLE_CAP`; on a policy-2 `converge_on: blocking` run after one complete confirmation and the Fast minimum with an undecided critical P2 it prints `NEXT: ASK kind=CRITICAL_P2 findings=<ids>` |
+| `sage review-loop next` | Recommend `CONTINUE`, `STOP`, or `ASK`. See [cross review](cross-review.en.md) for when the command asks about unresolved Critical P2 findings or the cycle cap. |
 | `sage review-loop decide --run-id ID --cycle continue --extend N --reason R --decided-by W` | Record the user's "continue" at the cycle cap in the audit and raise the cap by N rounds |
-| `sage review-loop decide --run-id ID --finding F [--claim H] --fix\|--accept --reason R --decided-by W` | Record the developer's decision on one critical P2 (fix or accept as residual), bound to that round's finding text (claim hash). Policy 2 `--claim` copies the displayed `<claimprefix>@<finalroundhashprefix>` (12@12; round minimum 12); stale final snapshots are refused. Legacy retains plain prefixes (8+) |
+| `sage review-loop decide --run-id ID --finding F --claim H --fix\|--accept --reason R --decided-by W` | Record the developer's decision on one critical P2 (fix or accept as residual), bound to that round's finding text (claim hash). Policy 2 `--claim` copies the displayed `<claimprefix>@<finalroundhashprefix>` (12@12; round minimum 12); stale final snapshots are refused. Legacy retains plain prefixes (8+) |
 | `sage review-loop ledger add\|show\|render [--cycle-stem S]` | Cycle carry-over ledger. `add` records out-of-scope decisions and known pre-existing defects; `render` prints the packet's "Decisions and residuals" section |
 | `sage review-loop abort --run-id ID --reason R --confirmed-by W --confirm USER_STOPPED` | Explicit user stop: records nonapproval `BLOCKED/USER_STOPPED` while preserving findings, usage and caps. Stop live reviews before Fast termination |
 | `sage review-loop close` | Close the loop with `--result APPROVED\|BLOCKED`. Stopping at the cycle cap is `--result BLOCKED --reason CYCLE_CAP` |
-| `sage review-loop close --reason USER_AUTHORIZED_EARLY --authorization-reason R --confirmed-by W --confirm USER_AUTHORIZED_EARLY` | Close before convergence on an explicit user authorization (reduced-assurance markers required) |
-| `sage review-loop close --result APPROVED --reason CONVERGED_RESIDUAL --iterations N` | Approve a `converge_on: blocking` run once no blocking finding is left and only non-blocking residuals survive. Reduced assurance `REDUCED_BY_POLICY` (markers required) |
+| `sage review-loop close --run-id ID --result APPROVED --reason USER_AUTHORIZED_EARLY --iterations N --authorization-reason R --confirmed-by W --confirm USER_AUTHORIZED_EARLY` | Close before convergence on an explicit user authorization (reduced-assurance markers required) |
+| `sage review-loop close --run-id ID --result APPROVED --reason CONVERGED_RESIDUAL --iterations N` | Approve a `converge_on: blocking` run once no blocking finding is left and only non-blocking residuals survive. Reduced assurance `REDUCED_BY_POLICY` (markers required) |
 | `sage retro --feature STEM` | Generate a completed-cycle retrospective note and distillation input |
 | `sage retro --check NOTE` | Verify that a retrospective note is not an untouched template |
 
-For an actual repair of a carried Critical in policy-2 blocking (excluding all-P2 severity
-blocking), record `status: fixed` rather than `refuted`. The exact origin, claim and impact
-metadata must match the recorded user fix decision. Add `critical_review.resolution` with
-nonempty actual change evidence in `change` and a `verification` array. Each vote needs a unique
-`refuter`, `verdict: verified|unverified|uncertain` and nonempty `reason`. `verified` votes must
-be a strict majority of max(configured refuters, received unique verifiers), with that item's
-`refute_pending: false`. Fix selection, empty evidence, ties or duplicate verifiers are not resolution.
-Terminal `fixed` preserves resolution, verification evidence and the original decision; REFUTE
-votes are not repair verification. Ordinary findings and legacy behavior remain unchanged;
-generic counts conservatively count fixed as surviving until the v2 validator accepts the
-transition. Audit-only approval consumers also recheck the common verdict from the audit prefix
-immediately before close: an APPROVED label or valid hash chain alone cannot bypass blockers.
-An incidental-repair claim alone cannot resolve it automatically. Without exact fix authority,
-preserve the active item for final user judgment, then confirm it with the fixed evidence above.
+### Verify a carried Critical P2 repair
+
+Use `status: fixed` for a carried Critical P2 repaired in a policy-2 `blocking` run.
+Runs that block all P2 findings follow the existing procedure.
+
+1. **Match the user's fix authorization.** Origin, claim, and impact must match the recorded `fix` decision. Keep an item without exact authorization active for final user judgment.
+2. **Record the actual change.** Add nonempty evidence to `critical_review.resolution.change` and include a `verification` array. A fix selection or a claim of incidental repair alone leaves the item active.
+3. **Check the verification votes.** Each vote needs a unique `refuter`, a `verdict` of `verified`, `unverified`, or `uncertain`, and a nonempty `reason`. The number of verified votes must be a strict majority of the larger of the configured refuter count and the received unique verifier count. The item must have `refute_pending: false`.
+
+The `fixed` transition retains the resolution, votes, and original decision. Only repair verification votes count toward repair evidence. Do not reuse refutation votes. Generic counts retain a fixed finding as surviving until the v2
+validator accepts the transition. Ordinary findings and legacy runs continue through their existing procedures.
+Audit-only consumers recheck the common verdict on the audit prefix immediately before close.
+An `APPROVED` label and valid hash chain alone do not clear blockers.
+
+### Reviewer results and early completion
 
 The reviewer's `REVIEWER_*` output lines, handling per failure reason, and how to record usage are
 in [Cross review](cross-review.en.md).
 
 Early completion requires `pdca.review_loop.early_completion.enabled: true` and is available while
 `sage review-loop next` recommends `CONTINUE` or has stopped at a ceiling the user decides
-(`STOP BUDGET_ITER`, `ASK CYCLE_CAP`). It is not an iteration waiver but an explicit user acceptance
-of residual non-blocking risk, so an authorization does not carry any of these past the gate: zero
-completed rounds or fewer than `minimum_completed_rounds`, unresolved findings at a
-`severity_block` severity, architecture escalation or `BLOCKED_ARCH`, a token budget overrun
-(`BUDGET_TOK`), unresolved Done Criteria or a missing revision rerun, acceptance `FAIL`, a required
-`NOT TESTED` without an active waiver, audit damage or chain/sequence failure, and a binding
-mismatch. The close disclosure lists the residual findings from the last round's sidecar.
+(`STOP BUDGET_ITER`, `ASK CYCLE_CAP`).
+
+Early completion records the user's explicit acceptance of remaining non-blocking risk. Any of the following still blocks it.
+
+- **Missing required review** — zero complete rounds, fewer than `minimum_completed_rounds`, unresolved Done Criteria, or a missing revision rerun.
+- **Blocking findings or limits** — unresolved findings at a `severity_block` severity, architecture escalation or `BLOCKED_ARCH`, or a token budget overrun (`BUDGET_TOK`).
+- **Unresolved acceptance** — acceptance `FAIL`, or a required `NOT TESTED` without an active waiver.
+- **Audit errors** — audit damage, a failed chain or sequence check, or a binding mismatch.
+
+The close disclosure lists the residual findings from the last round's sidecar.
 
 The verdict token stays `APPROVED` for compatibility, so the Phase 05 document records how it was
 reached. What decides a block is **the value, not the presence** of a marker. Writing either
 `Review-Assurance: REDUCED_BY_USER_AUTHORIZATION` or `Review-Close-Reason: USER_AUTHORIZED_EARLY`
-counts as claiming reduced assurance. Once claimed — or once the audit itself closed early — all
+counts as claiming reduced assurance.
+
+Once claimed — or once the audit itself closed early — all
 four markers (`Review-Assurance`, `Review-Close-Reason`, `Review-Rounds`, `Residual-Findings`) must
 appear exactly once each outside fenced code blocks, with values matching the audit record. A
 normally closed run that claims reduced assurance is blocked, and so is an early-closed run that
-omits the markers — the server authority applies the same rule to that second case. A single neutral
+omits the markers — the server authority applies the same rule to that second case.
+
+A single neutral
 line such as `Review-Rounds: 3` is not blocked. The `(configured max: <max>)` part of
 `Review-Rounds` is matched too — it is the denominator that says how much review was skipped, so
 inflating or lowering it changes how the document reads. A project with no ceiling configured writes
@@ -524,7 +561,9 @@ The residual approval of blocking convergence (`converge_on: blocking`), `CONVER
 the same four markers with different values — `Review-Assurance: REDUCED_BY_POLICY` and
 `Review-Close-Reason: CONVERGED_RESIDUAL`. The value tells who accepted the residuals (the user on the
 spot versus the project policy). Writing either token alone is a claim, and a value that differs from
-the audit's close reason is blocked. The server authority records this run's assurance as
+the audit's close reason is blocked.
+
+The server authority records this run's assurance as
 `REDUCED_BY_POLICY`. A residual close goes through the same audit-integrity, Done Criteria and
 acceptance checks as an early completion, and recomputes the verdict inside the lock — it is refused
 if a round or decision was added in between. On a `blocking` run with surviving findings, a
@@ -535,7 +574,9 @@ What an early completion accepts is residual review findings, not unverified req
 selected Phase 04 still carries an acceptance `FAIL`, or a required `NOT TESTED` without an active
 exact waiver, the early close is refused and nothing is appended. That judgment uses **the same
 policy and the same parser** as the Phase 06 report gate, so a project that does not use
-`verification.acceptance` gains no new gate here. Build/test/lint results, though, live only in
+`verification.acceptance` gains no new gate here.
+
+Build/test/lint results, though, live only in
 Phase 03 prose where no gate can read them: an early close over a failing required check is a state
 the engine cannot stop, so a person has to.
 
@@ -706,6 +747,12 @@ sage review-loop abort --run-id <id> --reason 'the user supplied reason' --confi
 
 `BLOCKED/USER_STOPPED` is not approval. It permits a zero-round, CONTINUE, ASK or pending STOP run, but refuses a damaged audit or an already closed run. It preserves rounds, tokens, unresolved Critical origins and cycle usage. The confirmer is a local self-assertion, not authenticated identity. Agents must not invent user intent or a confirmer.
 
-Effective policy2 uses run-open configuration for both next and close. Valid incomplete lens/unexplored evidence at the iteration ceiling can close `BLOCKED/BUDGET_ITER`; missing evidence does not grant approval or extend a ceiling. A Fast review open requires explicit `--lenses` matching the active Fast run. Both Fast abort and normal close refuse live same-cycle reviews: stop each review explicitly first, then retry the Fast command. There is no automatic two-file terminal transaction.
+[Critical P2 policy 2](profile-reference.en.md#when-critical-p2-needs-a-decision) uses the configuration captured at run open for both `next` and `close`. At the iteration limit, a run with valid evidence of incomplete lens coverage or unexplored areas can close as `BLOCKED/BUDGET_ITER`. Approval and cap extensions still require their own conditions.
+
+For a Fast run:
+
+1. Open the review with explicit `--lenses` matching the active Fast run.
+2. If the user stops Fast and same-cycle reviews are open, explicitly stop each review first. For normal completion, close each review through its own outcome before closing Fast.
+3. Run the Fast abort or close command after the reviews have ended. Fast refuses the operation while any of those reviews remain open.
 
 Upgrade the package and project assets together: inspect `sage upgrade --check`, then use `sage upgrade --apply`. Both the CLI and public abort writer refuse old or partially installed active runtimes. USER_STOPPED histories are incompatible with older readers. Finish the affected stem with the new assets or restore those assets after rollback; never delete historical audit lines to satisfy an old reader.

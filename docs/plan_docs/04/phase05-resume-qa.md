@@ -79,7 +79,9 @@ root `SessionStart source=fork` 전달 계약 자체는 M2/R3에 남는다. 위 
 - `leader`, `implementer-a`, `implementer-b`, `reviewer` 각각 실제 `load_local`의 자기 content/ref SHA 일치, 명시 role에서 Claude/Codex `overlay_context.current` context 없음/issue 없음: **8개 역할-runtime case PASS**.
 - `finite_scoped.py`, `scoped-result.json`, `scoped-*.log`에 명령/결과를 보존했다. worker suppression은 함수 경계이며 native 모델 수신과 구분한다.
 
-`source-bridge.json`에서 고정 B/subject와 현재 worktree의 관련 파일 8개를 비교했다. packet/launcher/selector에 해당하는 `overlay_local.py`, `commands/review.py`, `peer_process.py`, `overlay_classify.py`, `overlay_delivery.py`, `hook_runtime.py`, team CORE는 같았고 **`runtime/overlay_context.py`는 달랐다**. 현재 병행 수리가 진행 중이므로 이 과거 snapshot 테스트를 새 최종 제품의 전체 PASS로 승격하지 않는다. 최종 freeze 후 변경된 분기와 그 호출 경계만 다시 실행하고, 유지된 native 근거는 같은 byte/계약의 hash bridge를 명시하여 재사용할 수 있다. 제품 한 줄이 바뀔 때마다 영향 없는 모든 모델 진단을 무조건 처음부터 다시 하는 것도 원문의 요구는 아니다.
+`source-bridge.json`에서 고정 B/subject와 현재 worktree의 관련 파일 8개를 비교했다. packet/launcher/selector에 해당하는 `overlay_local.py`, `commands/review.py`, `peer_process.py`, `overlay_classify.py`, `overlay_delivery.py`, `hook_runtime.py`, team CORE는 같았고 **`runtime/overlay_context.py`는 달랐다**.
+
+현재 병행 수리가 진행 중이므로 이 과거 snapshot 테스트를 새 최종 제품의 전체 PASS로 승격하지 않는다. 최종 freeze 후 변경된 분기와 그 호출 경계만 다시 실행하고, 유지된 native 근거는 같은 byte/계약의 hash bridge를 명시하여 재사용할 수 있다. 제품 한 줄이 바뀔 때마다 영향 없는 모든 모델 진단을 무조건 처음부터 다시 하는 것도 원문의 요구는 아니다.
 
 ## 우선순위와 남은 실제 gap
 
@@ -94,11 +96,15 @@ root `SessionStart source=fork` 전달 계약 자체는 M2/R3에 남는다. 위 
 
 parent가 위 유한 matrix를 채택하고 실제 계정 **사용자 turn 1개** 및 localhost mock case 1개를 추가 승인했다. 아래 두 case는 그 범위 안에서 실행했으며 재시도나 추가 실제 계정 turn은 없었다. 현재 병행 수리 중인 최종 후보와 구분하여, 기존 immutable source로 남은 경로의 증거를 확보했다.
 
-시험 source는 B/codex/subject이며 product inventory **216파일 / `sha256:70d33114c45ec4cc80111a7b319bca3ce60a2094915240411793dc3bd0a27bd8`**다. 전체 고정 subject 식별자는 `208ee71a8a574a27a5d9d17cf11e8f3b833c6aef36c3f36d70be89ea1c673ef8`이다. 새 harness/결과는 QA scratch 아래 `resume_one_turn.py`, `mock_apply_patch.py`, `assess_narrow_cases.py`, `narrow-case-assessment.json`에 보존했다. 엔진 source/00/01은 수정하지 않았다.
+시험 source는 B/codex/subject이며 product inventory **216파일 / `sha256:70d33114c45ec4cc80111a7b319bca3ce60a2094915240411793dc3bd0a27bd8`**다. 전체 고정 subject 식별자는 `208ee71a8a574a27a5d9d17cf11e8f3b833c6aef36c3f36d70be89ea1c673ef8`이다.
+
+새 harness/결과는 QA scratch 아래 `resume_one_turn.py`, `mock_apply_patch.py`, `assess_narrow_cases.py`, `narrow-case-assessment.json`에 보존했다. 엔진 source/00/01은 수정하지 않았다.
 
 ### A2 — 기존 exact-max thread의 새 process resume 후 제품 검증 작업
 
-기존 실제 thread `01a1acab-5b18-7da2-980d-995f2f7ec81a`의 session 파일과 격리 config를 새 `codex-resume-one/home`에 복사하여 **새 app-server process**에서 `thread/resume`했다. 기존 consumer는 후속 slot 시험에서 작은 source로 바뀌어 있었으므로, 사전 합의한 격리 B/codex/consumer에 보존 max catalog의 원문14개를 잠시 복원했다. `collect_catalog`가 과거 `catalog.json`과 **전체 dict 동일**하고 serialized render가 정확 **49,152 UTF8 bytes**임을 먼저 assert했다. 설치 CORE를 재선택하거나 source를 fetch하지 않았다.
+기존 실제 thread `01a1acab-5b18-7da2-980d-995f2f7ec81a`의 session 파일과 격리 config를 새 `codex-resume-one/home`에 복사하여 **새 app-server process**에서 `thread/resume`했다.
+
+기존 consumer는 후속 slot 시험에서 작은 source로 바뀌어 있었으므로, 사전 합의한 격리 B/codex/consumer에 보존 max catalog의 원문14개를 잠시 복원했다. `collect_catalog`가 과거 `catalog.json`과 **전체 dict 동일**하고 serialized render가 정확 **49,152 UTF8 bytes**임을 먼저 assert했다. 설치 CORE를 재선택하거나 source를 fetch하지 않았다.
 
 사용자 input은 Text 하나뿐이다. 현재 active target으로 다음 제품 검증 단계의 짧은 Markdown checklist와 applicable observed JSON을 작성하도록 했다. 새로운 실제 turn은 `01a1aefe-525b-7973-beac-c18df5074464`이며 native persisted `turn_context.model=gpt-6.1-sol`, CLI `0.166.0`이다.
 
@@ -117,7 +123,9 @@ parent가 위 유한 matrix를 채택하고 실제 계정 **사용자 turn 1개*
 
 ### A5 — 별도 native apply_patch wire의 도구 실행 직전 차단
 
-`codex-apply-patch-mock/consumer`는 별도 격리 복사본이다. localhost endpoint만 사용하는 native Codex app-server를 연결했으며 **실제 계정 모델 호출0**이다. 정상 UPS의 완전 catalog를 먼저 확인한 뒤, 첫 model endpoint 응답을 만들 때 installed `.codex/skills/sage-team/SKILL.md`에 닫히지 않은 managed marker를 넣었다. 그 응답은 Code Mode의 `tools.apply_patch`로 sentinel 파일을 추가하도록 요청했다. readonly sandbox 자체의 거부로 오인하지 않도록 이 격리 consumer thread는 workspace-write/approval never였다.
+`codex-apply-patch-mock/consumer`는 별도 격리 복사본이다. localhost endpoint만 사용하는 native Codex app-server를 연결했으며 **실제 계정 모델 호출0**이다. 정상 UPS의 완전 catalog를 먼저 확인한 뒤, 첫 model endpoint 응답을 만들 때 installed `.codex/skills/sage-team/SKILL.md`에 닫히지 않은 managed marker를 넣었다.
+
+그 응답은 Code Mode의 `tools.apply_patch`로 sentinel 파일을 추가하도록 요청했다. readonly sandbox 자체의 거부로 오인하지 않도록 이 격리 consumer thread는 workspace-write/approval never였다.
 
 관측 thread는 `01a1aeff-aca2-7c11-8473-bbea0f31cec7`이며 실제 native 이벤트는 **`PreToolUse tool_name=apply_patch`**였다. Bash와 별도 wire가 실제로 존재했다.
 

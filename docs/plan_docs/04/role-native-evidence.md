@@ -47,7 +47,9 @@ scratch는 `/Users/sejon/project/sage_project_worktree/overlay-context-phase04-r
 
 Claude model/session은 native stream의 system init/result에서, Codex session은 native `thread.started`, model은 격리 session의 `turn_context.model`에서 확인했다. backend alias의 내부 provenance를 검증했다고 주장하지 않는다. 두 모델 모두 마지막에 `DIAGNOSTIC_ONLY`를 출력했다. CLI의 `REVIEWER_STATUS: COMPLETE`는 이 진단 프로세스의 정상 완료이며 엔진 변경의 검토 승인이나 Phase 05 종료를 의미하지 않는다.
 
-제품 controlled launcher는 의도적으로 빈 `sage-peer-*` cwd에서 실행한다. Claude는 `--restricted --disallowedTools Agent Task --setting-sources= --strict-mcp-config --disable-slash-commands --no-session-persistence`, Codex는 read-only sandbox, strict config, `mcp_servers={}`, web search/memories/hooks/multi-agent disable을 사용했다. `REVIEWER_CONTROLS: full`, `REVIEWER_AUDIT: ok`를 확인했다. 따라서 이 실제 headless 경로의 catalog 0 관측은 **역할 env만으로 hook이 억제됐다는 native 단독 실험이 아니다**. 제품 launcher가 hooks/프로젝트 지침 자동 공급을 막는 격리 조건과 함께 성립한다. role env의 collector 억제는 아래 함수 경계 관측으로 구분한다.
+제품 controlled launcher는 의도적으로 빈 `sage-peer-*` cwd에서 실행한다. Claude는 `--restricted --disallowedTools Agent Task --setting-sources= --strict-mcp-config --disable-slash-commands --no-session-persistence`, Codex는 read-only sandbox, strict config, `mcp_servers={}`, web search/memories/hooks/multi-agent disable을 사용했다. `REVIEWER_CONTROLS: full`, `REVIEWER_AUDIT: ok`를 확인했다.
+
+따라서 이 실제 headless 경로의 catalog 0 관측은 **역할 env만으로 hook이 억제됐다는 native 단독 실험이 아니다**. 제품 launcher가 hooks/프로젝트 지침 자동 공급을 막는 격리 조건과 함께 성립한다. role env의 collector 억제는 아래 함수 경계 관측으로 구분한다.
 
 첫 Codex CLI 시도는 상위 프로세스 host 표지가 없는 상태에서 `active_host=auto`의 기존 default가 claude로 해석되어 preflight rc2로 막혔다. 이때 Codex child/모델 호출은 없었다. `preflight-review.*`에 보존했다. fixture 호출 상위 env에 명시 `SAGE_HOST=codex`를 준 후 제품 CLI를 실행한 **실제 Codex 진단 1회**만 위 표에 포함했다. 이 fallback 관측을 새 catalog 전달 결함으로 분류하지 않았다.
 
@@ -64,7 +66,9 @@ Claude model/session은 native stream의 system init/result에서, Codex session
 | 명시 `SAGE_OVERLAY_ROLE=reviewer` 또는 `implementer-a`로 `overlay_context.current` 실행 | 두 host runtime 모두 `context=''`, issue 없음. root 14 source 입력 검증은 유지 |
 | installed `.claude`, `.codex`, `docs/sage_harness`에 개인 role marker가 영구 삽입 | 0개 |
 
-이 결과는 **loader/host가 작성한 worker packet과 함수 경계**까지만 입증한다. 실제 Claude Agent implementer-a child가 packet을 받아 적용하거나 자체 압축 뒤 복구한 native 실행은 **NOT_TESTED**다. host별 실제 모델 호출 한 번을 reviewer CLI 진단에 사용했고, 해당 제품 reviewer controls는 Agent/Task 실행을 금지한다. 같은 headless 호출에서 worker를 생성하여 이 제약을 바꾸지 않았다. 실제 Agent child, fork inherited context와 신규 packet의 구분, child 자체 압축 복구를 이 작은 진단의 PASS로 세지 않는다.
+이 결과는 **loader/host가 작성한 worker packet과 함수 경계**까지만 입증한다. 실제 Claude Agent implementer-a child가 packet을 받아 적용하거나 자체 압축 뒤 복구한 native 실행은 **NOT_TESTED**다. host별 실제 모델 호출 한 번을 reviewer CLI 진단에 사용했고, 해당 제품 reviewer controls는 Agent/Task 실행을 금지한다.
+
+같은 headless 호출에서 worker를 생성하여 이 제약을 바꾸지 않았다. 실제 Agent child, fork inherited context와 신규 packet의 구분, child 자체 압축 복구를 이 작은 진단의 PASS로 세지 않는다.
 
 ## 비용·원자료·종료 점검
 
@@ -75,7 +79,9 @@ Claude model/session은 native stream의 system init/result에서, Codex session
 
 이는 CLI가 관측한 이 작은 진단의 usage이며 전체 세션/서비스 총비용 보장은 아니다. Codex 인증은 격리 CODEX_HOME의 로컬 symlink로만 연결했고 종료 시 제거했다. `assessment.json`에서 남은 auth symlink 0, subject/current source drift 0, reference hash 일치, 개인 marker 설치본 유출 0을 확인했다. 전역 user 설정을 변경하지 않았다.
 
-원자료는 scratch의 `setup_role.py`, `run_roles.py`, `run_codex_explicit.py`, `peer_recorder.py`, `assess_roles.py`, `subject-hashes.json`, `assessment.json`, `deterministic-receipts.json`, `worker-loader.*`, `worker-packet.json`, `<host>/peer-launch.json`, `<host>/peer.stdout`, `<host>/peer.stderr`, `<host>/review.*`다. 모델 입력/출력 파일에는 새 진단 marker만 사용했다. `packet.md`의 SHA-256은 `4b8d2cf97fc320456e6d3408e986c50a31cd6a810530a8b57d5de28c521d56a8`이며 실제 두 launcher prompt에 같은 packet 문자열이 포함됨을 확인했다.
+원자료는 scratch의 `setup_role.py`, `run_roles.py`, `run_codex_explicit.py`, `peer_recorder.py`, `assess_roles.py`, `subject-hashes.json`, `assessment.json`, `deterministic-receipts.json`, `worker-loader.*`, `worker-packet.json`, `<host>/peer-launch.json`, `<host>/peer.stdout`, `<host>/peer.stderr`, `<host>/review.*`다.
+
+모델 입력/출력 파일에는 새 진단 marker만 사용했다. `packet.md`의 SHA-256은 `4b8d2cf97fc320456e6d3408e986c50a31cd6a810530a8b57d5de28c521d56a8`이며 실제 두 launcher prompt에 같은 packet 문자열이 포함됨을 확인했다.
 
 ## 수용 조건 추적
 
@@ -91,4 +97,6 @@ Claude model/session은 native stream의 system init/result에서, Codex session
 
 ## 최종04 집계 시점의 subject 차이
 
-위 drift0은 해당 역할 시험 종료 시점 관측이다. 이후 Claude 예산/L1 호환 보완 뒤 최종 집계에서 보존 subject378개와 현재 소스를 비교하면7개 파일 차이가 있다: `sage/overlay_delivery.py`, `sage/commands/doctor.py`, `scripts/sage_harness/hooks/runtime/{overlay_context,hook_runtime}.py`, `scripts/sage_harness/hooks/tests/test_{doctor,overlay_runtime_delivery,overlay_delivery}.py`. 역할 packet/launcher 소스는 동일하지만 실제 계정 진단을 최종 후보에서 다시 실행하지 않았다. 최종 일반 회귀는 현재 runtime의 역할 억제 경계를 포함하며, 이것을 최종 후보 native Agent/실제 reviewer 재시험으로 승격하지 않는다. 최종 집계는 `overlay-context-evidence/phase04-final-assessment.json`이다.
+위 drift0은 해당 역할 시험 종료 시점 관측이다. 이후 Claude 예산/L1 호환 보완 뒤 최종 집계에서 보존 subject378개와 현재 소스를 비교하면7개 파일 차이가 있다: `sage/overlay_delivery.py`, `sage/commands/doctor.py`, `scripts/sage_harness/hooks/runtime/{overlay_context,hook_runtime}.py`, `scripts/sage_harness/hooks/tests/test_{doctor,overlay_runtime_delivery,overlay_delivery}.py`.
+
+역할 packet/launcher 소스는 동일하지만 실제 계정 진단을 최종 후보에서 다시 실행하지 않았다. 최종 일반 회귀는 현재 runtime의 역할 억제 경계를 포함하며, 이것을 최종 후보 native Agent/실제 reviewer 재시험으로 승격하지 않는다. 최종 집계는 `overlay-context-evidence/phase04-final-assessment.json`이다.

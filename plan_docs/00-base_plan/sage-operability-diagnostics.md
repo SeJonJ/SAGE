@@ -177,7 +177,9 @@ SAGE CLI로 사이클을 열지 않기로 했으므로 `Phase00-Hash`·`Done-Cri
 ### D3. block 키에서 code를 기계 변환하지 않고 명시 매핑만 쓴다
 
 - **설계:** §5.2가 "진단 code는 `gate.<message_key에서 block_ 접두 제거>`로 결정론 변환하거나 명시 매핑한다"며 두 선택지를 준다.
-- **문제:** 기계 변환은 **무엇이 키인지조차 스스로 판단하지 못한다.** `block_*` 패턴으로 잡히는 33건 중 4건은 메시지 키가 아니다 — `block_message`는 함수명, `block_reason`은 함수 파라미터, `block_release`는 profile 설정 키, `block_stale`은 다른 키의 prefix다. 변환기에 이 넷을 그대로 먹이면 `gate.message`·`gate.reason`·`gate.release`·`gate.stale`이라는 안정 식별자가 만들어진다. 함수명과 설정 키에서 파생된 사용자 노출 식별자이고, 안정 식별자는 한 번 사용자·CI에 나가면 되돌릴 수 없다. 남은 29개도 접두 제거만으로는 `stale`·`stale_done_criteria_approval`·`stale_done_criteria_revision`처럼 같은 namespace에 뭉쳐 서로 구분되지 않는다.
+- **문제:** 기계 변환은 **무엇이 키인지조차 스스로 판단하지 못한다.** `block_*` 패턴으로 잡히는 33건 중 4건은 메시지 키가 아니다 — `block_message`는 함수명, `block_reason`은 함수 파라미터, `block_release`는 profile 설정 키, `block_stale`은 다른 키의 prefix다. 변환기에 이 넷을 그대로 먹이면 `gate.message`·`gate.reason`·`gate.release`·`gate.stale`이라는 안정 식별자가 만들어진다.
+
+  함수명과 설정 키에서 파생된 사용자 노출 식별자이고, 안정 식별자는 한 번 사용자·CI에 나가면 되돌릴 수 없다. 남은 29개도 접두 제거만으로는 `stale`·`stale_done_criteria_approval`·`stale_done_criteria_revision`처럼 같은 namespace에 뭉쳐 서로 구분되지 않는다.
 - **변경:** 설계가 허용한 두 선택지 중 **명시 매핑만** 채택하고 기계 변환 경로 자체를 만들지 않는다. 실제 메시지 키 29개 각각에 의미 있는 code를 사람이 정하고, 키가 아닌 4건은 애초에 대상에서 제외한다.
 - **설계 의도 보존:** §5.2의 "애매한 자동 추론은 금지하고 build-time oracle이 누락을 잡는다"를 더 좁게 지킨 것이다. 기존 `message_key` 이름은 호환 계약이므로 그대로 둔다.
 
@@ -354,14 +356,18 @@ SAGE CLI로 사이클을 열지 않기로 했으므로 `Phase00-Hash`·`Done-Cri
 - Changed-At: Phase 05
 - Reason: 두 번째 독립 검토가 재작업 산출물에서 반례 5건을 더 재현했다. 그중 하나(project 소유 집행 hook의 fail-open)는 첫 재작업이 만든 회귀이며, 나머지는 새 코드가 기존 gate·wire 계약과 어긋난 지점이다.
 - Affected-Phases: 01, 02, 03, 04
-- Summary: manifest 판독 실패의 예외 목록을 닫힌 built-in 집합으로 바꿔 임의의 project 정책 hook이 통과하지 못하게 했다. 조회의 phase readiness가 게이트의 Fast 면제 판정을 그대로 쓰게 하고, 판정 실패를 BLOCK으로 올렸다. mode 판정 전에 감사의 semantic 불변식을 확인한다. runtime 직접 BLOCK 3곳을 복구 렌더러로 수렴시키고, Codex Stop의 core-load·dispatch를 host 렌더러로 보냈다. 인수 상태에서 `부분`을 제거했다 — AC28은 범위를 실증 가능한 축으로 좁혀 PASS, AC29는 7종 × 양 host 14조합 증거로 PASS, 좁히며 빠진 축은 AC80으로 분리해 사유 있는 N/A로 남겼다. 인수 기준 11개를 추가했다(OPD-AC80~90).
+- Summary: manifest 판독 실패의 예외 목록을 닫힌 built-in 집합으로 바꿔 임의의 project 정책 hook이 통과하지 못하게 했다. 조회의 phase readiness가 게이트의 Fast 면제 판정을 그대로 쓰게 하고, 판정 실패를 BLOCK으로 올렸다. mode 판정 전에 감사의 semantic 불변식을 확인한다. runtime 직접 BLOCK 3곳을 복구 렌더러로 수렴시키고, Codex Stop의 core-load·dispatch를 host 렌더러로 보냈다.
+
+  인수 상태에서 `부분`을 제거했다 — AC28은 범위를 실증 가능한 축으로 좁혀 PASS, AC29는 7종 × 양 host 14조합 증거로 PASS, 좁히며 빠진 축은 AC80으로 분리해 사유 있는 N/A로 남겼다. 인수 기준 11개를 추가했다(OPD-AC80~90).
 
 ### Revision 4
 
 - Changed-At: Phase 05
 - Reason: 세 번째 독립 검토가 재현한 반례 6건. 가장 큰 것은 검증 자체의 결함이다 — 인수 대조를 저장소의 실제 parser가 아니라 임시 regex로 했고, 그동안 실제 parser는 92개 중 61개만 읽으면서도 오류를 내지 않았다. 보이지 않는 행은 미해결로도 잡히지 않는다.
 - Affected-Phases: 01, 02, 03, 04
-- Summary: 인수 표를 parser가 읽는 단일 연속 표로 합치고, 대조를 실제 `acceptance_findings()`로 바꿨다. 조회의 Fast 면제가 leaf predicate 대신 게이트의 `_fast_cycle_state` 전체 검증을 쓰게 했다. opener 완전성 판정(`opener_issues`)을 감사 모듈에 두어 조회와 무결성이 같은 판정을 쓴다. 자동 root 탐색 실패를 cwd로 대체하지 않는다. 동결 설계 §12.3의 7 시나리오 × 2 host 행렬을 별도로 만들었다. recovery 모듈 부재 시의 최소 보장을 import 경계 안으로 옮겼다. 축약 opener를 정상으로 박제하던 fixture를 실제 API 호출로 바꿨다. 인수 기준 8개를 추가했다(OPD-AC93~100).
+- Summary: 인수 표를 parser가 읽는 단일 연속 표로 합치고, 대조를 실제 `acceptance_findings()`로 바꿨다. 조회의 Fast 면제가 leaf predicate 대신 게이트의 `_fast_cycle_state` 전체 검증을 쓰게 했다. opener 완전성 판정(`opener_issues`)을 감사 모듈에 두어 조회와 무결성이 같은 판정을 쓴다. 자동 root 탐색 실패를 cwd로 대체하지 않는다. 동결 설계 §12.3의 7 시나리오 × 2 host 행렬을 별도로 만들었다.
+
+  recovery 모듈 부재 시의 최소 보장을 import 경계 안으로 옮겼다. 축약 opener를 정상으로 박제하던 fixture를 실제 API 호출로 바꿨다. 인수 기준 8개를 추가했다(OPD-AC93~100).
 
 ### Revision 5
 
@@ -389,7 +395,9 @@ SAGE CLI로 사이클을 열지 않기로 했으므로 `Phase00-Hash`·`Done-Cri
 - Changed-At: Phase 05
 - Reason: 일곱 번째 독립 검토가 재현한 반례 2건. opener 담보 판정의 소비자를 조회·무결성 둘로 세었으나 실제로는 게이트가 셋째였고, 셋 중 게이트만 느슨해 담보 없는 opener가 Standard 01·02 면제를 받았다. `explain`의 예외 경계를 예외 class로 갈라, 같은 모듈 로드 실패가 종류에 따라 도구 실패와 프로젝트 사실로 갈렸다.
 - Affected-Phases: 03, 04
-- Summary: opener 담보 계약(`OPENER_REQUIRED`·`absent`·`opener_run_issues`)을 `sage/fast_cycle_contract.py`로 올려 조회·무결성·게이트 셋이 같은 함수를 쓴다 — 게이트 core는 파일을 읽지 않아 감사 모듈을 import할 수 없으므로, 정본이 모든 소비자가 닿는 곳에 있어야 했다. 게이트는 `_opener_contract_issue`로 소비하고, 계약을 부르지 못하면 통과시키지 않는다. `explain`의 경계를 연산 단위로 갈라 모듈 로드 실패는 예외 종류와 무관하게 `cycle.state_unavailable`/rc 2다. 손으로 줄인 run 상태 fixture 둘을 실제 API가 기록하는 필드로 바꿨다.
+- Summary: opener 담보 계약(`OPENER_REQUIRED`·`absent`·`opener_run_issues`)을 `sage/fast_cycle_contract.py`로 올려 조회·무결성·게이트 셋이 같은 함수를 쓴다 — 게이트 core는 파일을 읽지 않아 감사 모듈을 import할 수 없으므로, 정본이 모든 소비자가 닿는 곳에 있어야 했다.
+
+  게이트는 `_opener_contract_issue`로 소비하고, 계약을 부르지 못하면 통과시키지 않는다. `explain`의 경계를 연산 단위로 갈라 모듈 로드 실패는 예외 종류와 무관하게 `cycle.state_unavailable`/rc 2다. 손으로 줄인 run 상태 fixture 둘을 실제 API가 기록하는 필드로 바꿨다.
 
 ### Revision 9
 
@@ -401,16 +409,22 @@ SAGE CLI로 사이클을 열지 않기로 했으므로 `Phase00-Hash`·`Done-Cri
 ### Revision 10
 
 - Changed-At: Phase 05
-- Reason: 아홉 번째 독립 검토가 재현한 P1. `convert_fast()`가 `{"00": {}, "01": {}}` 같은 구조 없는 provenance를 거부하지 않아, 실제 writer 경로로 만든 전환 run이 `mode_for_stem == FAST` · `integrity_issues == []` · gate `_converted_fast_state == (state, None)` · `_fast_covers_required == True`가 됐다. 전환 시점 문서의 실제 path/hash/size 근거 없이 Standard 01·02가 면제됐다. 원인은 `source_phases_open`을 빈 dict가 아닌지만 보고, gate는 dict key 집합만 본 것이다.
+- Reason: 아홉 번째 독립 검토가 재현한 P1. `convert_fast()`가 `{"00": {}, "01": {}}` 같은 구조 없는 provenance를 거부하지 않아, 실제 writer 경로로 만든 전환 run이 `mode_for_stem == FAST` · `integrity_issues == []` · gate `_converted_fast_state == (state, None)` · `_fast_covers_required == True`가 됐다.
+
+  전환 시점 문서의 실제 path/hash/size 근거 없이 Standard 01·02가 면제됐다. 원인은 `source_phases_open`을 빈 dict가 아닌지만 보고, gate는 dict key 집합만 본 것이다.
 - Affected-Phases: 02, 03, 04
-- Summary: 반례별 패치가 아니라 Fast audit state 계약을 닫는 작업으로 전환했다. provenance 구조 검증을 `sage/fast_cycle_contract.py`의 순수 계약(`expected_source_phases`·`source_phase_snapshot_issue`·`converted_provenance_issue`)으로 만들고, legal phase 집합을 `current_phase`가 정하는 연속 접두로 Phase 02 §10에 기록했다. writer(append 전 거부)·감사(UNKNOWN + integrity)·게이트(면제 거부/BLOCK) 셋이 같은 함수를 쓴다. review 스냅샷 검사도 같은 함수로 수렴시켰다. 반례 행렬 25행 × 세 경로 검사와 실제 API→감사→게이트 E2E 3건을 추가하고 인수 기준 둘(OPD-AC101·AC102)을 세웠다. Revision 9의 수정(unknown entry_mode fail-closed, declared distinct lens membership, minimum_rounds 하한, tool-failure 구분)은 그대로 유지했다.
+- Summary: 반례별 패치가 아니라 Fast audit state 계약을 닫는 작업으로 전환했다. provenance 구조 검증을 `sage/fast_cycle_contract.py`의 순수 계약(`expected_source_phases`·`source_phase_snapshot_issue`·`converted_provenance_issue`)으로 만들고, legal phase 집합을 `current_phase`가 정하는 연속 접두로 Phase 02 §10에 기록했다.
+
+  writer(append 전 거부)·감사(UNKNOWN + integrity)·게이트(면제 거부/BLOCK) 셋이 같은 함수를 쓴다. review 스냅샷 검사도 같은 함수로 수렴시켰다. 반례 행렬 25행 × 세 경로 검사와 실제 API→감사→게이트 E2E 3건을 추가하고 인수 기준 둘(OPD-AC101·AC102)을 세웠다. Revision 9의 수정(unknown entry_mode fail-closed, declared distinct lens membership, minimum_rounds 하한, tool-failure 구분)은 그대로 유지했다.
 
 ### Revision 11
 
 - Changed-At: Phase 05
 - Reason: 열 번째 독립 검토가 재현한 P1. `{"path": ".", "sha256": "sha256:<64 hex>", "size": 0}`을 모든 required phase에 넣으면 구조 계약을 전부 통과했다 — writer append 성공 → FAST → integrity [] → gate Fast state 성공 → Standard 01·02 면제 성공. `.`은 저장소 상대 문자열이지만 phase 문서가 아니다. 구조를 검증한 것과 provenance를 검증한 것은 다르며, Phase 02가 이미 "저장소 안의 그 파일"이라고 주장하고 있었는데 계약이 그것을 배달하지 않았다.
 - Affected-Phases: 02, 03, 04
-- Summary: 형식 검증과 실물 검증을 두 계층으로 갈랐다. 형식은 `sage/fast_cycle_contract.py`에 남기고(경로 문법에 `.`·`./`·뒤 슬래시·빈 성분 추가, 확장자는 프로필 소관이므로 요구하지 않음), 실물 검증은 `sage/fast_cycle_sources.py`로 분리했다. `convert_fast(root, *, profile, ...)`가 append 전에 호출자 값을 디스크 snapshot과 대조하고, 다르면 쓰지 않으며 조용히 갈아치우지도 않는다 — CLI 밖의 직접 호출도 같은 문을 지난다. 감사·게이트는 디스크를 재검증하지 않는다(전환 뒤 정상 개발이 손상으로 오판되므로). 감사 JSONL 위조 위협은 막지 않고 self-attested local provenance로 명시했다(사용자 결정). 구조 반례 31행 × 세 경로 + 실물 불일치 6행 × writer 검사와 인수 기준 둘(OPD-AC103·AC104)을 추가했다. Revision 9·10의 수정은 유지했다.
+- Summary: 형식 검증과 실물 검증을 두 계층으로 갈랐다. 형식은 `sage/fast_cycle_contract.py`에 남기고(경로 문법에 `.`·`./`·뒤 슬래시·빈 성분 추가, 확장자는 프로필 소관이므로 요구하지 않음), 실물 검증은 `sage/fast_cycle_sources.py`로 분리했다. `convert_fast(root, *, profile, ...)`가 append 전에 호출자 값을 디스크 snapshot과 대조하고, 다르면 쓰지 않으며 조용히 갈아치우지도 않는다 — CLI 밖의 직접 호출도 같은 문을 지난다.
+
+  감사·게이트는 디스크를 재검증하지 않는다(전환 뒤 정상 개발이 손상으로 오판되므로). 감사 JSONL 위조 위협은 막지 않고 self-attested local provenance로 명시했다(사용자 결정). 구조 반례 31행 × 세 경로 + 실물 불일치 6행 × writer 검사와 인수 기준 둘(OPD-AC103·AC104)을 추가했다. Revision 9·10의 수정은 유지했다.
 
 ### Revision 12
 

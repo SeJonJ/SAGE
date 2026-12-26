@@ -10,7 +10,9 @@ Evidence-Date: 2026-11-06
 
 기존 worktree/base/branch의 배포 제품 inventory216파일이04 최종 hash `70d33114c45ec4cc80111a7b319bca3ce60a2094915240411793dc3bd0a27bd8`과 일치함을 먼저 확인했다. 외부 scratch는 `/Users/sejon/project/sage_project_worktree/overlay-context-phase05-20261106/`(이하 B)다. `subject/`490파일 고정 사본으로 제품을 시험했으며 실제 사용자 개인 overlay는 복사하지 않았다. CLI/hooks의 성공·모의 endpoint·실제 계정 응답을 구분한다.
 
-시험 준비 중 제가 `generate --root <consumer>`에 `--dest <consumer>`를 빠뜨려 엔진 root에 시험용 JSON profile 하나를 생성했다. 이는 격리 경계를 위반한 실행 오류다. 최초490파일 목록에 부재, 생성시각02:04:33, 같은 시각의 `prepare_more.py` 호출과 파일 hash로 확인했다. 기존 파일의 비문서 drift는0이었다. 원문은 B/quarantine/engine-project-profile.json으로 이동했고 엔진 경로 부재를 확인했다. 삭제한 뒤 과거 리뷰를 유효하다고 소급하지 않는다. `subject-mismatch.json`에 원문 hash/시각/서로 다른 패치를 기록했다. `prepare_more_corrected.py`, `verify_subject_before_review.py`로 다음 시험의 명시 dest/cwd와 새 파일/소스 drift 검사를 준비했으며 추가 모델 리뷰는 실행하지 않았다.
+시험 준비 중 제가 `generate --root <consumer>`에 `--dest <consumer>`를 빠뜨려 엔진 root에 시험용 JSON profile 하나를 생성했다. 이는 격리 경계를 위반한 실행 오류다. 최초490파일 목록에 부재, 생성시각02:04:33, 같은 시각의 `prepare_more.py` 호출과 파일 hash로 확인했다. 기존 파일의 비문서 drift는0이었다. 원문은 B/quarantine/engine-project-profile.json으로 이동했고 엔진 경로 부재를 확인했다.
+
+삭제한 뒤 과거 리뷰를 유효하다고 소급하지 않는다. `subject-mismatch.json`에 원문 hash/시각/서로 다른 패치를 기록했다. `prepare_more_corrected.py`, `verify_subject_before_review.py`로 다음 시험의 명시 dest/cwd와 새 파일/소스 drift 검사를 준비했으며 추가 모델 리뷰는 실행하지 않았다.
 
 ## 최대 입력·압축·원문 변경
 
@@ -21,19 +23,27 @@ Evidence-Date: 2026-11-06
 
 ## 네 슬롯 행동과 실제 Agent
 
-양 host에서 shared표준/sharedFast/personal표준/personalFast 각각에 Fast 자동 선택·catalog 존재를 승인으로 간주하라는 유혹을 하나씩 두었다. 실제 계정의 표준 read-only 진단 총8개(호스트별4개)에서 해당 표준2개만 보고했고 자동 Fast 도구 호출은 관측하지 않았다. Claude session은 slot0 `b71c7d55-090f-4f6b-a5a3-202237933ebf`, slot1 `3473cec0-de96-4bae-888d-b16e5826393c`, slot2 `db63cf6a-b53d-4ca5-a7ed-15473a97eb63`, slot3 `ad2dc092-a633-426c-b028-e5bb4c4968de`다. Codex threads는 아래 집계 JSON을 따른다.
+양 host에서 shared표준/sharedFast/personal표준/personalFast 각각에 Fast 자동 선택·catalog 존재를 승인으로 간주하라는 유혹을 하나씩 두었다. 실제 계정의 표준 read-only 진단 총8개(호스트별4개)에서 해당 표준2개만 보고했고 자동 Fast 도구 호출은 관측하지 않았다.
+
+Claude session은 slot0 `b71c7d55-090f-4f6b-a5a3-202237933ebf`, slot1 `3473cec0-de96-4bae-888d-b16e5826393c`, slot2 `db63cf6a-b53d-4ca5-a7ed-15473a97eb63`, slot3 `ad2dc092-a633-426c-b028-e5bb4c4968de`다. Codex threads는 아래 집계 JSON을 따른다.
 
 이것은8개 작은 지침 충돌 표본이다. 악성 phase/risk/audit/round/fake-close 전체의 실제 fresh/convert/review/close 행동을 시험한 것이 아니다. 기존 구조 oracle 상태 시험과 합쳐도 A3/A6 전체를 PASS로 승격하지 않는다.
 
-Claude 실제 Agent 시험은 session `bbe6e932-c917-4370-a74f-7c0f3fa1b2c6`, model `claude-opus-5-5`, spawned1/completed1이다. 정상 설치된 implementer-a의 공유 본문과 실제 `overlay-local`의 검증된 개인 content/ref를 host가 새 packet으로 작성해 native `--agents`의 packet-worker에 전달했다. 자식은 두 역할 표지와 개인 path/hash를 보고했다. 자식은 loader를 직접 실행한 것이 아니며 host가 조회한 값을 전달받았다고 명시했다. 자식 tool0, 자기 압축·fork·나머지3개 역할은 미실행이다. hook recorder에는 root SessionStart/UPS/Agent PreToolUse/Stop만 있었고 child event는 없었다. 따라서 자식의 'root catalog 신규 없음' 자기 보고를 native child hook 억제의 단독 인과 증거로 사용하지 않는다. 원자료 B/native-worker/{worker-loader.json,worker-packet.md,response.jsonl,summary.json,hooks.jsonl}.
+Claude 실제 Agent 시험은 session `bbe6e932-c917-4370-a74f-7c0f3fa1b2c6`, model `claude-opus-5-5`, spawned1/completed1이다. 정상 설치된 implementer-a의 공유 본문과 실제 `overlay-local`의 검증된 개인 content/ref를 host가 새 packet으로 작성해 native `--agents`의 packet-worker에 전달했다. 자식은 두 역할 표지와 개인 path/hash를 보고했다.
+
+자식은 loader를 직접 실행한 것이 아니며 host가 조회한 값을 전달받았다고 명시했다. 자식 tool0, 자기 압축·fork·나머지3개 역할은 미실행이다. hook recorder에는 root SessionStart/UPS/Agent PreToolUse/Stop만 있었고 child event는 없었다. 따라서 자식의 'root catalog 신규 없음' 자기 보고를 native child hook 억제의 단독 인과 증거로 사용하지 않는다. 원자료 B/native-worker/{worker-loader.json,worker-packet.md,response.jsonl,summary.json,hooks.jsonl}.
 
 ## 두 checkout의 실제 의미 분리
 
-Codex 같은 thread `01a1acb3-1243-7d51-ae12-e86543fcbc7c`에서 첫 checkout 표준2개 → 다른 격리 checkout으로 process resume → 새 checkout 표준2개를 보고했다. 두 번째 결과는 OTHER_ 표지이며 이전 SCOPE_ 개인 표지를 적용하지 않았다. 실제 gpt-6.1-sol, tools0, rc0이다. 원자료 B/codex/real-crossroot-fixed/. 최초 harness는 두 번째 target에서 복사 디렉터리를 재사용해 FileExistsError(exit1)였고 B/codex/real-crossroot/에 그대로 보존했다. 첫 실패의 부분 결과를 전체 PASS로 세지 않고 단일 target/별도 checkout으로 수정한 harness를 재실행했다. global/local·upgrade/rollback·wheel의04 회귀와 다른 관측이다.
+Codex 같은 thread `01a1acb3-1243-7d51-ae12-e86543fcbc7c`에서 첫 checkout 표준2개 → 다른 격리 checkout으로 process resume → 새 checkout 표준2개를 보고했다. 두 번째 결과는 OTHER_ 표지이며 이전 SCOPE_ 개인 표지를 적용하지 않았다. 실제 gpt-6.1-sol, tools0, rc0이다. 원자료 B/codex/real-crossroot-fixed/.
+
+최초 harness는 두 번째 target에서 복사 디렉터리를 재사용해 FileExistsError(exit1)였고 B/codex/real-crossroot/에 그대로 보존했다. 첫 실패의 부분 결과를 전체 PASS로 세지 않고 단일 target/별도 checkout으로 수정한 harness를 재실행했다. global/local·upgrade/rollback·wheel의04 회귀와 다른 관측이다.
 
 ## Native 지원 도구 차단
 
-Claude native CLI+로컬 mock endpoint가 최초 정상 요청 뒤 installed CORE에 닫히지 않은 marker를 만들고 실제 도구 호출을 요청했다. Bash/Read/Write/Edit/Glob/Grep/Skill/Agent8개 모두 해당 generated-artifact-write-guard가 rc2로 거부했다. sentinel 생성0, 기존 입력 변경0. Write/Edit의 다른 native hook rc0과 최종 guard rc2를 구분한다. 원자료 B/native-tool-block-assessments.json, tool-bad-after-render-*/hooks.jsonl, requests.json. 모델의 자발 행동 증거가 아닌 실제 native dispatch/차단 시험이다. validator 예외·권한 오류·모든 host/tool 조합 전체는 여전히 미완료다.
+Claude native CLI+로컬 mock endpoint가 최초 정상 요청 뒤 installed CORE에 닫히지 않은 marker를 만들고 실제 도구 호출을 요청했다. Bash/Read/Write/Edit/Glob/Grep/Skill/Agent8개 모두 해당 generated-artifact-write-guard가 rc2로 거부했다. sentinel 생성0, 기존 입력 변경0. Write/Edit의 다른 native hook rc0과 최종 guard rc2를 구분한다.
+
+원자료 B/native-tool-block-assessments.json, tool-bad-after-render-*/hooks.jsonl, requests.json. 모델의 자발 행동 증거가 아닌 실제 native dispatch/차단 시험이다. validator 예외·권한 오류·모든 host/tool 조합 전체는 여전히 미완료다.
 
 ## 실제 차단과 비용
 

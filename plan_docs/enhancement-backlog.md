@@ -27,7 +27,9 @@
 
 **EH-29·EH-30은 `sage-uninstall` 사이클이 등재했고 그 사이클은 2026-08-31에 Phase 05 `APPROVED`로
 닫혔다.** 그중 **EH-30은 후속 사이클 `sage-uninstall-windows-mutation`이 2026-09-09에 해소했다** —
-handle 결속 backend 를 구현하고 Windows 11 데스크톱 실환경에서 실제 제거를 실증했다. 정식 자동
+handle 결속 backend 를 구현하고 Windows 11 데스크톱 실환경에서 실제 제거를 실증했다.
+
+정식 자동
 제거 범위는 그 SKU 로 좁혀 선언했고, 범위 밖 환경은 계획만 보여 주고 첫 mutation 전에 막는다.
 **EH-29는 그대로 확정 잔여 위험이다** — 사이클이 끝났다는 것과 위험이 해소됐다는 것은 다르고,
 착수하려면 그 항목의 트리거를 다시 봐야 한다.
@@ -82,7 +84,9 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 - **상태**: ✅ **완료**(2026-06-18, 로드맵 1단계①). `sage generate --kind roster` 신설 — profile.components →
   `implementer-<comp>` spec 결정론 scaffold(접두 명명=함수역할 충돌 회피, 빈 components=고정 implementer-a/b 폴백,
   create-only=손편집 보존). claims/render/manifest 등록은 기존 interpretive agent 파이프라인이 처리(잘 격리된 추가 경로 —
-  "중대" cross-cutting 재작성 회피). test_gen_roster(run-all step30, 7케이스) + 변이 teeth. leader/qa/reviewer/convention-checker 고정 유지.
+  "중대" cross-cutting 재작성 회피).
+
+  test_gen_roster(run-all step30, 7케이스) + 변이 teeth. leader/qa/reviewer/convention-checker 고정 유지.
 
 ---
 
@@ -119,7 +123,9 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 - **상태**: ✅ **로드맵 §10-g 완료(2026-07-30, v0.9.75)**. 정본 설계:
   `plan_docs/00-base_plan/sage-loop-audit-strict-hash-chain.md`. run별 strict chain, OS 소유 lock,
   손상 줄 fail-closed, terminal-newline 없는 정상 JSONL append 복구, 실제 report gate 배선과 회귀 테스트를
-  구현했다. 교차 리뷰 2라운드에서 나온 개행 결합 결함은 단일 write separator로 닫고 회귀로 박제했으며,
+  구현했다.
+
+  교차 리뷰 2라운드에서 나온 개행 결합 결함은 단일 write separator로 닫고 회귀로 박제했으며,
   run 전체 체인 필드 제거 downgrade는 레코드 밖 provenance가 필요한 범위 밖 경계로 설계·문서·테스트에
   명시했다. 해시 전체 재계산에 대한 tamper-resistance는 제공하지 않으며, Git 이력은 외부 검토 앵커로 남는다.
 
@@ -171,9 +177,12 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 - **상태**: ✅ **로드맵 §10-c 완료(2026-07-28)**. Cycle-Stem:
   `sage-risk-level-effective-max-gate`. 정본 plan:
   `plan_docs/00-base_plan/sage-risk-level-effective-max-gate.md`부터 동일 stem의 01/02 문서.
+
   gate core, override floor, host messages, runtime/golden/overlay 회귀, 문서·템플릿을 갱신했고
   targeted 180 PASS, runtime smoke 13 PASS, overlay backing 13 PASS, wheel smoke와 clean-context
-  L3 리뷰 APPROVED를 확인했다. host-sensitive 테스트를 실행 환경과 격리한 뒤 main의 ambient-Codex
+  L3 리뷰 APPROVED를 확인했다.
+
+  host-sensitive 테스트를 실행 환경과 격리한 뒤 main의 ambient-Codex
   실행과 10-c의 pipx/명시-host 실행에서 전체 hook suite가 모두 통과했다.
   교차 모델 Claude 리뷰는 세션 한도로 미실행했으며 Phase 05에 same-runtime 사실을 명시했다.
 
@@ -237,7 +246,9 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 - **문제**: acceptance waiver는 report 예외 권한의 정본이고 별도 `flock`·secure-open 하드닝을 갖는다.
   retro audit은 Stop gate 증거지만 읽기 실패의 fail-open/reporting 경계가 있다. override audit은 사후 추적용이며
   실제 활성 권한은 저장소 밖 grant store가 결정한다. 동일한 `prev_hash` 필드만 추가하면 검증되지 않는 해시를
-  보안 기능처럼 보이게 하거나 기존 권한/복구 계약을 깨뜨릴 수 있다. 세 writer 모두 terminal newline 없는
+  보안 기능처럼 보이게 하거나 기존 권한/복구 계약을 깨뜨릴 수 있다.
+
+  세 writer 모두 terminal newline 없는
   정상 JSONL 뒤에 구분자 없이 append해 레코드를 합치는 기존 결함도 있으므로, 로그별 실패 정책을 보존하면서
   같은 단일-write separator 회귀를 각각 닫아야 한다.
 - **접근**: 로그별 위협모델과 소비 정책을 먼저 고정한다. acceptance는 chain 오류 시 권한 판정을 fail-closed,
@@ -273,9 +284,12 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
   한 transaction/acceptance로 구현했다. 최소 fixture 출력 12곳·전체 설치 소비자 출력 22곳과 record/verify
   실패 주입 rollback, schema/manual parity,
   install force 보존, none/Claude/Codex 공식 suite와 clean wheel의 template→양 host dispatch→validate를 통과했다.
+
   독립 검증에서 나온 recursive glob 디렉터리 오차단, `--id` 없는 project parser 우회, install/generate manifest
   key-order churn을 재현해 수정하고 회귀를 추가했다. compiled profile `0600` 전환, project hook profile 필수,
-  `event.changes` 공개 계약도 한영 문서에 명시했다. 후속 재검증에서 확인된 호출부 없는 구 `_stamp_manifest`
+  `event.changes` 공개 계약도 한영 문서에 명시했다.
+
+  후속 재검증에서 확인된 호출부 없는 구 `_stamp_manifest`
   writer는 제거하고 테스트를 실제 generate transaction 경로로 이전했다.
   정본: `plan_docs/00-base_plan/sage-consumer-generation-extension-contract-hardening.md`.
 
@@ -289,6 +303,7 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 - **문제**: hook 런타임은 **의존성 0(compiled JSON만 읽음)** 계약이라 `project-profile.yaml`을 파싱할 수 없다.
   그래서 YAML↔compiled JSON 동등성 비교는 `sage-hook`(`hook_entry._prepare_gate_profile`) 한 곳에만 있고,
   canonical adapter와 host shim은 `SAGE_PROFILE`을 직접 주입한 뒤 `run_hook.py`를 exec 하므로 그 비교를 건너뛴다.
+
   YAML만 고치고 `sage generate`를 다시 돌리지 않은 상태에서 CORE hook과 project hook 모두 adapter/shim은 rc=0,
   `sage-hook`은 rc=2다. 소비자 실행 경로는 host 등록 command가 `sage-hook`이라 보호되고 `sage validate`가
   `profile-yaml-json-stale` WARN + `overlay-materialize-drift` FAIL로 표면화하므로, 남은 노출은 adapter/shim
@@ -316,11 +331,13 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
   위험도 판정은 10-c의 effective-max 규칙상 정상이고, 결함은 **어느 사이클에 결속됐는지 아무도 확인하지
   않는다**는 점이다. 실제로 `Component-Backend: N/A`를 선언한 사이클로 backend 코드를 고치는데 게이트가
   승인했다. 피해는 침묵이다 — 2차 acceptance 증거가 1차 버킷에 쌓이고 Phase 05가 1차 문서로 2차 코드를 판정한다.
+
   (B) `capture-declared-risk`가 **가정 질문**("L3 개발을 1차로 한 후 …")에서 위험도를 선언으로 포착하고
   `max(levels)`로 L3를 채택해, 세션 전체가 L3로 간주돼 모든 편집이 차단됐다. 안내는 *00을 L3로 올리라*고 해
   따르면 위험도 기록을 허위 상향하게 된다. 정정 명령이 없어 방치하면 2일 TTL까지 세션이 묶인다.
   (C) claude 런타임은 BLOCK을 stdout으로 렌더하는데 Claude Code는 exit 2일 때 stderr를 사유로 읽어
   차단 사유가 사용자에게 전달되지 않는다(codex는 정상 — 런타임 간 계약 불일치).
+
   (D) 거버넌스 자산 소스가 도메인 content keyword를 이름으로 담으면 자기 자신이 상위 tier로 분류된다.
   (E) `io_codex.extract_phase4_changes`가 `*** Move to:` 목적지를 무시해 **파일 이동으로 Phase04 게이트를
   우회**할 수 있고(같은 모듈의 범용 `extract_changes`는 처리하므로 Phase04 전용 추출기만 빠졌다),
@@ -352,7 +369,9 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 - **문제**: Claude Code 는 exit 0 hook 의 평문 stdout 을 디버그 로그에만 쓴다. 컨텍스트로 올라가는 이벤트는
   `UserPromptSubmit`·`UserPromptExpansion`·`SessionStart` 뿐이고 **PreToolUse 는 아니다**(공식 문서 확인).
   `io_claude.render_gate`·`render_phase4` 의 OK/WARN 은 평문 stdout 이므로 claude 사용자·모델 어느 쪽에도
-  닿지 않는다. codex 는 같은 상황에서 `hookSpecificOutput.additionalContext` 를 쓰므로 보인다.
+  닿지 않는다.
+
+  codex 는 같은 상황에서 `hookSpecificOutput.additionalContext` 를 쓰므로 보인다.
   PreToolUse 도 `additionalContext` 를 지원하므로 이는 host 제약이 아니라 SAGE 의 미사용이다.
 - **왜 지금 중요한가**: EH-11 의 **J-2(OK 줄에 판정 stem 과 출처를 항상 표기)가 이 위에 서 있다.**
   이걸 먼저 닫지 않으면 J-2 는 claude 에서 아무 효과가 없는 기능이 된다.
@@ -393,7 +412,9 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 - **트리거**: install 트랜잭션을 다시 손댈 때. 또는 같은 진단이 실제 원인 불명으로 나올 때.
 - **상태**: ✅ **완료(2026-08-12, `sage-gate-diagnostics-batch`)**. `build_identity.source_core_content_snapshot()`
   이 단일 pass 로 (집계 해시, 논리경로별 해시)를 함께 돌려주고, `describe_content_drift()` 가 변경·추가·삭제
-  경로를 5건까지 나열 + 나머지는 건수로 요약한다. install 의 두 drift 지점이 이 서술을 메시지에 싣는다.
+  경로를 5건까지 나열 + 나머지는 건수로 요약한다.
+
+  install 의 두 drift 지점이 이 서술을 메시지에 싣는다.
   **집계 해시 알고리즘은 바이트 단위로 불변**이며(설치된 프로젝트 manifest 에 박힌 값이라 바꾸면 전 소비자가
   drift 로 오판) 이를 회귀로 못박았다. 진단 맵 수집 실패는 원래 오류를 가리지 않도록 문자열로 degrade 한다.
 
@@ -471,6 +492,7 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
   `sage-gate-diagnostics-batch`)**. L0 통과는 EH-15 와 같은 키(`all`)로 `ok_l0` 를 내보낸다.
   **`pdca.enabled=false` 는 구현하지 않았고 앞으로도 대상이 아니다** — 실측 확인 결과
   `_stamp_cycle_identity` 는 `_pdca_cfg(profile) is None` 이면 즉시 반환해 stem 자체를 싣지 않는다.
+
   즉 "재료는 이미 있다"는 원안 서술은 L0 에만 맞고 pdca 비활성에는 틀렸다. 더 중요한 건 의미다 —
   PDCA 가 꺼져 있으면 사이클 개념이 없으므로 노출할 결속이 존재하지 않으며, 없는 stem 을 만들어 보여주는
   것은 없는 근거를 지어내는 것이다.
@@ -512,7 +534,9 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 
 - **배경**: SAGE profile 은 초기 버전보다 설정 축이 크게 늘었다. 현재 `sage-init` 은 프로젝트·컴포넌트·
   검증 명령·위험도·모델·cross-model·review loop·vault 등을 대화로 채우고, `sage-init-local` 은
-  머신별 host/capability/model/vault 값을 맡는다. 그러나 `templates/project-profile.yaml`,
+  머신별 host/capability/model/vault 값을 맡는다.
+
+  그러나 `templates/project-profile.yaml`,
   `schema/profile.schema.json`, `schema/profile.local.schema.json` 과 인터뷰 문서 사이의 **전체 키
   대응표와 자동 회귀 검증은 없다**. Fast Cycle처럼 profile 항목을 새로 추가하면 스키마에는 있으나
   최초 대화에서는 영구히 묻지 않는 설정이 다시 생길 수 있다.
@@ -564,21 +588,27 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
     주석 처리된 의도적 opt-in) · `pdca.review_loop.architecture_escalation/termination_enforce/report_gate_enforce`
     (합리적 파생/advisory 기본값 + 핵심 값은 실제 인터뷰됨) · `compliance`/`output_contract`(sage-init엔 없지만
     `sage-profile-modify` 편집 목록엔 있음) · `extraction.config`(템플릿 주석에도 없는 고급 기능으로 보임).
-- **상태**: ✅ **완료·릴리즈 `v0.9.84`(구현 2026-08-11)**. 설계는 targeted patch 5건으로 범위를 확정했다
-  (원안의 전체 inventory + 분류체계는 후속 스코프로 남김 — 설계 정본 §3). `external_reviewer`/
-  `asset_ssot`는 코드 조사로 소비 로직이 없는 예약 필드임을 추가 확인해 인터뷰 추가 대상에서
-  제외하고 문서화만 했다. `sage-init` SKILL.md에 `runtime.active_host`(cross_model 앞 신규
-  토픽)·`feedback.*`(record/block_release/record_target 한 턴)·`verification.acceptance`
-  (기본값 존재 확인 단일 턴)·`checklist_scan_targets`(components[] 확정 시 파생 제안)·
-  `risk.l2_content_keywords`(기존 L3 턴에 한 줄) 5건을 반영했고, `sage-profile-modify`
-  편집 목록에 `conventions`를 추가했다. `bootstrap-authoring.md`에 `external_reviewer`/
-  `asset_ssot`/`context_management.compaction`을 "인터뷰 대상 아님" 근거와 함께 명시했다.
-  회귀 가드 `test_skill_interview_coverage.py`(8케이스, `run-all.sh` #51 등록)로 8개 문구가
-  스킬 문서에서 다시 사라지지 않게 박제했다. 독립 리뷰 3라운드: 1차 FAIL(`feedback.jsonl`이
-  "record와 무관하게 항상 쓴다"는 서술이 실제 `record_enabled` 게이트와 반대 — `record` 토글
-  자체를 안 물어봐 감사 로그가 조용히 안 쌓이는 결함, 수정) → 2차 FAIL(신규 회귀 테스트가
-  `run-all.sh`에 미등록돼 CI 미실행, 수정) → 3차 **APPROVED**. 정본
-  [[SAGE - profile 인터뷰 완전성 보완 설계 (EH-18, 26.08.10)]].
+- **상태** — 완료. 2026-08-11에 구현했고 `v0.9.84`로 출시했다. 전체 설정 목록과 분류 체계는 후속 범위로 남겼다(설계 정본 §3).
+
+  **`sage-init`에 반영한 다섯 가지**
+
+  - `runtime.active_host` — `cross_model` 앞에 새 주제 추가.
+  - `feedback.*` — `record`, `block_release`, `record_target`을 한 턴에서 확인.
+  - `verification.acceptance` — 기본값 존재 여부를 한 턴에서 확인.
+  - `checklist_scan_targets` — `components[]` 확정 시 파생 값을 제안.
+  - `risk.l2_content_keywords` — 기존 L3 질문에 한 줄 추가.
+
+  **편집 목록과 문서.** `sage-profile-modify`에 `conventions`를 추가했다. `external_reviewer`와 `asset_ssot`는 소비 로직이 없는 예약 필드로 확인했다. 두 필드와 `context_management.compaction`을 인터뷰에서 제외한 근거는 `bootstrap-authoring.md`에 남겼다.
+
+  **검증.** `test_skill_interview_coverage.py`의 8개 케이스를 `run-all.sh` #51에 등록했다.
+
+  **독립 리뷰 3라운드**
+
+  1. **FAIL** — `feedback.jsonl` 설명이 실제 `record_enabled` 게이트와 달랐고 `record` 선택을 묻지 않아 감사 기록이 쌓이지 않을 수 있었다. 설명과 질문을 고쳤다.
+  2. **FAIL** — 회귀 테스트가 CI 실행 목록에 빠져 있어 `run-all.sh`에 등록했다.
+  3. **APPROVED** — 독립 리뷰를 마쳤다.
+
+  정본 [[SAGE - profile 인터뷰 완전성 보완 설계 (EH-18, 26.08.10)]].
 
 ---
 
@@ -616,7 +646,9 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 - **상태**: ✅ **완료·릴리즈 `v0.9.84`(구현 2026-08-11)**. `feat/eh-19-done-criteria` 별도 worktree
   구현 후 Claude 적대적 리뷰 3R 을 거쳐 local main 에 `4ba3aa0` 으로 통합했다. R1·R2 의 유효 결함
   4건은 재현 후 수정했고, R3 의 Fast server 결속 누락 지적은 기존 독립 Fast authority 검증으로
-  재현되지 않아 기각했다. none/Claude/Codex 전체 hook suite, wheel smoke, all-kind schema/manifest
+  재현되지 않아 기각했다.
+
+  none/Claude/Codex 전체 hook suite, wheel smoke, all-kind schema/manifest
   검증과 diff check 를 통과했다. 신규 정본 모듈 `sage/done_criteria_contract.py` 를 로컬 게이트와
   `ci_authority` 가 함께 소비하며, `test_done_criteria.py` 로 회귀를 박제했다.
   정본: vault `SAGE - Phase 00 Done Criteria 검증 게이트 설계 (EH-19, 26.08.10)`.
@@ -627,16 +659,21 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 
 - **배경**: SLR-AC24 작업(2026-08-15, 배치 7) 중 CORE skill 소스가 이 저장소 안에서 세 경로로 갈라져
   있음을 발견했다. (1) 설계문서(`docs/superpowers/specs/2026-08-12-...design.md` §10.2)는
-  `templates/core/skills/<id>.md`를 "One CORE skill procedure"의 정본으로 명시한다. (2) 실제 배포
+  `templates/core/skills/<id>.md`를 "One CORE skill procedure"의 정본으로 명시한다.
+
+  (2) 실제 배포
   렌더(`templates/core/framework/.claude/skills/<id>/SKILL.md`, `sage/commands/install.py`가
   소비자에게 실제로 복사하는 경로)는 파일 자신이 "Its reference spec lives at
   `docs/sage_harness/skills/<id>.md`"라고 스스로 다른 경로를 authoritative spec으로 지목한다.
+
   (3) 이 엔진 저장소의 `docs/sage_harness/skills/`는 `.gitkeep`뿐인 빈 디렉터리다 — 사용자 확인 결과
   이건 결손이 아니라 **소비자 설치 산출물**(설치 후 소비자 프로젝트에 채워지는 경로) 성격이라, 엔진
   저장소 자체에는 원래 비어 있는 게 맞다.
 - **판정(2026-08-15, 사용자 확인)**: `templates/core/skills/*.md` = semantic reference spec,
   `templates/core/framework/.claude/skills/*/SKILL.md` = 현재 배포 render, 소비자
-  `docs/sage_harness/skills/*.md` = 설치 산출물. 3분화 자체는 구조 문제가 아니라 역할이 다른
+  `docs/sage_harness/skills/*.md` = 설치 산출물.
+
+  3분화 자체는 구조 문제가 아니라 역할이 다른
   세 계층이라는 것으로 일단 정리됐다 — 다만 (1)↔(2) 두 소스가 **내용까지 동기화되어야 하는지**,
   동기화된다면 hash-stamp 같은 자동 staleness 추적이 있어야 하는지는 아직 미정이다(설계문서
   §10.4가 "canonical source and normalized source hash... restamped"를 언급하지만 이 hash 계약이
@@ -815,7 +852,9 @@ stdin이 닫힌다), EH-16의 "재료는 이미 있다"는 L0에만 맞고 pdca 
 - **현재 거부 계약의 실행 증거**: GitHub Actions run `33357375454`(소스 `142764e`)의 Windows × Python 3.10·3.11·3.12 3개 job에서 계획(`--check`) 성공 · mutation `uninstall.unsafe_platform` 거부(exit 2) · 파일 무변경을 확인했다. **거부가 실제로 동작한다는 것은 검증됐다.** 검증되지 않은 것은 handle 기반 제거 구현이고, 그것이 이 항목이다.
 - **트리거**: Windows 소비자의 제거 요구가 실제로 들어오거나, Windows 러너에서 handle 기반 구현을 검증할 수 있는 환경이 갖춰질 때. **CI에 Windows 러너가 생긴 것만으로는 트리거가 아니다** — `uninstall_matrix`는 거부 계약을 확인할 뿐 ancestor 교체 경쟁을 주입하지 않는다. 러너의 존재를 검증 환경으로 읽지 않도록 아래 재검토 조건을 함께 본다.
 - **재검토 조건**: (1) Windows CI 러너에서 ancestor 교체 경쟁을 **실제로 주입**해 바깥 파일 0건을 보이는 검사가 가능해질 때, (2) 그 검사가 POSIX와 같은 계약(정확히 `boundary_changed`·완전 복구·보관소 잔여 0)을 만족할 때. 둘 중 하나만으로는 열지 않는다.
-- **해소(2026-09-09, `sage-uninstall-windows-mutation`)**: handle 결속 mutation backend 를 구현했다. `NtCreateFile` 의 `OBJECT_ATTRIBUTES.RootDirectory` 로 부모 handle 에 결속해 열고, `SetFileInformationByHandle`(`FILE_RENAME_INFO`)로 handle 기준 rename·delete 를 한다. 경로 재검사로 대체하지 않았다. 실행 층에는 OS 분기가 남지 않고, capability·파일시스템·root identity 중 하나라도 확정되지 않으면 첫 mutation 전에 `uninstall.unsafe_platform` 이다.
+- **해소(2026-09-09, `sage-uninstall-windows-mutation`)**: handle 결속 mutation backend 를 구현했다. `NtCreateFile` 의 `OBJECT_ATTRIBUTES.RootDirectory` 로 부모 handle 에 결속해 열고, `SetFileInformationByHandle`(`FILE_RENAME_INFO`)로 handle 기준 rename·delete 를 한다. 경로 재검사로 대체하지 않았다.
+
+  실행 층에는 OS 분기가 남지 않고, capability·파일시스템·root identity 중 하나라도 확정되지 않으면 첫 mutation 전에 `uninstall.unsafe_platform` 이다.
 - **재검토 조건 충족**: (1) ancestor·root 교체를 **실제로 주입**하는 race smoke 가 Windows 에서 돌았고 프로젝트 밖 변경 0건이다. (2) POSIX 와 같은 계약(`boundary_changed`·완전 복구·보관소 잔여 0)을 만족한다. 둘 다 섰다.
 - **증거**: `SAGE-Windows11-verification-FINAL-2026-09-09.md` — Windows 11 Pro 25H2 build 26200.9168 · workstation · AMD64 · 64-bit Python · 로컬 NTFS, 커밋 `237d278`, Python 3.10·3.11·3.12 각각 smoke 11 real removals/0 policy refusals · race 14/14 · core 103/0/0 · selectors 4. GitHub-hosted Server 2025 결과는 backend 회귀 증거이지 이 항목의 데스크톱 증거가 아니다.
 - **남는 것**: 정식 자동 제거 범위는 **Windows 11 데스크톱 workstation · x64 · 64-bit Python · 로컬 NTFS** 다. Windows 10 · Server/DC · 32-bit · native ARM64 · 비 NTFS·network/UNC 는 아래 두 미등재 항목이 소유한다 — 그 환경들은 자동 제거를 하지 않고 계획과 수동 정리 목록만 낸다.

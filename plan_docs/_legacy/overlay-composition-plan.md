@@ -72,7 +72,11 @@ The development worktree remains intentionally dirty until the user chooses comm
 
 install-time 합성만으론 "applied each session" 미달(편집→sync 없이 새 세션→stale). 두 층, 역할을 **모순 없이** 확정. **핵심(R3 P0-2)**: L1(SessionStart)은 프로젝트-로컬 런타임을 실행(`hook_entry.py:36`, adapter 가 `$CORE_DIR/runtime/run_hook.py`)하므로 **실행 SAGE 버전을 관측할 수 없다**(로컬 코어가 stale 일 수 있음) → **L1 은 skew 탐지·업그레이드 판정을 하지 않는다.**
 
-- **L1 로컬 self-heal (advisory, 순수 블록 재합성)**: SessionStart 에서 **마커 구간만** expected_block 으로 수렴시킨다. **§4 `classify` 경유(R6·R7)**: (a)/(b)=오버레이 블록 삽입/갱신, **(c)/미분류=expected_block=""→기존 조작 블록 제거(스트립)**(신규 삽입 안 함 + 남은 블록 제거, R7). 동작: 설치본의 base 영역 해시 == manifest 영수증(§4)이면 마커 구간을 expected_block 으로 갱신((c)는 빈 값=제거), **불일치면 no-op**(base 를 절대 재작성하지 않음 → mixed-version base 생성 불가). retro-gate·profile-JSON 무관 독립 스텝으로 스냅샷 early-return(`hook_runtime.py:608` 이하) **이전에** 실행(R2 P0-3), fail-open. **profile 불필요**(base 를 만들지 않고 블록만 얹음 → YAML/JSON 분기·frontmatter 재현 회피). **수렴적**(expected 블록은 오버레이 파일의 순수 함수 → 동시 세션 동일 bytes, race 무해). L1 은 편의(staleness 창 축소)일 뿐 권위 아님. **버전 skew·업그레이드 필요는 L1 이 아니라 현재-패키지 entrypoint(validate/doctor/install)가 판정**(§4). pre-v3 설치 업그레이드 경로 = `sage install --force`(자동 SessionStart 탐지 불주장, R3 P0-2).
+- **L1 로컬 self-heal (advisory, 순수 블록 재합성)**: SessionStart 에서 **마커 구간만** expected_block 으로 수렴시킨다. **§4 `classify` 경유(R6·R7)**: (a)/(b)=오버레이 블록 삽입/갱신, **(c)/미분류=expected_block=""→기존 조작 블록 제거(스트립)**(신규 삽입 안 함 + 남은 블록 제거, R7).
+
+  동작: 설치본의 base 영역 해시 == manifest 영수증(§4)이면 마커 구간을 expected_block 으로 갱신((c)는 빈 값=제거), **불일치면 no-op**(base 를 절대 재작성하지 않음 → mixed-version base 생성 불가). retro-gate·profile-JSON 무관 독립 스텝으로 스냅샷 early-return(`hook_runtime.py:608` 이하) **이전에** 실행(R2 P0-3), fail-open. **profile 불필요**(base 를 만들지 않고 블록만 얹음 → YAML/JSON 분기·frontmatter 재현 회피). **수렴적**(expected 블록은 오버레이 파일의 순수 함수 → 동시 세션 동일 bytes, race 무해).
+
+  L1 은 편의(staleness 창 축소)일 뿐 권위 아님. **버전 skew·업그레이드 필요는 L1 이 아니라 현재-패키지 entrypoint(validate/doctor/install)가 판정**(§4). pre-v3 설치 업그레이드 경로 = `sage install --force`(자동 SessionStart 탐지 불주장, R3 P0-2).
 - **L2 게이트 (권위, FAIL)**: `validate` 가 `render == expected_render(...)`(§4) 대조 → 불일치 **FAIL(exit1 네이티브)**. **CLI/CI 강제에 SD-5 불필요** — `_EXIT{FAIL:1}` 이 이미 막는다(R2). **SD-5 역할은 오직** 이 check-id 를 CI strict allowlist 로 승격해 정당한 advisory 와 구분하는 것. **adversarial 권위(R3 P0-1)**: manifest 영수증은 로컬이라 위조 가능(base 편집자가 manifest 도 편집·write-guard 미보호) → **로컬 영수증은 accidental drift 탐지용(advisory)**, 진짜 tamper-proof 권위는 **L2 를 CI 보호 컨텍스트에서 실행해 프로젝트 manifest 를 신뢰하지 않고 CI-pinned canonical 패키지로 expected 를 재계산**하는 것(SD-9 서버측 게이트 영역). **required downstream check 는 각 프로젝트 branch-protection 설정**(§10, SAGE 가 타repo 강제 불가 — 정직 범위).
 
 L1 이 창을 축소하고 L2(+CI 재계산)가 권위. §9·§11 "FAIL now vs SD-5" 모순 제거: **FAIL 은 지금부터 네이티브, SD-5 는 allowlist 관리일 뿐.**
@@ -157,7 +161,9 @@ AGENT_GUIDE·phase·review·verification·안전 경계를 **완화할 수 없�
 
 **합성 자격 2차 필터(R3 P0-3·R4 P0-3)**: 위 매트릭스(host 배치)를 통과해도 **§8 gate-classification** 이 최종 자격을 결정 — (a)비게이트/(b)오라클-보증만 합성. **(c)게이트-미보증·미분류는 오버레이 경로 전면 차단(합성 X·프로즈-read X·오버레이 파일 존재 시 validate FAIL, §8)** — 프로즈-read 폴백을 주지 않는다. 즉 물리 합성 대상 = {host 배치 가능} ∩ {(a)|(b)}, 오버레이 허용 대상 = {(a)|(b)}.
 
-**D3 제외 경계(R1 #7·R4 P0-3)**: codex 전역 skill = `_CORE_SKILLS` + **sage-init**(둘 다 전역) 전부 물리 합성 제외. `--no-global-skill` 시 타깃 부재. project skill(prefix 경로 `generate.py:728`)은 CORE 아님 → 범위 밖. **codex 전역 skill 의 프로즈-read 폴백은 (a)/(b) 에만 적용**. (c) 전역 skill(예: `sage-cycle`·`sage-plan`·`sage-team`·`sage-review`)은 합성도 프로즈-read 도 없음 → 오버레이 파일 존재 시 FAIL(§8, R4 조작경로 봉쇄). (a)/(b) 전역 skill 은 이슈 #5 미해결 정직 표기(완전해결=repo-scoped 전환, SD-6 인접, 범위 밖).
+**D3 제외 경계(R1 #7·R4 P0-3)**: codex 전역 skill = `_CORE_SKILLS` + **sage-init**(둘 다 전역) 전부 물리 합성 제외. `--no-global-skill` 시 타깃 부재. project skill(prefix 경로 `generate.py:728`)은 CORE 아님 → 범위 밖. **codex 전역 skill 의 프로즈-read 폴백은 (a)/(b) 에만 적용**.
+
+(c) 전역 skill(예: `sage-cycle`·`sage-plan`·`sage-team`·`sage-review`)은 합성도 프로즈-read 도 없음 → 오버레이 파일 존재 시 FAIL(§8, R4 조작경로 봉쇄). (a)/(b) 전역 skill 은 이슈 #5 미해결 정직 표기(완전해결=repo-scoped 전환, SD-6 인접, 범위 밖).
 
 **분류-게이트 per-render 오버레이 지시(R1 #8·R4 P0-3)**: **블랭킷 AGENT_GUIDE:38 "모든 CORE 렌더가 오버레이 먼저 읽어라" 지시를 제거**하고(그게 (c)까지 오버레이를 흘리는 근원, R5), 각 렌더가 **분류별 per-render 지시**를 담는다:
 - **(a)/(b) claude(합성)**: "아래 SAGE OVERLAY 블록을 적용" — 외부 파일 재read 안 함.
@@ -178,7 +184,9 @@ AGENT_GUIDE·phase·review·verification·안전 경계를 **완화할 수 없�
 
 **preflight-first**: 쓰기 전 **모든** 대상의 (classify·읽기가능·마커토큰 부재·manifest base 해시 확보) 선검증. 하나라도 실패 → **아무것도 안 쓰고 abort**. **(c)/미분류에 오버레이 파일이 있으면 `validate` 가 FAIL**(저자에게 파일 삭제 요구) — 단 이는 게이트 신호이며, install/sync/L1 의 (c) **블록 제거(스트립)는 파일 존재와 무관하게 수행**(조작 블록이 남지 않도록). 통과 후 대상별 temp-stage → `os.replace`.
 
-**원자성·크래시 복구 정직화(R2 P1·R3 P1)**: 순차 `os.replace` 는 **per-file 원자성만** 보장(cross-file 트랜잭션 아님). install 은 렌더를 manifest 보다 먼저 쓴다(`install.py:522-596` → `606-610`) → 쓰기 중 크래시는 **새 base + 옛 anchor** 를 남길 수 있다. 이 경우 L1 은 anchor 불일치 base 를 **거부(no-op)하며 스스로 복구하지 못한다**. 따라서 "다음 L1/L2 가 self-heal" 주장(구 v3)은 과대 — **크래시 복구 = `sage install --force` 재실행(또는 generation/receipt commit 프로토콜)이며 자동 아님**(R3 P1). L1/L2 의 역할은 **탐지+거부**(수렴적 self-heal 은 anchor-일치 정상 base 에 한함).
+**원자성·크래시 복구 정직화(R2 P1·R3 P1)**: 순차 `os.replace` 는 **per-file 원자성만** 보장(cross-file 트랜잭션 아님). install 은 렌더를 manifest 보다 먼저 쓴다(`install.py:522-596` → `606-610`) → 쓰기 중 크래시는 **새 base + 옛 anchor** 를 남길 수 있다. 이 경우 L1 은 anchor 불일치 base 를 **거부(no-op)하며 스스로 복구하지 못한다**.
+
+따라서 "다음 L1/L2 가 self-heal" 주장(구 v3)은 과대 — **크래시 복구 = `sage install --force` 재실행(또는 generation/receipt commit 프로토콜)이며 자동 아님**(R3 P1). L1/L2 의 역할은 **탐지+거부**(수렴적 self-heal 은 anchor-일치 정상 base 에 한함).
 
 **`sage sync-overlays` 커맨드**: base 재복사 없이 블록만 재삽입. **재합성 대상 열거(R3 P1)**: (오버레이 파일이 있는 대상 **∪ 기존 managed-block/`core_renders` 영수증이 있는 대상`)을 열거하되 **각 대상을 `classify` 로 판정(R6)** — (a)/(b)=expected_block 재삽입/갱신, **(c)/미분류=오버레이 파일 있으면 FAIL·기존 블록 있으면 제거(expected_block="")**. 오버레이 삭제 시 파일이 사라져도 기존 블록 보유 대상을 잡아 블록 제거 가능. unknown kind/id·미지원 host·missing 대상 **hard-report**(R1 #5). 대상 = agents(양 host)+claude skills(+sage-init). host-aware. codex 전역 skill skip 안내. 버전 skew 시 업그레이드 안내(§4).
 
@@ -196,7 +204,9 @@ AGENT_GUIDE·phase·review·verification·안전 경계를 **완화할 수 없�
 - **(a) 게이트 비보유** 또는 **(b) 게이트가 자산 텍스트를 읽지 않는 독립 결정론 오라클(hook/CI)로 강제됨** → 물리 합성 **허용**(오버레이가 텍스트로 게이트를 완화해도 오라클이 무시).
 - **(c) 게이트-보유하나 아직 오라클 미보증** — `leader`(phase/report 종합 `leader.md:25-35`), `sage-cycle`(게이트 시퀀싱 `SKILL.md:18-26`), `sage-plan`(사전계획 `109-123`), `sage-profile-modify`(risk/phase/verification/review-loop 직접 약화 `95-102`), `sage-team`(손저작 APPROVED 우회 자인 `22-25`), `reviewer`·`qa`·`sage-review` — **오버레이 경로 전면 차단**.
 
-**(c) 자산은 프로즈-read 도 막는다(R4 P0-3 잔존 봉쇄)**: 물리 합성만 제외하고 **프로즈-read 폴백을 남기면 봉쇄가 아니다** — LLM 이 (c) 오버레이를 "project-local priority > CORE"로 여전히 읽어 `record APPROVED` 조작이 그대로 통과한다(codex R4). 따라서 (c) 자산은 (1) **물리 합성 안 함** + (2) **CORE 렌더에서 overlay-read 프로즈 자체를 제거**(조건부 아님 — 오버레이 언급 없음, §6) + (3) **validate 가 (c) 오버레이 파일 존재 시 FAIL**("이 자산은 SD-8 전까지 오버레이 미지원" 명시 거부, silent ignore 아님). 이로써 오버레이 메커니즘을 통한 (c) 게이트 조작 경로가 **닫힌다**(오버레이는 읽히지도 통과하지도 않음). **(c) CORE 렌더 자체 변조 방어(R5)**: base_sha256 앵커는 **(c) 포함 모든 CORE 렌더**에 기록한다(§10 step2) — (c) 는 합성 대상이 아니지만 expected_block=""(블록 없음)로 base 무결성만 검사해, (c) 렌더에 오버레이-읽기 지시를 심는 변조를 materialize 게이트가 잡는다. (c) 오버레이 지원은 SD-8(결정론 오라클) 완성 후에만 (c)→(b) 재분류로 개방.
+**(c) 자산은 프로즈-read 도 막는다(R4 P0-3 잔존 봉쇄)**: 물리 합성만 제외하고 **프로즈-read 폴백을 남기면 봉쇄가 아니다** — LLM 이 (c) 오버레이를 "project-local priority > CORE"로 여전히 읽어 `record APPROVED` 조작이 그대로 통과한다(codex R4). 따라서 (c) 자산은 (1) **물리 합성 안 함** + (2) **CORE 렌더에서 overlay-read 프로즈 자체를 제거**(조건부 아님 — 오버레이 언급 없음, §6) + (3) **validate 가 (c) 오버레이 파일 존재 시 FAIL**("이 자산은 SD-8 전까지 오버레이 미지원" 명시 거부, silent ignore 아님).
+
+이로써 오버레이 메커니즘을 통한 (c) 게이트 조작 경로가 **닫힌다**(오버레이는 읽히지도 통과하지도 않음). **(c) CORE 렌더 자체 변조 방어(R5)**: base_sha256 앵커는 **(c) 포함 모든 CORE 렌더**에 기록한다(§10 step2) — (c) 는 합성 대상이 아니지만 expected_block=""(블록 없음)로 base 무결성만 검사해, (c) 렌더에 오버레이-읽기 지시를 심는 변조를 materialize 게이트가 잡는다. (c) 오버레이 지원은 SD-8(결정론 오라클) 완성 후에만 (c)→(b) 재분류로 개방.
 
 **분류 기본값 = fail-closed**: gate-classification 매니페스트에서 **미분류/불확실 자산은 (c) 로 간주해 오버레이 전면 차단**(입증된 (a)/(b)만 합성). 이로써 "물리 반영이든 프로즈-read든 승인-조작 오버레이가 게이트를 통과하는" R2 P0-2/R4 P0-3 경로를 **자격 단계에서 원천 차단**(evadable lint 에 의존하지 않음).
 
@@ -238,7 +248,13 @@ Phase 2 — framework kind (선행: SD-4 설계문서 + framework=FAIL, AGENT_GU
   13. framework 오버레이 kind 수용 — framework 경로·lint subdir+FAIL+CORE id 검증·framework 오버레이용 AGENT_GUIDE per-render 지시·/sage-asset-override kind 확장. (AGENT_GUIDE 앵커/write-guard 는 Phase 1 step11 에서 이미 편입.) codex 사전-SessionStart freshness 한계는 install/sync+CI 로 강제(§8).
 ```
 
-**핵심 e2e**: (a) 오버레이 편집→새 세션(L1)→렌더 fresh; sync 미실행 CI→L2 FAIL(exit1)→sync→PASS. (b) 오버레이 삭제→enum 이 기존 블록 대상 포착→sync→블록 제거(R3 P1). (c) base 변조→로컬 L2 advisory FAIL + CI 재계산 FAIL(앵커, R1 #3). (d) 마커 삭제→해시 불일치 FAIL, sync 정상 복구(R1 #11). (e) CLI 업그레이드(skew)→L1 재기록 안 함·validate/doctor 업그레이드 안내(R2 P0-1·R3 P0-2). (f) **위조 anchor**(base+manifest 동시 편집)→로컬 통과·**CI-pinned 재계산 FAIL**(R3 P0-1). (g) 크래시(새 base+옛 anchor)→L1 거부·`install --force` 재실행으로 복구(R3 P1, 자동 self-heal 아님). (h) profile YAML 변경→doctor freshness 재계산 탐지(R3 P1). (i) (c)게이트-미보증 자산에 오버레이 파일→**validate FAIL**("SD-8 전까지 미지원")·CORE 렌더에 overlay-read 프로즈 부재·물리 합성/프로즈-read 모두 없음(R4 P0-3). (j) **(a)/(b)** codex 전역 skill 프로즈-read 유지·합성 안 됨; **(c)** codex 전역 skill 은 프로즈-read 도 없음·오버레이 파일 시 FAIL(R4/R5). (k) 오타 `reviwer.md`→hard-report(R1 #5). (l) 마커토큰 오버레이→preflight abort(R1 #10). (m) AGENT_GUIDE 에 overlay-read 지시 재주입(codex auto-load 경로)→core_renders 앵커 불일치 FAIL(R6). (n) (c) 자산에 이미 물리화된 조작 블록→install·sync·L1 **어느 경로든 expected_block=""로 제거**(탐지 아닌 제거, R7)·신규 합성 차단·오버레이 파일 존재 시 validate FAIL(R6 단일 resolver).
+**핵심 e2e**: (a) 오버레이 편집→새 세션(L1)→렌더 fresh; sync 미실행 CI→L2 FAIL(exit1)→sync→PASS. (b) 오버레이 삭제→enum 이 기존 블록 대상 포착→sync→블록 제거(R3 P1). (c) base 변조→로컬 L2 advisory FAIL + CI 재계산 FAIL(앵커, R1 #3). (d) 마커 삭제→해시 불일치 FAIL, sync 정상 복구(R1 #11). (e) CLI 업그레이드(skew)→L1 재기록 안 함·validate/doctor 업그레이드 안내(R2 P0-1·R3 P0-2).
+
+(f) **위조 anchor**(base+manifest 동시 편집)→로컬 통과·**CI-pinned 재계산 FAIL**(R3 P0-1). (g) 크래시(새 base+옛 anchor)→L1 거부·`install --force` 재실행으로 복구(R3 P1, 자동 self-heal 아님). (h) profile YAML 변경→doctor freshness 재계산 탐지(R3 P1). (i) (c)게이트-미보증 자산에 오버레이 파일→**validate FAIL**("SD-8 전까지 미지원")·CORE 렌더에 overlay-read 프로즈 부재·물리 합성/프로즈-read 모두 없음(R4 P0-3).
+
+(j) **(a)/(b)** codex 전역 skill 프로즈-read 유지·합성 안 됨; **(c)** codex 전역 skill 은 프로즈-read 도 없음·오버레이 파일 시 FAIL(R4/R5). (k) 오타 `reviwer.md`→hard-report(R1 #5). (l) 마커토큰 오버레이→preflight abort(R1 #10). (m) AGENT_GUIDE 에 overlay-read 지시 재주입(codex auto-load 경로)→core_renders 앵커 불일치 FAIL(R6).
+
+(n) (c) 자산에 이미 물리화된 조작 블록→install·sync·L1 **어느 경로든 expected_block=""로 제거**(탐지 아닌 제거, R7)·신규 합성 차단·오버레이 파일 존재 시 validate FAIL(R6 단일 resolver).
 
 ---
 
@@ -266,9 +282,13 @@ P0-1 "applied each session" 미구현→§3 L1/L2. P0-2 framework 안전 SSOT �
 - **Closed(R1)**: P1-5·P1-7·P1-8·P1-9·P1-11·P1-12.
 
 ### R3 (2026-07-15) — NO-SHIP, P0×3·P1×4 전량 수용 → v4
-- **P0-1 manifest 는 독립 신뢰 앵커 아님**: base 편집자가 `.manifest.json` 도 편집 가능(write-guard 미보호 `guard.sh:48-59`, schema 검증 optional `validate.py:31-33`). 또 `--force` 가 dict 자산 보존(`install.py:468-472`)+최상위 버전만 stamp(`479-485`) → **옛 render anchor 가 새 최상위 버전과 공존**. → **§4 `core_renders` engine-owned 최상위 맵·`_manifest()` 보존 제외·매 force 전량 재계산·per-entry 버전 비교·missing/손상=FAIL; 로컬=advisory drift 영수증, tamper-proof 권위=CI-pinned 재계산**. `install.py:468-485`
+- **P0-1 manifest 는 독립 신뢰 앵커 아님**: base 편집자가 `.manifest.json` 도 편집 가능(write-guard 미보호 `guard.sh:48-59`, schema 검증 optional `validate.py:31-33`). 또 `--force` 가 dict 자산 보존(`install.py:468-472`)+최상위 버전만 stamp(`479-485`) → **옛 render anchor 가 새 최상위 버전과 공존**.
+
+  → **§4 `core_renders` engine-owned 최상위 맵·`_manifest()` 보존 제외·매 force 전량 재계산·per-entry 버전 비교·missing/손상=FAIL; 로컬=advisory drift 영수증, tamper-proof 권위=CI-pinned 재계산**. `install.py:468-485`
 - **P0-2 SessionStart 는 실행 버전 관측 불가**: adapter 가 프로젝트-로컬 런타임을 `python3` 로 직접 실행(`session-start-snapshot.sh:8-11`)·entrypoint 도 로컬 우선(`hook_entry.py:36-45`) → 로컬 코어가 L1 을 아예 안 담을 수도(pre-v3 업그레이드). → **§3 L1 은 skew 판정 제거; §4 skew=현재-패키지 entrypoint(validate/doctor/install); §10 업그레이드=명시적 force·install/sync+CI 강제(문서만 아님)**. 
-- **P0-3 Phase1 content-safety fail-closed 아님**: 게이트-보유 4항목 목록 불완전(leader/sage-cycle/sage-plan/sage-profile-modify/sage-team 도 게이트 `leader.md:25-35`·`sage-cycle:18-26`·`sage-plan:109-123`·`sage-profile-modify:95-102`·`sage-team:22-25`)+lint heuristic 우회 가능(`overlay_lint.py:19-36`). WARN→FAIL 승격은 theater. → **§8 lint FAIL 승격 폐기(advisory WARN)·진짜 fail-closed=합성 자격 제한((a)비게이트|(b)오라클-보증만, 미분류=(c)제외)·SD-8 hard-dep**.
+- **P0-3 Phase1 content-safety fail-closed 아님**: 게이트-보유 4항목 목록 불완전(leader/sage-cycle/sage-plan/sage-profile-modify/sage-team 도 게이트 `leader.md:25-35`·`sage-cycle:18-26`·`sage-plan:109-123`·`sage-profile-modify:95-102`·`sage-team:22-25`)+lint heuristic 우회 가능(`overlay_lint.py:19-36`).
+
+  WARN→FAIL 승격은 theater. → **§8 lint FAIL 승격 폐기(advisory WARN)·진짜 fail-closed=합성 자격 제한((a)비게이트|(b)오라클-보증만, 미분류=(c)제외)·SD-8 hard-dep**.
 - **P1**: profile frontmatter stale(doctor freshness 재계산 유지)→§4·§10 step9. 오버레이 삭제 열거 모순(파일 사라짐)→§7 오버레이∪기존블록/영수증 합집합. manifest schema/routing 부적합(`manifest.schema.json:35-39`·`validate.py:516-524`)→§4·§10 `core_renders` 별도. 크래시=탐지 not self-heal(`install.py:522-610`)→§7 L1 거부·force 재실행 복구.
 - **Closed(R2)**: L1 profile-free 가능·retro early-return 위치·L2 FAIL exit1·마커-only 비파괴·framework Phase1 제외 정합.
 

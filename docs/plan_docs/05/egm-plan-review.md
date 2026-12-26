@@ -24,7 +24,9 @@ SAGE 엔진의 비도그푸딩 원칙에 따라 자체 gate/review-loop/cross-ch
 제품20파일 manifest SHA256: `6b2aa94cbd569841420c12ceb9ce473469ed681c6b808adbd3417b7e60b3cd09`.
 보완 모델 시험·플랫폼 실행·새 종합 검토·반박 전후 제품 파일은 동일하다. phase 기록 갱신은 제품 manifest 밖이며 현재 ID열·인수 절 제목 정리는 요구 의미를 바꾸지 않는다.
 
-정규1라운드 고정 입력 SHA256은 `b7beeb98e9312c457f712a2723b691386ab4e907b352cc1e897981fb32d0195d`다. 새 Claude 종합 입력은138,194 UTF-8 bytes, SHA256 `77c2c7fcc5e67fb65c99c6e489778a1d00911c8e805c447fa73f1e4c3bfc4161`다. 새 Codex 종합 입력은131,403 bytes, SHA256 `fd9d5cd3fbe859175702a5de676161be707f4fd88eea3e5fa6f2f8d300ed27a5`다. Codex는 전체 변경 production 함수와 직접 문맥을 포함하되 미변경 helper/시험 본문을 일부 생략한 뷰이며, 나중에 완료된 플랫폼 근거를 추가했다. 서로 동일 bytes의 입력이라고 주장하지 않는다. 두 입력의 제품과 요구사항은 같다.
+정규1라운드 고정 입력 SHA256은 `b7beeb98e9312c457f712a2723b691386ab4e907b352cc1e897981fb32d0195d`다. 새 Claude 종합 입력은138,194 UTF-8 bytes, SHA256 `77c2c7fcc5e67fb65c99c6e489778a1d00911c8e805c447fa73f1e4c3bfc4161`다. 새 Codex 종합 입력은131,403 bytes, SHA256 `fd9d5cd3fbe859175702a5de676161be707f4fd88eea3e5fa6f2f8d300ed27a5`다.
+
+Codex는 전체 변경 production 함수와 직접 문맥을 포함하되 미변경 helper/시험 본문을 일부 생략한 뷰이며, 나중에 완료된 플랫폼 근거를 추가했다. 서로 동일 bytes의 입력이라고 주장하지 않는다. 두 입력의 제품과 요구사항은 같다.
 
 새 반박 공통 입력은18,603 bytes, SHA256 `074362811ddc8dcba8850ef9243331521274df5105cef7a05df0df985aa7a00c`다. 실제 개별 prompt에는 반박자 번호가 추가되며 해당 실행 SHA도 별도로 보존했다. 기존 전체1라운드와 후속 고정 확인을 보존했고, 새 종합2회/반박2회를 전체5렌즈2라운드로 세지 않는다.
 

@@ -42,7 +42,9 @@ After bound inputs change or a review rework round ends, refresh the snapshot of
 completed boundary before further work. Refreshing does not prove re-QA or review approval.
 Compaction after a document edit but before snapshot refresh may stop on a stale check; do not bypass it.
 In an already approved cycle, changing only the old review document before a successor review is
-recorded can also stop automatic selection. Confirm authorization to continue and the completed
+recorded can also stop automatic selection.
+
+Confirm authorization to continue and the completed
 boundary, then use `--snapshot PATH` to verify a packet bound to the current sources.
 Conversation decisions that were never recorded may not be recoverable; write important decisions
 to documents promptly.

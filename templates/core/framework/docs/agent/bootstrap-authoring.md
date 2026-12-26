@@ -64,12 +64,16 @@ updates only `project-profile.local.yaml`. It never modifies shared policy.
 This is a **progressive conversation, not a form**: the agent takes one topic per
 turn — proposing concrete values inferred from a repo scan, showing the signal it
 inferred from, and asking a single focused confirm/correct question — rather than
-dumping the whole list for the user to fill. Conduct the conversation **in Korean**
+dumping the whole list for the user to fill.
+
+Conduct the conversation **in Korean**
 (English support is planned, not yet active); only the conversation is localized —
 the **machine** profile values (paths, globs, commands, ids, schema keys) stay
 language-neutral, while human-facing message values (e.g. `desktop_block_hint`)
 are written in Korean too, matching the conversation. The agent only asks open-endedly when
-the repo gives nothing to infer (e.g. which domains are security-sensitive). This
+the repo gives nothing to infer (e.g. which domains are security-sensitive).
+
+This
 keeps authoring on the agent; the user supplies intent and approves. Surface the
 decisions that genuinely need user intent; author the rest from them:
 
@@ -80,6 +84,7 @@ decisions that genuinely need user intent; author the rest from them:
   model name: claude-host maps it to the Claude subagent model, codex-host treats it
   as a nominal tier (Codex uses its own model). On a codex-host project, present it as
   a tier choice, not a Claude-model recommendation.
+
   Then run `sage models --host <host>` for each installed host and ask the user to
   choose `components[].runtime_models.<host>` for every component that runs there.
   Codex cache candidates are cache-confirmed; Claude aliases are syntax-only and
@@ -88,7 +93,9 @@ decisions that genuinely need user intent; author the rest from them:
   (e.g. secrets, auth, payments → `l3_*`). Cover the tier globs
   (`l0_pass_globs` / `l1_path_globs` / `l2_path_globs` /
   `l3_filename_globs` + `l3_content_keywords`), the `plan_glob`, and the
-  `desktop_block_glob` / `desktop_block_hint` for generated/sync outputs. For L3 to
+  `desktop_block_glob` / `desktop_block_hint` for generated/sync outputs.
+
+  For L3 to
   be reviewable rather than hard-blocked, also set `risk.l3_review_strategy` (e.g.
   `claude_grep_first` | `codex_feature_signal`) — the review protocol blocks L3
   until one is selected.
@@ -99,6 +106,7 @@ decisions that genuinely need user intent; author the rest from them:
   paths like `.github/SECURITY.md`), domain protocol or convention docs **not already
   wired** through `risk.domains[].protocol_pointer`. Each entry is
   `{ doc: <relative path that exists>, label: <short one-line description ≤80 chars> }`.
+
   It renders into the AGENT_GUIDE **project routing block** as a read-pointer — path +
   label only, **never** classification triggers (`path_globs`/`content_keywords` stay in
   `risk.*`). Propose entries inferred from the repo scan for a single confirm; leave empty
@@ -107,7 +115,9 @@ decisions that genuinely need user intent; author the rest from them:
   when reachable**; `sage doctor` resolves reachability from peer CLI availability
   (`which codex` / `which claude`) and blocks Phase 05 when the peer CLI is
   unavailable. No third-party tool is needed — SAGE calls
-  the peer runtime directly (`codex exec` / `claude -p`). It is **not** resolved
+  the peer runtime directly (`codex exec` / `claude -p`).
+
+  It is **not** resolved
   from `runtime.external_reviewer` (which records the intended preference only) — no code
   currently reads this key for a decision, so it is not part of the interview. The same is
   true of `runtime.asset_ssot`: a reserved schema key with no consuming logic today. Do not
@@ -117,7 +127,9 @@ decisions that genuinely need user intent; author the rest from them:
   discovery surface, but keep exactly one active host. A double-host project does
   not run both hosts concurrently and SAGE never switches hosts or phases automatically.
   To hand off, finish durable exact-Cycle-Stem phase documents, switch runtimes
-  manually, and resume from those documents. Prefer `active_host: auto`, which reads
+  manually, and resume from those documents.
+
+  Prefer `active_host: auto`, which reads
   the running host at execution time: the key lives only in the shared committed
   profile (a machine-local file cannot override it), so a pinned value has to be
   edited — through the L2 gate — every time a developer changes hosts.
@@ -313,16 +325,22 @@ confirm with the user (do not auto-detect at write time — record the decision 
 > - `required_structure` — per-PREFIX required body markers (line-start strings) the vault expects for each note
 >   type. Inspect the vault's authoring rules (or ask the user) and record the markers each prefix must contain.
 >   These markers should describe the vault's **deep-note skeleton** for meaningful (L2/L3) work — e.g.
->   `BUG: ["> [!abstract]", "## 배경", "## 설계 결정", "## 변경 내역", "## 검증", "## 재발 방지", "## 관련 문서"]`. On
+>   `BUG: ["> [!abstract]", "## 배경", "## 설계 결정", "## 변경 내역", "## 검증", "## 재발 방지", "## 관련 문서"]`.
+>
+>   On
 >   write-back of a **new** note, `sage knowledge write-back` advisory-checks that these markers exist and WARNs
 >   (never blocks) on omission. It verifies marker **existence only** (a deterministic skeleton check); content
->   depth is left to the skill prompt + the write-back skill's host depth self-review (advisory), not the CLI. PREFIX is matched exactly first, then
+>   depth is left to the skill prompt + the write-back skill's host depth self-review (advisory), not the CLI.
+>
+>   PREFIX is matched exactly first, then
 >   case-insensitively. **Leave `{}` (default) if the vault imposes no fixed structure — the check is then fully
 >   off.** Confirm the markers with the user; do not invent a structure the vault does not actually require.
 
 **Note depth scales with risk tier (skill-driven, not CLI-enforced).** The write-back skill authors L1
 (trivial) notes as a few sentences and L2/L3 (meaningful) notes to the vault's full deep skeleton above,
-matching the depth of the vault's own hand-written notes. In the 변경 내역 section, code is shown proportional
+matching the depth of the vault's own hand-written notes.
+
+In the 변경 내역 section, code is shown proportional
 to change volume — small changes as the actual before/after snippet, large changes as pseudocode/walkthrough
 anchored by `파일:함수:line`. `required_structure` (when configured) only checks that the L2/L3 skeleton markers
 are present; the CLI never judges whether each section is deep enough (that stays with the skill prompt and the
@@ -338,7 +356,9 @@ If active hooks block AI-session tools after saving the shared YAML, run this ha
 in a terminal outside that guarded session, in the project root. Keep guards enabled.
 Generate the runtime JSON with the installed host target first, then sync routing and
 validate. Auto approval does not bypass a profile-pair mismatch or `render_sync_required`;
-never edit generated JSON directly. Resume after next-boundary validation accepts the
+never edit generated JSON directly.
+
+Resume after next-boundary validation accepts the
 repaired state. When tools are not blocked, the approved auto/manual handoff still applies.
 
 ```
@@ -400,7 +420,9 @@ the **`/sage-asset` skill** drives it conversationally:
   The render paths themselves are write-guarded. Then `sage generate --kind <agent|skill>
   --id <id> --from-drafts --write` extracts spec+claims from the drafts, places both
   renders (both or neither), registers them (render_hash for both runtimes); the drafts stay
-  until you delete them. It fails closed if either draft is missing, the id is a CORE asset, or a
+  until you delete them.
+
+  It fails closed if either draft is missing, the id is a CORE asset, or a
   render already exists — to modify, copy the current renders into the drafts and add
   `--replace`. On a codex host, run the placement with approval outside the sandbox,
   which keeps `.codex/` read-only.

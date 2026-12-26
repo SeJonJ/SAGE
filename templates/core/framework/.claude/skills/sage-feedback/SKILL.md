@@ -30,7 +30,9 @@ Conduct **every** question, proposal, progress note, warning and summary in that
 Only the conversation takes it. Machine values are never translated — paths, globs, command
 strings, component ids, strategy enums, statuses and the fixed schema keys. Phase 00–06 document
 prose follows the cycle's `Document-Language:` marker, which is a **separate** decision and may
-differ from the conversation. That document prose includes the **human-facing structure** — section
+differ from the conversation.
+
+That document prose includes the **human-facing structure** — section
 headings, list labels, table headers and checklist text — not just paragraphs; a Korean document
 under English headings is the mixed state the marker exists to prevent. The two headings a parser
 reads by their exact string, `## 5. Done Criteria` and `## 6. Done Criteria Revision Log`, stay
@@ -110,7 +112,9 @@ Call it the same way every time. The profile decides what happens: `feedback.rec
 the append-only machine-readable audit, committed like `.sage/override.jsonl` — is **always**
 written; `record_target` only decides whether a human-readable per-cycle vault note is written
 too (`auto` = when `vault_path` is set, `sage` = never, `vault` = required, warns and exits
-non-zero if the vault is off). The verdict determines `resolved`, so it cannot be asserted
+non-zero if the vault is off).
+
+The verdict determines `resolved`, so it cannot be asserted
 separately; recording `fixed` while the marker is still in the file gets a warning.
 
 ## What this skill is NOT

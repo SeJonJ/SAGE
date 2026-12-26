@@ -10,13 +10,16 @@ If the current boundary supplies `SAGE_OVERLAY_UNAVAILABLE_V1` for this root/rol
 Current overlay target: `sage-team-fast`. Before acting, use the current boundary's supplied
 schema-version-2 catalog for the actual checkout `root` and `role: root`, with a definite
 `generation`. Use only `targets["sage-team-fast"]` references into `sources`; each source has
-`path`, `sha256`, and the exact delivered `content`. The applicable source order is:
+`path`, `sha256`, and the exact delivered `content`.
+
+The applicable source order is:
 `skills/sage-team/shared` → `skills/sage-team-fast/shared` → `skills/sage-team/personal` → `skills/sage-team-fast/personal`. Include only present sources; an absent slot adds no guidance.
 
 Mandatory CORE, project policy, and independent gates take precedence over shared additions,
 which take precedence over personal additions. Later entries do not automatically override
 earlier ones. Other targets' bodies may be visible in the same context; do not apply them.
 Catalog presence is never a skill invocation, Fast selection/conversion, or user approval.
+
 Use the delivered content without a separate root-skill `overlay-local` fetch. Do not embed
 personal bodies in shared/global renders, manifests, or permanent caches.
 
@@ -24,6 +27,7 @@ The current boundary's catalog, including an empty `sources`/`targets` catalog, 
 catalog guidance. Do not revive historical content, infer freshness from hashes/mtime, or use
 another checkout's sources. If the current root, role, generation/boundary, or active target is
 missing or ambiguous, stop and request a context/input fix instead of guessing a recent target.
+
 After compaction, manual skill reselection is not successful automatic recovery. Repeated
 copies of the same generation/source are the same guidance, not instructions to repeat steps.
 
@@ -60,6 +64,7 @@ Do not forward the root catalog to workers. When delegating an eligible worker, 
 worker's own kind/id with `sage overlay-local --kind agent --id <worker-id> --root <project-root>`
 and pass its validated content and actual target/path/sha256 references in the existing role
 packet, alongside the role's shared guidance. Never read raw personal files after a loader error.
+
 For `sage review` / `sage cross-check`, never preappend shared or personal reviewer additions:
 the CLI loads them once and emits `SAGE_LOCAL_OVERLAY_REF`. This role-specific CLI path does
 not replace automatic delivery of this root skill's shared/personal sources.

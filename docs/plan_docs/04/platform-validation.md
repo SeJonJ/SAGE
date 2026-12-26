@@ -57,7 +57,9 @@ Windows의6 skip은 실제 파일명에 역슬래시를 쓸 수 없는 환경을
 해당 테스트는 Mac에서 실행했습니다. 수정 후 hook54사례에는 skip이 없습니다. 전체 Windows 스위트와
 실제 모델 앱 세션은 다시 실행하지 않았고, 장비에 있는 Python3.14는 이번 행렬에 포함하지 않았습니다.
 검증 wheel SHA256은 `434c08c07f31120836f82f6a27052c0d8ec911b7cc6a5f98c46dc85fdc44b0fe`이며,
-[원문 결과와 코드·테스트 SHA](windows-phase4-paths.validation.json)를 보존합니다. Windows 실행은
+[원문 결과와 코드·테스트 SHA](windows-phase4-paths.validation.json)를 보존합니다.
+
+Windows 실행은
 커밋 전 파일 snapshot에 결속되며 후속 문서 변경은 이 코드·테스트 바이트를 바꾸지 않았습니다.
 [사용자 안내](../../troubleshooting.md)는 수정이 포함된 패키지와 hook의 적용 여부를 구분합니다.
 
@@ -71,7 +73,9 @@ Windows의6 skip은 실제 파일명에 역슬래시를 쓸 수 없는 환경을
 
 당시 최종 wheel SHA256은 `64d7a8a5577228aaeb81d6d8dbff6a889dd8afe8c266653afa1cf61ba08c7cfd`입니다.
 이전 테스트 wheel과 동봉 테스트 4개·RECORD만 달랐고 실행 제품 entry는 모두 동일했습니다.
-원본 Windows 근거 322개와 146개 원본 명령 로그의 SHA를 검산했습니다. 원자료 식별자는
+원본 Windows 근거 322개와 146개 원본 명령 로그의 SHA를 검산했습니다.
+
+원자료 식별자는
 `overlay-issue36-platform-20261107`의 `platform-summary.json`, `windows-evidence.zip`,
 `mac-stage-reviewed.json`, `final-wheel-bridge.json`입니다. 새 문서·PR commit에 대한 CI 산출물과는 별개입니다.
 

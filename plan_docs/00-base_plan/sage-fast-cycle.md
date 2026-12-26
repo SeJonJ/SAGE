@@ -66,7 +66,9 @@ The implementation should make urgent work materially cheaper without making it
 invisible. A developer explicitly enables Fast Cycle in the shared profile,
 supplies review level, lens count, and reason, works from one composite 00 plan,
 completes at least one review round with at least two configured lenses, and
-still produces approved 05/06 evidence. L2 and L3 both display a warning; an
+still produces approved 05/06 evidence.
+
+L2 and L3 both display a warning; an
 actual L3 run using L2 Fast wording additionally reports the downgrade. Warnings
 do not require another confirmation and do not independently block execution.
 

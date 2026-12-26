@@ -322,7 +322,7 @@ framework 전체를 이 기능 때문에 다시 생성하거나 unrelated hook�
 - Codex에서 두 thread 각각 `thread/compact/start`를 실제 실행했고, `SessionStart source=compact`가 발생했다. 이어진 요청에도 catalog 14개 본문이 들어갔다. 이는 모의 요약 응답을 사용한 **native 수동 압축 경로**의 관측이며 실제 모델 요약·자동 압축·의미적 scope 복구의 증거는 아니다.
 - Claude startup 요청에도 같은 14개 본문이 들어갔다. Claude의 실제 압축 통합 및 실제 모델 적용은 이 관측에 포함되지 않는다.
 - startup SessionStart에서는 본문을 생략하고 UPS에서만 내보내는 별도 시험에서도 Claude 1개 요청, Codex 구조화 선택 2개 요청 모두 14개 출처를 **각각 catalog 한 사본으로** 받았다. resume/fork/compact까지 같은 생략 규칙으로 확대하지 않는다.
-- [격리 원자료](/Users/sejon/project/sage_project_worktree/overlay-catalog-redesign-neptj1og)와 [최소 probe 스크립트](/Users/sejon/project/sage_project_worktree/overlay-catalog-redesign-neptj1og/probe.py)를 보존한다. 출력 본문을 보냈다는 사실을 규칙 적용 PASS로 세지 않는다.
+- 격리 원자료 (로컬 검증 자료 `overlay-catalog-redesign-neptj1og`)와 최소 probe 스크립트 (로컬 검증 자료 `overlay-catalog-redesign-neptj1og/probe.py`)를 보존한다. 출력 본문을 보냈다는 사실을 규칙 적용 PASS로 세지 않는다.
 
 별도로 실제 모델에 작은 합성 scope 시험을 수행했다. native 스킬의 selector가 자기 target을 가리키고, source별로 서로 다른 결과 token을 요구하는 fixture다.
 

@@ -147,7 +147,9 @@ If a required L3 check can only run in production or another external environmen
 
 ## Optional plan-context review (1.3.9)
 
-This optional feature is included starting with 1.3.9. Enable plan_review.enabled under the existing shared profile's pdca mapping to opt actual L2/L3 plans in; the default is OFF. Select standard00/01/02 or Fast composite00 and sources authorized for transmission, then run one fresh process of the same host. Read FINDINGS/REVIEWED/UNVERIFIED, record human disposition in existing02, and continue ordinary implementation, verification and Phase05. Follow the [CLI reference](cli-reference.en.md#preimplementation-plan-context-review) for exact options and examples.
+This optional feature is included starting with 1.3.9. Enable plan_review.enabled under the existing shared profile's pdca mapping to opt actual L2/L3 plans in; the default is OFF. Select standard00/01/02 or Fast composite00 and sources authorized for transmission, then run one fresh process of the same host.
+
+Read FINDINGS/REVIEWED/UNVERIFIED, record human disposition in existing02, and continue ordinary implementation, verification and Phase05. Follow the [CLI reference](cli-reference.en.md#preimplementation-plan-context-review) for exact options and examples.
 
 ## Stopping a review (1.3.12)
 

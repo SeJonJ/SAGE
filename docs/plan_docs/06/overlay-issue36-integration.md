@@ -86,7 +86,9 @@ GitHub Release의 정확한 SHA·태그에서 확인하며, 아래 계획을 완
 `templates/project-profile.yaml`의 required_version을1.3.6으로 남겼다.
 CI `42849879272`의 기존 `test_bundled_profile_template_matches_package_version`이 이를
 검출했다. 동일 단일 테스트를 로컬에서도 실패 재현한 뒤 템플릿 버전1줄을1.3.7로 맞췄다.
-이 실패를 기존 후보의 전체 회귀 성공으로 덮지 않는다. 최종 wheel·설치 검사와 CI를 새로
+이 실패를 기존 후보의 전체 회귀 성공으로 덮지 않는다.
+
+최종 wheel·설치 검사와 CI를 새로
 실행하며, Windows 경로·overlay 동작 로직은 그대로 보존한다.
 로컬 설치145개·문서18개와 재빌드 wheel consumer가 통과했다. 최종 후보는 이전 Windows
 검증 wheel과 dist-info 외355파일 동일, 엔진/기본 프로필 버전2파일만 다르다.

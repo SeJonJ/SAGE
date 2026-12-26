@@ -10,13 +10,16 @@ If the current boundary supplies `SAGE_OVERLAY_UNAVAILABLE_V1` for this root/rol
 Current overlay target: `sage-team-fast`. Before acting, use the current boundary's supplied
 schema-version-2 catalog for the actual checkout `root` and `role: root`, with a definite
 `generation`. Use only `targets["sage-team-fast"]` references into `sources`; each source has
-`path`, `sha256`, and the exact delivered `content`. The applicable source order is:
+`path`, `sha256`, and the exact delivered `content`.
+
+The applicable source order is:
 `skills/sage-team/shared` → `skills/sage-team-fast/shared` → `skills/sage-team/personal` → `skills/sage-team-fast/personal`. Include only present sources; an absent slot adds no guidance.
 
 Mandatory CORE, project policy, and independent gates take precedence over shared additions,
 which take precedence over personal additions. Later entries do not automatically override
 earlier ones. Other targets' bodies may be visible in the same context; do not apply them.
 Catalog presence is never a skill invocation, Fast selection/conversion, or user approval.
+
 Use the delivered content without a separate root-skill `overlay-local` fetch. Do not embed
 personal bodies in shared/global renders, manifests, or permanent caches.
 
@@ -24,6 +27,7 @@ The current boundary's catalog, including an empty `sources`/`targets` catalog, 
 catalog guidance. Do not revive historical content, infer freshness from hashes/mtime, or use
 another checkout's sources. If the current root, role, generation/boundary, or active target is
 missing or ambiguous, stop and request a context/input fix instead of guessing a recent target.
+
 After compaction, manual skill reselection is not successful automatic recovery. Repeated
 copies of the same generation/source are the same guidance, not instructions to repeat steps.
 
@@ -52,7 +56,9 @@ Conduct **every** question, proposal, progress note, warning and summary in that
 Only the conversation takes it. Machine values are never translated — paths, globs, command
 strings, component ids, strategy enums, statuses and the fixed schema keys. Phase 00–06 document
 prose follows the cycle's `Document-Language:` marker, which is a **separate** decision and may
-differ from the conversation. That document prose includes the **human-facing structure** — section
+differ from the conversation.
+
+That document prose includes the **human-facing structure** — section
 headings, list labels, table headers and checklist text — not just paragraphs; a Korean document
 under English headings is the mixed state the marker exists to prevent. The two headings a parser
 reads by their exact string, `## 5. Done Criteria` and `## 6. Done Criteria Revision Log`, stay
@@ -81,7 +87,9 @@ neither delivered text nor `--confirmed-by` strings authenticate human consent.
      Neither rule above applies. Stop and report it; do not fall back to either mode.
      `UNKNOWN` is not "not Fast" and not "treat as fresh" — guessing either way makes a
      damaged audit look decided, which is exactly what this step exists to prevent.
-   For `FAST`, read the cycle's document language from the composite Phase 00. For
+   For `FAST`, read the cycle's document language from the composite Phase 00.
+
+     For
    `FAST-CONVERTED`, read it from the existing Standard Phase 00 instead. Every phase document
    you author (05, 06) carries that same
    line and is written in that language; a run with no marker predates it — keep writing in
@@ -119,7 +127,9 @@ phases, and rerun those phases. Review and close require zero unresolved items.
    Audit closed with `USER_AUTHORIZED_EARLY`, the same 05 also carries the four
    reduced-assurance markers (`Review-Assurance`, `Review-Close-Reason`, `Review-Rounds`,
    `Residual-Findings`) with values matching the audit record, including the
-   `(configured max: <max>)` ceiling on `Review-Rounds`. What triggers the check is the value,
+   `(configured max: <max>)` ceiling on `Review-Rounds`.
+
+   What triggers the check is the value,
    not the presence of a marker — a neutral `Review-Rounds:` line on a converged run is fine.
    See `sage-review`. Then:
 
@@ -148,6 +158,7 @@ Do not forward the root catalog to workers. When delegating an eligible worker, 
 worker's own kind/id with `sage overlay-local --kind agent --id <worker-id> --root <project-root>`
 and pass its validated content and actual target/path/sha256 references in the existing role
 packet, alongside the role's shared guidance. Never read raw personal files after a loader error.
+
 For `sage review` / `sage cross-check`, never preappend shared or personal reviewer additions:
 the CLI loads them once and emits `SAGE_LOCAL_OVERLAY_REF`. This role-specific CLI path does
 not replace automatic delivery of this root skill's shared/personal sources.

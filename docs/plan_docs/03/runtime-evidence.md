@@ -34,7 +34,9 @@ Python: `/Users/sejon/project/sage_project_worktree/overlay-local-consumer-env/b
 
 ## 통합 중 추가 수정과 실패 근거
 
-- root7의 공유 원문은 SessionStart L1 preflight와 collector에서 2회 읽히고 있었다. `root-read-once-red.log`에서 19개 중1FAIL(2 != 1)을 확인했다. collector가 동일 event/root 전체 inventory 검증에 성공한 때에만 `context_validated=True`를 L1으로 넘겨 해당 root7의 추가 본문 읽기를 생략한다. 경로/roster/파일명과 worker 물리 합성 검사는 유지한다. worker의 기존 물리 합성 검사는 추가로 본문을 읽을 수 있으므로 모든 자산에 절대1read라고 주장하지 않는다. runtime19 및 materialize37 GREEN을 확인했다.
+- root7의 공유 원문은 SessionStart L1 preflight와 collector에서 2회 읽히고 있었다. `root-read-once-red.log`에서 19개 중1FAIL(2 != 1)을 확인했다. collector가 동일 event/root 전체 inventory 검증에 성공한 때에만 `context_validated=True`를 L1으로 넘겨 해당 root7의 추가 본문 읽기를 생략한다. 경로/roster/파일명과 worker 물리 합성 검사는 유지한다.
+
+  worker의 기존 물리 합성 검사는 추가로 본문을 읽을 수 있으므로 모든 자산에 절대1read라고 주장하지 않는다. runtime19 및 materialize37 GREEN을 확인했다.
 - 새 설치본이 `sage.overlay_delivery`라는 필수 package 모듈을 호출하므로 runtime API가2여야 한다. 실제 installer manifest를 API1로 시뮬레이션한 실행기가 거부해야 한다는 테스트를 추가했더니 rc1/1FAIL이었다(`runtime-api-red.log`). API2로 올린 후 runtime API19 GREEN. API1 설치를 API2 package가 계속 읽는 기존 호환성은 유지한다.
 - 기존 L1 테스트는 root 스킬 파일의 물리 공유 body를 기대했다. 새 계약은 render에 없고 catalog source에 있는 것이다. render 비노출과 실제 catalog body를 함께 검사하도록 바꾸고 hook_runtime150 GREEN.
 - validate safety 테스트는 엔진의 역사적 manifest 해시에 의존해 smoke 앞에서 STALE이 됐다. 엔진 manifest를 재생성하지 않고 격리 consumer와 실제 사본 hash를 사용하는 fixture로 바꿨다. validate safety51 GREEN(1 환경 skip).
@@ -47,4 +49,6 @@ R1/R2 로그는 실패와 새 반례 검출 이력으로 보존한다. R2가 진
 
 ## 최종 R3와 후속 사전검사
 
-R3는4050 검사 실행/14skip/ERROR0/6실패 assertion, exit1이었다. 신규 collector24/runtime20은 통과했다. 실패 중5건은 API2에서 새로 집행하는 UPS의 구 baseline 기대값이며, 기대값을 정상 native 차단 계약으로 정렬한 뒤 test_runtime_api_preflight.py36개를 다시 실행해 GREEN을 확인했다. 제품 코드는 바뀌지 않았다. 남은 자가 manifest 검사1건은 OPEN으로 보존하고 03 본 기록에 설명했다. 전체 runner를 마지막 테스트 기대값 수정 뒤 다시 실행하지 않았으며 전체 PASS로 보고하지 않는다. 원자료는 overlay-context-evidence/final-test-summary.json과 full-run-r3.log다.
+R3는4050 검사 실행/14skip/ERROR0/6실패 assertion, exit1이었다. 신규 collector24/runtime20은 통과했다. 실패 중5건은 API2에서 새로 집행하는 UPS의 구 baseline 기대값이며, 기대값을 정상 native 차단 계약으로 정렬한 뒤 test_runtime_api_preflight.py36개를 다시 실행해 GREEN을 확인했다. 제품 코드는 바뀌지 않았다. 남은 자가 manifest 검사1건은 OPEN으로 보존하고 03 본 기록에 설명했다.
+
+전체 runner를 마지막 테스트 기대값 수정 뒤 다시 실행하지 않았으며 전체 PASS로 보고하지 않는다. 원자료는 overlay-context-evidence/final-test-summary.json과 full-run-r3.log다.

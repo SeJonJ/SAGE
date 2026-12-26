@@ -57,7 +57,11 @@ Evidence-Date: 2026-11-05
 
 Fast four-slot 시험(`test_overlay_reclassification_backing.py:191~249`)은 네 slot 이름마다 동일한 악성 **상태**를 독립 oracle에 주입한다. oracle은 overlay 본문을 읽지 않는다는 설계 §12의 구조 검증에는 맞는다. 실제 네 파일의 악성 지침을 모델이 받고 자동 Fast 선택을 하는지, 다른 target을 적용하는지는 시험하지 않는다. 이 구분을 A3/A6 통합 PASS로 축소하면 안 된다.
 
-예산 probe는 정상 shared 4 source에 각각 double quote 5,000개를 넣었다. collector catalog는 **41,943 UTF-8 bytes**, outer native JSON stdout은 **82,135 bytes**, JSON을 해석한 additionalContext는 **41,943 bytes**, `rc=0`이었다. 원자료는 `probe_budget.py`, `budget-results.json`이다. `render_catalog`는 inner catalog wrapper/escape만 계산하며 outer host envelope/같은 handler의 다른 문맥은 이후 조립된다(`overlay_delivery.py:191`, `io_codex.py:126`, `hook_runtime.py:883`, `:2025`). 이 숫자로 `additionalContextLimit=60000`의 초과나 실제 host 잘림을 단정하지 않는다. host limit 단위, 전송 envelope bytes, decoded context bytes, tokenizer 계측, 두 사본/누적 문맥 비용을 별개로 실측할 필요가 있다. 현재 명시적인 최종 host payload 합산 검사/실측 지원 한도는 독립 확인되지 않았다.
+예산 probe는 정상 shared 4 source에 각각 double quote 5,000개를 넣었다. collector catalog는 **41,943 UTF-8 bytes**, outer native JSON stdout은 **82,135 bytes**, JSON을 해석한 additionalContext는 **41,943 bytes**, `rc=0`이었다.
+
+원자료는 `probe_budget.py`, `budget-results.json`이다. `render_catalog`는 inner catalog wrapper/escape만 계산하며 outer host envelope/같은 handler의 다른 문맥은 이후 조립된다(`overlay_delivery.py:191`, `io_codex.py:126`, `hook_runtime.py:883`, `:2025`). 이 숫자로 `additionalContextLimit=60000`의 초과나 실제 host 잘림을 단정하지 않는다.
+
+host limit 단위, 전송 envelope bytes, decoded context bytes, tokenizer 계측, 두 사본/누적 문맥 비용을 별개로 실측할 필요가 있다. 현재 명시적인 최종 host payload 합산 검사/실측 지원 한도는 독립 확인되지 않았다.
 
 설치/upgrade/rollback/clean wheel 결과는 다른 역할의 일반 consumer 실행 증거가 필요하다. 이 QA는 root 설치나 전역 설정을 바꾸지 않았다. 기존 03 전체 suite 결과나 지금 진행 중인 CI 수리를 최종 성공으로 재분류하지 않는다.
 
@@ -83,9 +87,13 @@ QG-01/QG-02는 아래 수리 재검증으로 코드 경계 반례를 닫았다. 
 
 ## QG-01/QG-02 수리 후 독립 재검증
 
-parent의 제품 수리 보고 후 이 QA가 수정 소스를 직접 읽고 원래 `probe_l1.py`와 `probe_permission.py`를 동일 Python으로 재실행했다. 이후 신규 scratch `probe_repair_recovery.py`에서 외부 수리·복귀까지 독립 assert했다. 제품 소스/제품 테스트는 수정하지 않았다. 재실행한 두 기존 probe는 고정 결과 파일명을 사용하므로 `l1-results.json`/`permission-results.json`이 최신값으로 갱신됐다. 최신 사본은 `l1-recheck-results.json`/`permission-recheck-results.json`에 보존했다. 최초 tool stdout 관측의 주요 값은 `initial-red-observation-summary.json`에 출처 성격을 명시해 기록했으며, 이를 최초 전체 raw JSON 사본이라고 부르지 않는다.
+parent의 제품 수리 보고 후 이 QA가 수정 소스를 직접 읽고 원래 `probe_l1.py`와 `probe_permission.py`를 동일 Python으로 재실행했다. 이후 신규 scratch `probe_repair_recovery.py`에서 외부 수리·복귀까지 독립 assert했다. 제품 소스/제품 테스트는 수정하지 않았다. 재실행한 두 기존 probe는 고정 결과 파일명을 사용하므로 `l1-results.json`/`permission-results.json`이 최신값으로 갱신됐다.
 
-변경 소스에서 `overlay_context.current(..., runtime=..., validate_materialization=True)`는 source collector 후 `plan_materialize(context_validated=True)`를 읽기 전용으로 실행한다. 현재 render 오류 또는 실제 변경 필요 span이 있으면 정상 catalog 대신 오류를 반환한다. SessionStart는 L1 수리를 먼저 허용하기 위해 이 사전 render 검사를 생략하되 L1 예외를 본문 없는 `render_sync_failed`/rc2로 변환한다. UPS/PreToolUse는 실제 runtime을 넘기며 동일 읽기 전용 검사를 쓴다.
+최신 사본은 `l1-recheck-results.json`/`permission-recheck-results.json`에 보존했다. 최초 tool stdout 관측의 주요 값은 `initial-red-observation-summary.json`에 출처 성격을 명시해 기록했으며, 이를 최초 전체 raw JSON 사본이라고 부르지 않는다.
+
+변경 소스에서 `overlay_context.current(..., runtime=..., validate_materialization=True)`는 source collector 후 `plan_materialize(context_validated=True)`를 읽기 전용으로 실행한다. 현재 render 오류 또는 실제 변경 필요 span이 있으면 정상 catalog 대신 오류를 반환한다.
+
+SessionStart는 L1 수리를 먼저 허용하기 위해 이 사전 render 검사를 생략하되 L1 예외를 본문 없는 `render_sync_failed`/rc2로 변환한다. UPS/PreToolUse는 실제 runtime을 넘기며 동일 읽기 전용 검사를 쓴다.
 
 | 독립 관측 (Claude/Codex 두 adapter 동일) | 수리 후 결과 |
 |---|---|

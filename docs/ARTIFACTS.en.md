@@ -1,4 +1,4 @@
-<!-- sage-doc-source: ARTIFACTS.md sha256:13c9e79404ab0ad187f11b5fd7ea159e787e1b5c978861ca6f9b9ec5ea5975e9 -->
+<!-- sage-doc-source: ARTIFACTS.md sha256:30a2fd3c40419a13c47059a3036fe9a2e355f05b3cdae69eba647582935df3d3 -->
 # SAGE Artifact Map
 
 [한국어](ARTIFACTS.md) | [Documentation index](README.en.md)
@@ -86,7 +86,9 @@ New blocking runs in 1.3.11 pin their policy with `loop_open.critical_p2_policy_
 The existing round receipt's `critical_inventory` retains active and terminal findings;
 `critical_confirmation` retains coverage of the complete baseline and follow-up confirmation.
 Five-field sidecar origins and the final claim@round binding prevent an empty later list or a
-stale user reply from erasing an active Critical. This adds no storage location or tracking
+stale user reply from erasing an active Critical.
+
+This adds no storage location or tracking
 policy; legacy, `all`, all-P2 blocking records and budgets/caps retain their existing meanings.
 See the [CLI reference](cli-reference.en.md#reviews-and-loops) for fields and commands.
 
@@ -109,7 +111,9 @@ when needed. `context/restored` can always be regenerated. Both are local by def
 Server-authority attestations are not local `.sage/` sources of truth. Protected CI passes
 `sage authority attest` output as a short-lived job artifact, and `sage authority gate` binds it to
 the same base, head, diff, cycle, and risk. Project-local override and waiver audits are excluded
-from that decision. Fast Cycle is the exception: authority reads committed `fast_cycle.jsonl` and
+from that decision.
+
+Fast Cycle is the exception: authority reads committed `fast_cycle.jsonl` and
 its bound `loop_audit.jsonl` from the head Git tree as regular UTF-8 blobs, then verifies strict
 chains, clean terminal state, stem, plan hash, rounds, lens receipts, and Phase 05 markers. The
 working tree and vault dashboard are not authority inputs.
@@ -132,7 +136,9 @@ working tree and vault dashboard are not authority inputs.
   workspace paths are reused, such as CI runners. The working-copy identity is a
   `.git/sage/state-id` marker that never propagates through clone or commit. The search walks up to
   the enclosing repository, so a monorepo subdirectory used as the root still uses the parent's
-  `.git/`. A tool-owned subdirectory follows ecosystem convention, as with `.git/lfs/` and
+  `.git/`.
+
+  A tool-owned subdirectory follows ecosystem convention, as with `.git/lfs/` and
   `.git/annex/`. Only a directory outside any repository falls back to `.sage/instance-id`, where
   clone and commit paths do not exist at all.
 
@@ -220,7 +226,9 @@ Delivery depends on the target. Four eligible workers compose shared sources int
 and receive personal sources in role-specific packets. Seven root skills (`sage-cycle`, `sage-plan`,
 `sage-team`, `sage-review`, and the cycle/plan/team Fast variants) receive both layers through a
 context catalog. Install/sync removes proven-owned old root-skill overlay spans while retaining
-their sources. Personal sources live in `sage/asset_overrides.local/` and stay out of Git, shared/global
+their sources.
+
+Personal sources live in `sage/asset_overrides.local/` and stay out of Git, shared/global
 renders, and manifests. See the [delivery contract](ARCHITECTURE.en.md#target-specific-overlay-context-delivery)
 for the Standard two-source/Fast four-source order and size limits.
 

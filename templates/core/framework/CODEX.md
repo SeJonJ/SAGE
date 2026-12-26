@@ -18,7 +18,9 @@ output contract are governed solely by `AGENT_GUIDE.md`.
   `sage generate`. A project agent/skill: write both renders as drafts under
   `sage/asset_drafts/` and place them with `sage generate --from-drafts` (`$sage-asset`
   drives this; the sandbox keeps `.codex/` read-only, so run the placement with approval
-  outside it). (The hand-shipped CORE bootstrap skills — `sage-init`, `sage-init-local`,
+  outside it).
+
+  (The hand-shipped CORE bootstrap skills — `sage-init`, `sage-init-local`,
   `sage-cycle`, `sage-plan`, `sage-team`, `sage-review`, `sage-asset`, `sage-profile-modify`,
   `sage-asset-override`, `sage-feedback` — install to the explicit global `$CODEX_HOME/skills/` or
   project-local `.codex/skills/` scope. They are install-owned CORE renders, not generated

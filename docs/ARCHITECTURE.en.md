@@ -1,4 +1,4 @@
-<!-- sage-doc-source: ARCHITECTURE.md sha256:77a1a30f48cd8ba920fe89e578499f24bb3c3033c72598dfe86fcda95ef0c30f -->
+<!-- sage-doc-source: ARCHITECTURE.md sha256:c0a66c202e31401db35db94e1c071ddb3048b9c0da67d34bc25438cefb9ec40e -->
 # SAGE Architecture
 
 [한국어](ARCHITECTURE.md) | [Documentation index](README.en.md)
@@ -70,11 +70,15 @@ Claude Code and Codex automatically supply shared/personal bodies for seven root
 `sage-cycle`, `sage-plan`, `sage-team`, `sage-review`, `sage-cycle-fast`, `sage-plan-fast`, and
 `sage-team-fast`, using a schema-2 catalog. Startup SessionStart defers bodies to the following
 UserPromptSubmit; resume/fork/compact supplies the current catalog because continuation may
-occur without a new user message. Verified hosts are Claude Code 2.1.318 and Codex CLI 0.166.0.
+occur without a new user message.
+
+Verified hosts are Claude Code 2.1.318 and Codex CLI 0.166.0.
 Isolated-consumer tests used the native hosts and local mock endpoints to check delivery of all
 14 source bodies/hashes, manual compaction/resume paths, size/blocking behavior and external
 repair recovery. Mock-directed Skill/read-tool entry tests native transport, not a real model's
-spontaneous selection. Separate finite samples with actual `claude-opus-5-5`/`gpt-6.1-sol` models
+spontaneous selection.
+
+Separate finite samples with actual `claude-opus-5-5`/`gpt-6.1-sol` models
 observed standard two-source/Fast four-source application, current-view retention and subsequent
 verification responses after manual/automatic compaction. These results do not guarantee all
 host versions, future models/sessions, arbitrary long-term stability, or every worker's own
@@ -84,7 +88,9 @@ Each `skills/<id>/shared|personal` source appears once; targets are ordered sour
 Standard uses shared standard → personal standard. Fast uses shared standard → shared Fast →
 personal standard → personal Fast. Bodies for all seven targets are visible in the root context,
 but each CORE applies only its fixed-id view. Mandatory CORE/project policy/independent gates
-precede shared guidance, which precedes personal guidance. Catalog presence is no invocation,
+precede shared guidance, which precedes personal guidance.
+
+Catalog presence is no invocation,
 Fast conversion, or human approval. Scope compliance was observed within the finite model
 behavior samples described above.
 The current boundary's empty catalog also replaces earlier guidance; personal files never
@@ -101,12 +107,17 @@ Invalid input and size excess never produce a partial normal catalog. Recoverabl
 errors supply `SAGE_OVERLAY_UNAVAILABLE_V1`, invalidating earlier bodies for the current root/role.
 Pause the affected SAGE workflow until valid input is supplied, while allowing ordinary prompts,
 reading, diagnosis and user-directed source repair under the existing independent gates.
+
 Generated-file protection, profile/runtime integrity and independent phase/risk gates remain.
 The user adjusts the reported source after checking the cause, observed size, limit and unit;
 SAGE never migrates, shortens or splits user content automatically. The next request rechecks it.
-Integrity errors such as `profile_yaml_json_mismatch` remain distinct: if blocked, reconcile YAML
-and compiled JSON in an external terminal with
-`sage generate --kind hook --write --target <claude|codex|both>`, preserving the installed hosts.
+For an integrity error such as `profile_yaml_json_mismatch`, open an external terminal and
+regenerate the compiled profile for the installed hosts:
+
+```sh
+sage generate --kind hook --write --target <claude|codex|both>
+```
+
 Use existing `sage sync-overlays` for `render_sync_required`; generate first when the profile also
 changed. `sage doctor` only diagnoses; its exit0 is not an application-readiness verdict.
 Install/sync/upgrade and hook generation check shared/personal input, sizes and hosts before apply.
@@ -122,7 +133,9 @@ and `additionalContextLimit=60000`.
 These host budgets address observed file/preview replacement of the former 49,152-byte catalog
 in Claude Code 2.1.318. [Claude's documented string limit](https://code.claude.com/docs/en/hooks#json-output)
 is 10,000 characters per field, with no setting to raise it. SAGE's 7,500-unit catalog budget
-reserves room for other context. Even one 10,000-byte source within the common ceiling can exceed
+reserves room for other context.
+
+Even one 10,000-byte source within the common ceiling can exceed
 Claude's serialized budget: this is a new support restriction for existing inputs. `sage doctor`
 separates common input validity from each host's catalog budget. Excess produces body-free
 diagnostics and current unavailable state; never substitute truncation, splitting, preview or model fetch.
@@ -203,11 +216,15 @@ The CI gate only consumes that result.
   uses canonical SHA-256 with fixed key ordering and Unicode representation to self-verify each
   record and its immediate predecessor. While any v1 chain field remains in a run, it detects
   mutation, insertion, non-tail deletion, and reordering when hashes are not recomputed. It does not
-  authenticate the file against an attacker who can recalculate the chain. Legacy compatibility also
+  authenticate the file against an attacker who can recalculate the chain.
+
+  Legacy compatibility also
   accepts a run with no chain fields as `chain_ok=None`, so removing all three chain fields from
   every record in a run is indistinguishable from legitimate legacy data. Without a secret key,
   signed head, a tip in another artifact, a Git baseline, or an external witness, this is
-  **self-verification**, not standalone tamper resistance. A tip edit is detected by the record
+  **self-verification**, not standalone tamper resistance.
+
+  A tip edit is detected by the record
   self-hash, deletion of the final close is rejected by the report gate's `closed` invariant, and
   Git history plus code review remain the external anchor for fully recomputed or downgraded
   rewrites.
@@ -230,6 +247,7 @@ New `converge_on: blocking` runs pin internal policy `critical_p2_policy_version
 existing `loop_open` record. Critical P2 is never auto-fixed. After a complete round has no P0/P1
 or other automatic-rework blocker, run one complete confirmation round. A new P0/P1 or other
 rework blocker returns to rework; a new Critical joins the final list without restarting confirmation.
+
 Ask the user about the remaining list only after
 confirmation. Fast minimum rounds and budgets/caps remain mandatory and never extend automatically.
 
@@ -243,7 +261,9 @@ The common `loop_verdict` and locked writers in `runtime/loop_audit.py` validate
 audit-only consumers in `sage/ci_authority.py` check it too. Each final decision binds the origin,
 claim and final round hash. Partial decisions leave the remaining ASK open; choosing `fix`
 authorizes rework but is not proof of resolution. Version-absent legacy runs retain immediate ASK,
-and `all` plus all-P2 `severity_block` semantics remain unchanged. Here `runtime/` means
+and `all` plus all-P2 `severity_block` semantics remain unchanged.
+
+Here `runtime/` means
 `scripts/sage_harness/hooks/runtime/`. See [usage](cross-review.en.md) and the
 [verification scope](plan_docs/06/critical-p2-final-review.md).
 

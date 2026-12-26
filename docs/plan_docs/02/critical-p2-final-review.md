@@ -48,7 +48,9 @@ Status: VERIFIED_LOCAL_SCOPE
 
 첫 Critical 발견은 기존 finding으로 입력할 수 있고 CLI가 원 sidecar digest에서 origin을 생성한다. 현재 audit record_hash를 자기 receipt에 넣지 않는다. 후속 이월/반박/재분류/수정확인은 선택 `critical_review.origin`으로 정확한 원 지적을 참조한다. 원 claim 변경은 새 지적이며 옛 활성 항목을 별도 근거 없이 없애지 않는다.
 
-`critical_review`의 새 표면은 origin, 선택 classification_votes, 전이 reason, 수정확인 resolution으로 제한한다. resolution은 실제 변경 근거 change와 verified/unverified/uncertain 검증표 verification이다. vote는 고유 refuter와 `critical|noncritical|uncertain`, 근거 reason이다. 결함 기각에는 기존 `refute` 표를 사용하고, Critical 분류 하향에는 `noncritical`의 엄격 과반을 검산한다. `uncertain`/중복투표/빈 근거로 Critical 이력을 지우지 않는다. 신규 일반 finding의 REFUTE 정책 전체를 변경하지 않는다.
+`critical_review`의 새 표면은 origin, 선택 classification_votes, 전이 reason, 수정확인 resolution으로 제한한다. resolution은 실제 변경 근거 change와 verified/unverified/uncertain 검증표 verification이다. vote는 고유 refuter와 `critical|noncritical|uncertain`, 근거 reason이다.
+
+결함 기각에는 기존 `refute` 표를 사용하고, Critical 분류 하향에는 `noncritical`의 엄격 과반을 검산한다. `uncertain`/중복투표/빈 근거로 Critical 이력을 지우지 않는다. 신규 일반 finding의 REFUTE 정책 전체를 변경하지 않는다.
 
 | 현재 판정 | 활성 목록 처리 |
 |---|---|

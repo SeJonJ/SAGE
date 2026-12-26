@@ -54,7 +54,9 @@ Windows는 사용자가 장비 준비 시점을 알려주기로 했으므로 실
 
 ## Windows 실기 후속 검증 — 2026-12-05
 
-source4를 변경하지 않고 Windows 11 Pro/NTFS에서 Python3.10.11·3.11.9·3.12.10을 실행했다. 각 버전 선별9회귀모듈과 잠금·경합·수용보충·native Windows검사 합계는 1,203실행 =1,194통과 +9조건부skip·최종 실패0이다. 실제 msvcrt 별도프로세스 잠금 대기/해제·단일terminal과 native junction 거부를3버전에서 확인했다. 각 버전 실제 symlink 회귀도 통과했다. 9skip은 FIFO·POSIX subprocess lock·POSIX 권한 검사 각1개씩3버전이며 native잠금은 별도로 실제 확인했다. Windows 전체 스위트나 모든 경합 조합의 전수 검증은 아니다.
+source4를 변경하지 않고 Windows 11 Pro/NTFS에서 Python3.10.11·3.11.9·3.12.10을 실행했다. 각 버전 선별9회귀모듈과 잠금·경합·수용보충·native Windows검사 합계는 1,203실행 =1,194통과 +9조건부skip·최종 실패0이다. 실제 msvcrt 별도프로세스 잠금 대기/해제·단일terminal과 native junction 거부를3버전에서 확인했다. 각 버전 실제 symlink 회귀도 통과했다.
+
+9skip은 FIFO·POSIX subprocess lock·POSIX 권한 검사 각1개씩3버전이며 native잠금은 별도로 실제 확인했다. Windows 전체 스위트나 모든 경합 조합의 전수 검증은 아니다.
 
 양host 설치후보126 CLI단계(예상 거부exit2 포함)와 Critical이월 역사재생6 API, platform smoke30개도 확인했다. 설치probe는 `-I -X utf8` 조건이다. 초기fixture parent부재 및 부모/자식출력 인코딩 불일치는 제품변경 없이 테스트 준비를 보완하고 재실행했다. 원 실패와 보완내역은 보존했다. 원 driver summary의 초기FAIL은 유지하며 후속 성공을 합친 consolidated-summary가 최종 결과다.
 

@@ -10,13 +10,16 @@ If the current boundary supplies `SAGE_OVERLAY_UNAVAILABLE_V1` for this root/rol
 Current overlay target: `sage-plan-fast`. Before acting, use the current boundary's supplied
 schema-version-2 catalog for the actual checkout `root` and `role: root`, with a definite
 `generation`. Use only `targets["sage-plan-fast"]` references into `sources`; each source has
-`path`, `sha256`, and the exact delivered `content`. The applicable source order is:
+`path`, `sha256`, and the exact delivered `content`.
+
+The applicable source order is:
 `skills/sage-plan/shared` → `skills/sage-plan-fast/shared` → `skills/sage-plan/personal` → `skills/sage-plan-fast/personal`. Include only present sources; an absent slot adds no guidance.
 
 Mandatory CORE, project policy, and independent gates take precedence over shared additions,
 which take precedence over personal additions. Later entries do not automatically override
 earlier ones. Other targets' bodies may be visible in the same context; do not apply them.
 Catalog presence is never a skill invocation, Fast selection/conversion, or user approval.
+
 Use the delivered content without a separate root-skill `overlay-local` fetch. Do not embed
 personal bodies in shared/global renders, manifests, or permanent caches.
 
@@ -24,6 +27,7 @@ The current boundary's catalog, including an empty `sources`/`targets` catalog, 
 catalog guidance. Do not revive historical content, infer freshness from hashes/mtime, or use
 another checkout's sources. If the current root, role, generation/boundary, or active target is
 missing or ambiguous, stop and request a context/input fix instead of guessing a recent target.
+
 After compaction, manual skill reselection is not successful automatic recovery. Repeated
 copies of the same generation/source are the same guidance, not instructions to repeat steps.
 
@@ -52,7 +56,9 @@ Conduct **every** question, proposal, progress note, warning and summary in that
 Only the conversation takes it. Machine values are never translated — paths, globs, command
 strings, component ids, strategy enums, statuses and the fixed schema keys. Phase 00–06 document
 prose follows the cycle's `Document-Language:` marker, which is a **separate** decision and may
-differ from the conversation. That document prose includes the **human-facing structure** — section
+differ from the conversation.
+
+That document prose includes the **human-facing structure** — section
 headings, list labels, table headers and checklist text — not just paragraphs; a Korean document
 under English headings is the mixed state the marker exists to prevent. The two headings a parser
 reads by their exact string, `## 5. Done Criteria` and `## 6. Done Criteria Revision Log`, stay
@@ -90,7 +96,9 @@ neither delivered text nor `--confirmed-by` strings authenticate human consent.
    Fill the generated 00 as a composite Fast Plan containing `Done-Criteria-Revision: 1`, a
    concrete `### Done Criteria` list of initially unchecked outcomes, and exact `## Phase 00`
    through `## Phase 04` sections. Keep Done Criteria separate from the checked Document
-   Mapping readiness list. Preserve the standard Phase 00 prior knowledge,
+   Mapping readiness list.
+
+   Preserve the standard Phase 00 prior knowledge,
    summary, impact, risks, conclusion, and Document Mapping checklist. Confirm the generated
    skeleton's `Document-Language:` line matches what was asked; it is fixed for the whole
    Fast run and every phase document you author stays in that language.
@@ -99,7 +107,9 @@ neither delivered text nor `--confirmed-by` strings authenticate human consent.
    at the exact pre-implementation pending marker.
    Before approval/open, follow `docs/agent/plan-review-protocol.md`: if shared
    `pdca.plan_review.enabled` includes the actual L2/L3 risk, run `sage plan-review`
-   once on the populated composite00 and explicitly authorized sources. Do not use
+   once on the populated composite00 and explicitly authorized sources.
+
+   Do not use
    the lower Fast review level for this selection or open Fast just to enable review.
    Keep Phase04 pending. Preserve the CLI-created JSON and record human dispositions
    in embedded Phase02; a failure/skip is not COMPLETE and triggers no automatic retry.
@@ -162,6 +172,7 @@ Do not forward the root catalog to workers. When delegating an eligible worker, 
 worker's own kind/id with `sage overlay-local --kind agent --id <worker-id> --root <project-root>`
 and pass its validated content and actual target/path/sha256 references in the existing role
 packet, alongside the role's shared guidance. Never read raw personal files after a loader error.
+
 For `sage review` / `sage cross-check`, never preappend shared or personal reviewer additions:
 the CLI loads them once and emits `SAGE_LOCAL_OVERLAY_REF`. This role-specific CLI path does
 not replace automatic delivery of this root skill's shared/personal sources.

@@ -81,7 +81,9 @@ PDCA를 돌리는 동안 남는 정본 데이터입니다. 프로젝트 루트(�
 1.3.11의 신규 blocking run은 `loop_open.critical_p2_policy_version: 2`로 정책을 고정합니다.
 기존 round receipt의 `critical_inventory`는 활성·종결 목록을, `critical_confirmation`은 완전한 기준
 라운드와 후속 확인의 coverage를 보존합니다. 사이드카의 5필드 origin과 최종 claim@round 결속으로
-다음 라운드의 빈 목록이나 낡은 사용자 답변이 활성 Critical을 지우지 못하게 합니다. 새 저장 위치나
+다음 라운드의 빈 목록이나 낡은 사용자 답변이 활성 Critical을 지우지 못하게 합니다.
+
+새 저장 위치나
 추적 정책은 만들지 않으며 legacy·`all`·전 P2 차단 기록과 예산/상한은 그대로 유지합니다.
 필드와 명령은 [CLI 레퍼런스](cli-reference.md#리뷰와-루프)를 따릅니다.
 
@@ -103,7 +105,9 @@ git rm --cached -- .sage/retro_audit.jsonl
 
 서버 권위 attestation은 로컬 `.sage/` 정본이 아니다. 보호된 CI가 `sage authority attest`의 stdout을
 짧은 수명의 job artifact로 전달하고, 같은 base/head/diff/cycle/risk 결속을 `sage authority gate`에서
-검증한다. 프로젝트 로컬 override/waiver audit은 이 판정의 입력에서 제외된다. Fast Cycle에서는
+검증한다. 프로젝트 로컬 override/waiver audit은 이 판정의 입력에서 제외된다.
+
+Fast Cycle에서는
 예외적으로 head Git tree의 `fast_cycle.jsonl`과 결속된 `loop_audit.jsonl`을 regular UTF-8 blob으로
 읽어 strict chain, clean terminal, stem, plan hash, 라운드·렌즈 영수증, 05 marker를 검증합니다.
 working tree나 vault dashboard는 서버 권위 입력이 아닙니다.
@@ -125,7 +129,9 @@ working tree나 vault dashboard는 서버 권위 입력이 아닙니다.
   저장소를 만들면 이전 grant 를 물려받습니다(CI 워크스페이스처럼 경로를 재사용하는 환경에서 실제로
   발생합니다). 워킹카피 정체성은 `.git/sage/state-id` 마커이며 clone·커밋으로 전파되지 않습니다.
   상위 저장소까지 거슬러 찾으므로 모노레포에서 하위 디렉터리를 root 로 잡아도 부모의 `.git/`을
-  씁니다. 도구 전용 하위 폴더를 쓰는 것은 `.git/lfs/`·`.git/annex/`와 같은 생태계 관례입니다. 어떤
+  씁니다.
+
+  도구 전용 하위 폴더를 쓰는 것은 `.git/lfs/`·`.git/annex/`와 같은 생태계 관례입니다. 어떤
   git 저장소에도 속하지 않는 디렉터리만 `.sage/instance-id`를 쓰며, 이 경우 clone/commit 경로 자체가
   없습니다.
 
@@ -204,6 +210,7 @@ CORE 부트스트랩 자산(6 에이전트·13 스킬)은 `sage install`이 손�
 원문은 역할별 packet으로 전달합니다. root 스킬 7종(`sage-cycle`, `sage-plan`, `sage-team`,
 `sage-review`와 cycle/plan/team의 Fast 판)은 공유·개인 원문 모두 문맥 catalog로 전달합니다.
 소유가 확인된 root 스킬의 이전 관리 overlay span은 설치·sync에서 제거하고 원문은 보존합니다.
+
 개인 원문은 `sage/asset_overrides.local/`에 두며 Git·공유/전역 렌더·manifest에 싣지 않습니다.
 표준 2개/Fast 4개 출처의 순서와 크기 제한은 [문맥 공급 계약](ARCHITECTURE.md#대상별-overlay-문맥-공급)을 따릅니다.
 

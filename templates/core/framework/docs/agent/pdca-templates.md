@@ -97,7 +97,9 @@ Decision: Proceeding from repository files only.
 Fast Cycle is available only when shared policy sets `pdca.fast_cycle.enabled: true` and only for
 actual L2/L3 work. It does not weaken actual risk, verification, acceptance, independent approval,
 write-back, retro, or snapshots. Before any write, collect Fast review level, lens count, and a
-one-line reason. Use one physical Phase 00 document with exact ordered headings `## Phase 00` through
+one-line reason.
+
+Use one physical Phase 00 document with exact ordered headings `## Phase 00` through
 `## Phase 04`; embed the normal requirements, design, ownership, acceptance trace, implementation,
 and verification content under those headings. Physical Phase 05 and 06 remain separate.
 
@@ -116,7 +118,9 @@ is on and reachable — `docs/agent/review-protocol.md`).
 1. If `plan_docs/04-analyze/[feature].md` exists, read the lead's gap findings + coverage first; build on them.
 2. Review from an independent perspective: design intent vs implementation, stack fitness, lifecycle/edge-case/security/test/UX risk.
 3. **High-risk architecture gate**: before a review-rework loop, check whether findings change a high-risk domain declared in `profile.risk` (L3). If a new architecture change is detected, stop automatic rework and get user approval. Local fixes inside the approved design are not blocked.
-4. **Independent invocation**: build one packet as described under **Review packet** in `docs/agent/review-protocol.md` (propositions, context map, verification summary — not raw rule or plan documents). When cross-model is enabled, run `sage cross-check --packet-file <packet>` (claude-host → `codex exec`, codex-host → `claude -p`) at `cross_model.effort` (default `high`). For recommended local opt-out or policy off, run `sage review --packet-file <packet> --host <active_host>` to start a fresh active-host process. Request context-based external review and APPROVED / FAIL / BLOCKED. Missing process evidence or `REVIEWER_STATUS: BLOCKED` is not a completed review.
+4. **Independent invocation**: build one packet as described under **Review packet** in `docs/agent/review-protocol.md` (propositions, context map, verification summary — not raw rule or plan documents). When cross-model is enabled, run `sage cross-check --packet-file <packet>` (claude-host → `codex exec`, codex-host → `claude -p`) at `cross_model.effort` (default `high`).
+
+   For recommended local opt-out or policy off, run `sage review --packet-file <packet> --host <active_host>` to start a fresh active-host process. Request context-based external review and APPROVED / FAIL / BLOCKED. Missing process evidence or `REVIEWER_STATUS: BLOCKED` is not a completed review.
 5. **Acceptance gate**: read the Phase 01 acceptance matrix and Phase 04 evidence table outside fenced code blocks. Required `FAIL` always blocks. Required `NOT TESTED` blocks L3 unless an exact active waiver records user confirmation, reason, scope, and remaining evidence; even then keep the item unresolved and report a residual WARN, never PASS. Use `N/A` only with an explicit out-of-scope/deferred reason.
 6. **Review-rework loop**: L3 = mandatory iterations (default 3) in Phase 05; L2 = recommended (ask first); L1/L0 = none. One iteration = review → faithful findings record → triage → accepted rework → update 03/04.
 7. **Stop rule**: if after the final L3 iteration the status is not APPROVED, record `Final Status: BLOCKED`, do not write 06, and report to the user.
@@ -132,7 +136,9 @@ The templates below are written in English because this file is the contract eve
 reads. **They are not literals to copy into a Korean document.** A cycle whose Phase 00 declares
 `Document-Language: ko` writes its human-facing structure in Korean too — section headings, table
 headers, list labels and checklist text — because a Korean body under English headings is exactly
-the mixed state the marker exists to prevent. Copying this file's English headings verbatim into a
+the mixed state the marker exists to prevent.
+
+Copying this file's English headings verbatim into a
 `ko` cycle is the most common way that happens. `docs/agent/language-policy.md` is the SSOT.
 
 Three groups behave differently.
@@ -162,7 +168,9 @@ literals in a **Fast composite** plan, where `sage fast-cycle open` matches them
 **Translated, but one keyword has to survive.** The acceptance gate finds these two sections by
 scanning heading text for `acceptance matrix` / `acceptance evidence` — or, in Korean, for `수용`
 or `인수`. A heading such as `## 4. 승인 기준표` contains neither and the gate reads the document as
-having no acceptance table at all. Their column headers are matched the same way, so keep one
+having no acceptance table at all.
+
+Their column headers are matched the same way, so keep one
 recognized word per column: `id`/`acceptance`, `required`/`필수`, `status`/`상태`,
 `evidence`/`근거`, `reason`/`사유`, `notes`/`비고`. Keep the evidence column `필요 증거`, not
 `필수 증거` — two columns starting with `필수` make the `Required?` lookup ambiguous.
@@ -274,6 +282,7 @@ in this existing prose/cell: user instruction/prior approval, applicable documen
 repository observation (with location), or assumption. Carry that distinction from the
 interview into QA; current behavior alone does not define the intended behavior of a fix.
 Observations and assumptions are not new required outcomes without an approved basis.
+
 Retain mandatory policy requirements. Name evidence and environment prerequisites in the
 existing acceptance matrix/prose; do not add columns or invent missing facts.
 

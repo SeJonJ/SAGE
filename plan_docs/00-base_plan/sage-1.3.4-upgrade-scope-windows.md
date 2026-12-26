@@ -90,7 +90,9 @@ Done-Criteria-Revision: 1
 - `_prepare_lock_root`: Windows 는 `os.mkdir(path)`, POSIX 는 `os.mkdir(path, 0o700)`. `mkdir`·`lstat` 의 OS 오류 → `_unavailable(exc)`.
 - `_acquire_one`: `os.open` 실패 → `_unavailable(exc)`. 잠금 경합(`msvcrt`·`flock`)은 지금처럼 `destination_busy`.
 - `_unavailable`: `InstallBusyError(Diagnostic("install.lock_unavailable", path=lock_root, error="<예외>: <strerror>"))`. catalog `cli.install.lock_unavailable`·`hook.install.lock_unavailable`(ko/en).
-- 호출부: install 은 이미 `InstallBusyError` 를 잡는다(변경 없음). upgrade `_apply` 는 `acquire()` 를 `InstallBusyError`·`InstallDriftError` 처리 안으로(생성자 `try` 는 죽은 코드라 제거). uninstall `_acquire_all` 은 진단 code 가 `install.lock_unavailable` 이거나 일반 `OSError` 면 `uninstall.lock_unavailable`, 그 밖은 `uninstall.lock_busy`. CLI 는 `uninstall.*` 를 그대로 내므로 경계 변경 없음. `diagnostic_contract` 에 BLOCK·recovery 등록, catalog 추가.
+- 호출부: install 은 이미 `InstallBusyError` 를 잡는다(변경 없음). upgrade `_apply` 는 `acquire()` 를 `InstallBusyError`·`InstallDriftError` 처리 안으로(생성자 `try` 는 죽은 코드라 제거). uninstall `_acquire_all` 은 진단 code 가 `install.lock_unavailable` 이거나 일반 `OSError` 면 `uninstall.lock_unavailable`, 그 밖은 `uninstall.lock_busy`.
+
+  CLI 는 `uninstall.*` 를 그대로 내므로 경계 변경 없음. `diagnostic_contract` 에 BLOCK·recovery 등록, catalog 추가.
 
 ### C. Windows context 읽기 (`sage/context_packet.py`)
 - `_read_regular` 를 열기(플랫폼별)와 공통 검사·제한 읽기로 나눈다. 분기는 모듈 상수 `_WINDOWS_OPEN`(시험이 패치).
@@ -222,7 +224,9 @@ Status: DONE — 로컬 구현·검증, Windows 실기 W1~W3 완료
 
 ### 설계와 달라진 점
 
-- **링크 판정을 `is_reparse` 가 아니라 새 `points_elsewhere` 로.** `is_reparse` 는 reparse 속성만 보므로 OneDrive 클라우드 파일처럼 다른 곳을 가리키지 않는 reparse point 도 링크로 본다. 스냅샷에 쓰면 OneDrive 안 프로젝트에서 담을 파일이 통째로 빠져(롤백 근거 없음) 이번 변경이 새 구멍을 만든다. 1.3.3 까지 스냅샷은 `islink` 만 봤다. name-surrogate 비트(symlink 0xA000000C·junction 0xA0000003)만 링크로 본다. OneDrive 동작은 Windows 실기에서 확인하지 못하면 알려진 한계로 둔다. `is_reparse` 를 쓰는 다른 자리(install·uninstall)는 이번 범위가 아니다.
+- **링크 판정을 `is_reparse` 가 아니라 새 `points_elsewhere` 로.** `is_reparse` 는 reparse 속성만 보므로 OneDrive 클라우드 파일처럼 다른 곳을 가리키지 않는 reparse point 도 링크로 본다. 스냅샷에 쓰면 OneDrive 안 프로젝트에서 담을 파일이 통째로 빠져(롤백 근거 없음) 이번 변경이 새 구멍을 만든다. 1.3.3 까지 스냅샷은 `islink` 만 봤다. name-surrogate 비트(symlink 0xA000000C·junction 0xA0000003)만 링크로 본다.
+
+  OneDrive 동작은 Windows 실기에서 확인하지 못하면 알려진 한계로 둔다. `is_reparse` 를 쓰는 다른 자리(install·uninstall)는 이번 범위가 아니다.
 - **선언 쓰기 임시 이름을 좁혔다.** 처음 규칙(`.` 으로 시작하고 `.tmp` 로 끝남)이 host 캐시 폴더 `.codex/.tmp` 를 통째로 범위에 넣었다(A1 이 잡음). 실제 사용 중인 프로젝트에서는 이 폴더가 수십 MB 였다. `_atomic_write` 의 `mkstemp` 형태(`.<이름>.<8자>.tmp`)만 받는다.
 - **쓰기 관측기의 `dir_fd` 복원.** 은퇴 skill 정리가 부모 handle 기준으로 지운다. 감사 이벤트의 `dir_fd` 를 macOS `F_GETPATH`·Linux `/proc/self/fd` 로 경로로 바꾼다. 바꾸지 못하면 미확정으로 실패시킨다. 감사 이벤트는 `dir_fd` 가 없을 때 -1 을 싣는다.
 - **upgrade 잠금 생성자의 `try` 제거.** `DestinationLock()` 생성자는 `InstallBusyError` 를 내지 않아 그 `try` 는 죽은 코드였다. 실패하는 자리인 `acquire()` 를 감쌌다.

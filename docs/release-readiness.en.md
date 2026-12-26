@@ -1,4 +1,4 @@
-<!-- sage-doc-source: release-readiness.md sha256:0ae08ecfc3e9075ef37880ac036d249965f7d1d8e6e00e757adc81230e3c3d95 -->
+<!-- sage-doc-source: release-readiness.md sha256:1f3bd73ccb1af21302fed4efa665d0c8badf399f8f70238bc0b1288ef5b50d55 -->
 # Release readiness
 
 This document records **how readiness is decided**, not what it currently is. The current answer
@@ -50,7 +50,9 @@ same thing the repository claims"**.
 
 ## Verification scope for the 1.3.11 Critical P2 change
 
-New blocking runs continue P0/P1 rework and one complete confirmation round before asking for final Critical P2 decisions. Automatic fixes remain forbidden; active origins, evidence, final-snapshot binding, legacy behavior and caps are preserved. The [completion record](plan_docs/06/critical-p2-final-review.md) distinguishes product regressions, focused Windows checks, the Windows Claude P1 flow and the Codex critical-only live-model observation. Keep prior evidence for unchanged payloads separate from CI and package-supply checks of the release commit; release preparation does not require repeating completed model scenarios or the full Windows regression.
+New blocking runs continue P0/P1 rework and one complete confirmation round before asking for final Critical P2 decisions. Automatic fixes remain forbidden; active origins, evidence, final-snapshot binding, legacy behavior and caps are preserved. The [completion record](plan_docs/06/critical-p2-final-review.md) distinguishes product regressions, focused Windows checks, the Windows Claude P1 flow and the Codex critical-only live-model observation.
+
+Keep prior evidence for unchanged payloads separate from CI and package-supply checks of the release commit; release preparation does not require repeating completed model scenarios or the full Windows regression.
 
 ## Platform contract
 
@@ -134,7 +136,9 @@ allowed, the job could report evidence without ever having removed anything.
 
 **The evidence is a record of a real run on that SKU.** The required items are edition, build,
 product type, filesystem, process bitness, real removal count, policy refusal count, and the commit
-under verification; this job is the place that makes such a record **repeatable**. A directly
+under verification; this job is the place that makes such a record **repeatable**.
+
+A directly
 recorded run on a Windows 11 desktop counts as the same evidence when it records the same items and
 the same commit — what cannot be substituted is the SKU, not the way it was run. Without a record of
 either kind, automatic removal on that platform is unverified.
@@ -142,29 +146,43 @@ either kind, automatic removal on that platform is unverified.
 > **Current state (as of 1.3.4).** This job has **never run** because no runner is registered for the
 > repository — every PR shows it as `skipped`, which makes the whole CI look green. **That green means
 > "Windows was not run", not "passed on Windows".** The Windows evidence for 1.0.0 and 1.1.1 is a
-> record of running the same scripts directly on a Windows 11 desktop over SSH. 1.2.0 ran the Phase 05
+> record of running the same scripts directly on a Windows 11 desktop over SSH.
+>
+> 1.2.0 ran the Phase 05
 > reviewer process paths the same way (child termination on timeout, timeout for a reviewer that does
 > not read its input, UTF-8 I/O, and the real claude/codex control flags). 1.3.0 ran the new suites for
 > review round sidecar storage, path confinement (including symlinks), the compaction re-entry context and
-> blocking convergence the same way on 3.10, 3.11 and 3.12. Some existing suites run alongside them
+> blocking convergence the same way on 3.10, 3.11 and 3.12.
+>
+> Some existing suites run alongside them
 > (`test_vault`, `test_generate`, `test_ci_authority`, `test_pre_implementation_gate` and others, 23 tests)
 > fail with the same lines on the commit before the change; they are pre-existing Windows failures left as
-> follow-up work. 1.3.1 ran 14 suites — including the Fast composite residual approval and lens receipts,
+> follow-up work.
+>
+> 1.3.1 ran 14 suites — including the Fast composite residual approval and lens receipts,
 > and `generate --from-drafts` (no-clobber publish, rollback, lock) — on 3.10, 3.11 and 3.12 side by side
 > with the 1.3.0 source; no test failed only on 1.3.1 (the 22 failures per version also fail on 1.3.0 and
-> are pre-existing Windows failures). Tests that create links are skipped on Windows. 1.3.2 (session risk declaration
+> are pre-existing Windows failures). Tests that create links are skipped on Windows.
+>
+> 1.3.2 (session risk declaration
 > scope) shipped **without a Windows run**; that run was made in 1.3.3. 1.3.3 fed claude and codex input
 > straight into the installed `sage-hook` and confirmed the confirmed-outside exemption on another drive (the 1.3.2 part)
 > and the path warning for a short-name root, and ran the new tests on 3.10, 3.11 and 3.12. At the same time the full set
-> of regression test files (110) was run on Windows for the first time. The first count, 933 of 3,699, was inflated by
+> of regression test files (110) was run on Windows for the first time.
+>
+> The first count, 933 of 3,699, was inflated by
 > mixing an administrator SSH run with forced output encoding; under real-use conditions (normal rights, a fresh temp
 > folder, no forced encoding) main fails 592 — mostly portability problems where tests assume bash, symlink privilege
 > or UTF-8 output. The two product defects found there (install lock folder permissions, Windows context snapshot) are
-> fixed in 1.3.4; test portability is tracked in a separate issue (#28). 1.3.4 ran install, generate, upgrade and
+> fixed in 1.3.4; test portability is tracked in a separate issue (#28).
+>
+> 1.3.4 ran install, generate, upgrade and
 > uninstall plus context snapshot and restore side by side with 1.3.3 through the Task Scheduler — normal rights, no forced
 > encoding, with the administrator-created 1.3.3 lock folder still present — and no test in the five related files failed
 > only on 1.3.4. The uninstall backup residue seen there (also in 1.3.3) is tracked as #30. **Windows is verified by a manual run over SSH** (the Windows PC is not always on,
-> so no self-hosted runner is registered). Before a release that touches paths, file I/O, encoding, subprocesses, the hook
+> so no self-hosted runner is registered).
+>
+> Before a release that touches paths, file I/O, encoding, subprocesses, the hook
 > entry point or install/upgrade/uninstall, someone has to make that run.
 
 ## Building a release candidate
@@ -204,7 +222,9 @@ The [verification record](plan_docs/06/compact-continuity.md) separates developm
 
 ## Verification scope for 1.3.12 termination and cancellation
 
-The [completion record](plan_docs/06/review-termination-abort.md) separates full macOS regression, selected Linux tests, and Windows 11 Python3.10/3.11/3.12 process-lock, CLI and both-host installed-candidate checks. This is neither the full Windows suite nor a deliberately failed live-model review. Bind release version/documentation changes separately from the implementation candidate, then check final-commit CI, manual macOS compatibility, a fresh wheel and public artifacts. Do not report old runtime model scenarios as newly executed.
+The [completion record](plan_docs/06/review-termination-abort.md) separates full macOS regression, selected Linux tests, and Windows 11 Python3.10/3.11/3.12 process-lock, CLI and both-host installed-candidate checks. This is neither the full Windows suite nor a deliberately failed live-model review.
+
+Bind release version/documentation changes separately from the implementation candidate, then check final-commit CI, manual macOS compatibility, a fresh wheel and public artifacts. Do not report old runtime model scenarios as newly executed.
 
 ## Verification scope for 1.3.13 acceptance waiver grants
 
