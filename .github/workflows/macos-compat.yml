@@ -1,7 +1,7 @@
-name: macOS compatibility (release precheck)
-run-name: macOS compatibility for ${{ inputs.candidate_sha }}
+name: macOS uninstall compatibility (release precheck)
+run-name: macOS uninstall compatibility for ${{ inputs.candidate_sha }}
 
-# 일반 CI에서 분리한 두 조합만 배포 전에 확인한다. 게시 권한이나 자동 release gate는 없다.
+# macOS 제거 검사는 배포 전에 후보 커밋에서 실행한다. 워크플로 권한은 읽기 전용이다.
 on:
   workflow_dispatch:
     inputs:
@@ -22,7 +22,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        python-version: ["3.10", "3.11"]
+        python-version: ["3.10", "3.11", "3.12"]
     steps:
       - name: Validate candidate SHA before checkout
         id: validate_candidate
