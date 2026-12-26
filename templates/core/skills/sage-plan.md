@@ -21,6 +21,7 @@ Mandatory CORE, project policy, and independent gates take precedence over share
 which take precedence over personal additions. Later entries do not automatically override
 earlier ones. Other targets' bodies may be visible in the same context; do not apply them.
 Catalog presence is never a skill invocation, Fast selection/conversion, or user approval.
+
 Use the delivered content without a separate root-skill `overlay-local` fetch. Do not embed
 personal bodies in shared/global renders, manifests, or permanent caches.
 
@@ -28,6 +29,7 @@ The current boundary's catalog, including an empty `sources`/`targets` catalog, 
 catalog guidance. Do not revive historical content, infer freshness from hashes/mtime, or use
 another checkout's sources. If the current root, role, generation/boundary, or active target is
 missing or ambiguous, stop and request a context/input fix instead of guessing a recent target.
+
 After compaction, manual skill reselection is not successful automatic recovery. Repeated
 copies of the same generation/source are the same guidance, not instructions to repeat steps.
 
@@ -63,6 +65,7 @@ may still require the host's next request; do not require a special `continue` p
   `sage context restore --active-cycle=<stem>` from the hook and read its verified
   briefing. For a user-supplied exact packet, use `sage context restore --snapshot <path>`. Its
   `Next-Phase` is a historical boundary hint, never a completed-work verdict.
+
   A stale, corrupt, unsafe or rejected packet is a hard stop: never delete it,
   regenerate it to bypass rejection, or treat it as absent. Only genuine absence
   permits document-based recovery without a packet; never guess unwritten decisions.
@@ -94,12 +97,15 @@ may still require the host's next request; do not require a special `continue` p
    (`docs/agent/plan-interview.md` — core questions platform/features/data·API/constraints/
    done-criteria + adaptive, anchored to Phase 00/01). Record Q&A to `.sage/plan_interview.md`;
    the leader authors 00/01 from it. Skip/shorten if the user already gave rich detail.
+
    On a resumed session with a user-supplied packet, first run
    `sage context restore --snapshot <path>` and read the generated briefing. A restore
    failure is a hard stop; never fall back to an unverified packet.
    Settle the cycle's document language in the same pass: Phase 00's `Document-Language:`
    line if that document exists, else `document_language` in `.sage/cycle.json`, else ask
-   the user and record it with `sage cycle set <stem> --document-language <ko|en>`. Every
+   the user and record it with `sage cycle set <stem> --document-language <ko|en>`.
+
+   Every
    phase document carries that one line outside any code fence and is written in that
    language, fixed for the whole cycle. It is independent of the conversation language —
    see `docs/agent/language-policy.md`.
@@ -115,7 +121,9 @@ may still require the host's next request; do not require a special `continue` p
       `Cycle-Stem: <basename>` declaration once near the top of every 00–02 doc.
    b. Record a filled `Risk Level: Lx` line in the 00 base plan (L1/L2/L3 — the higher
       of the user-declared level and the glob-implied risk; later gates and write-back
-      use it as the durable cycle tier). Record exactly one declaration outside code
+      use it as the durable cycle tier).
+
+   Record exactly one declaration outside code
       fences and never leave the `<L1|L2|L3>` placeholder.
    c. Record `Done-Criteria-Revision: 1` and one exact `## 5. Done Criteria`
       section. Convert the confirmed user outcomes into concrete `[ ]` items; do not
@@ -129,6 +137,7 @@ may still require the host's next request; do not require a special `continue` p
    contract is valid with revision 1 and at least one concrete `[ ]` item, and that every file basename equals its
    single `Cycle-Stem` declaration — if missing/unfilled/mismatched, block and have the
    leader set it.
+
    Before handoff, follow `docs/agent/plan-review-protocol.md`. If shared
    `pdca.plan_review.enabled` includes actual L2/L3 risk, run `sage plan-review`
    once on the verified standard00/01/02 and explicit authorized sources. Preserve
@@ -168,6 +177,7 @@ Do not forward the root catalog to workers. When delegating an eligible worker, 
 worker's own kind/id with `sage overlay-local --kind agent --id <worker-id> --root <project-root>`
 and pass its validated content and actual target/path/sha256 references in the existing role
 packet, alongside the role's shared guidance. Never read raw personal files after a loader error.
+
 For `sage review` / `sage cross-check`, never preappend shared or personal reviewer additions:
 the CLI loads them once and emits `SAGE_LOCAL_OVERLAY_REF`. This role-specific CLI path does
 not replace automatic delivery of this root skill's shared/personal sources.

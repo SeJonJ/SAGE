@@ -48,7 +48,9 @@ sage_harness/hooks/pre_implementation_gate_core.py
   `declared_l3` is switched off for them too. Mixed changes and zero changes are still raised.
 - "Confirmed outside" is the event field `outside_confirmed`, set by the adapter, never the path
   string. `make_rel` compares strings and also returns `<outside-project>` for a project file
-  written through an alias or a case variant; `make_rel` itself is unchanged. The adapter records
+  written through an alias or a case variant; `make_rel` itself is unchanged.
+
+  The adapter records
   the original path of every change it mapped outside and calls `_outside_confirmed`, which returns
   false on any doubt: `realpath` of the unfolded path (so a link followed by `..` resolves through
   the link) or its `abspath` lying under the root when compared case-insensitively, a regular file
@@ -62,7 +64,9 @@ sage_harness/hooks/pre_implementation_gate_core.py
 - Declared levels are not ordered against each other, and the gap can open a block, not only a
   warning. The cause is the intended deadlock exemption: a write that changes only phase documents
   listed in that level's `pre_implementation_required` skips the missing-phase check. A higher
-  level with a longer list therefore exempts more. With a monotonic profile (L1 ⊆ L2 ⊆ L3, the
+  level with a longer list therefore exempts more.
+
+  With a monotonic profile (L1 ⊆ L2 ⊆ L3, the
   default template) only **writing a phase document that becomes required at the higher level**
   can pass under the higher declaration while the lower one warns or blocks; source edits are not
   affected, because they never get the exemption and the higher level's missing list contains the
@@ -93,7 +97,9 @@ sage_harness/hooks/pre_implementation_gate_core.py
   `block_l3_no_plan`, `block_l3_strategy_unresolved`, `block_l3_review_evidence`,
   `block_fast_cycle_terminal`) that exists only because of the declaration — computed risk
   `none`/`L0`, not a phase write, and the undeclared verdict does not block — carries
-  `declaration_only: true` and `declared_risk`. The message adds both ways forward: clear the
+  `declaration_only: true` and `declared_risk`.
+
+  The message adds both ways forward: clear the
   declaration, or follow the guidance if the work really is at that level. Reconciliation keeps its
   own source-aware hint.
 
@@ -124,26 +130,34 @@ profile.pdca: { enabled, phases[{id,glob}], pre_implementation_required{L1,L2,L3
   and the `Cycle-Stem` declared exactly once are identical. The declaration must sit outside a
   fenced code block. As in CommonMark, a closing fence may be followed only by spaces or tabs: a
   line such as ```` ```python ```` or ```` ``` end ```` inside an open block is content and does
-  not close it, and a Unicode space (U+00A0) after the fence does not count as a space. Lines end
+  not close it, and a Unicode space (U+00A0) after the fence does not count as a space.
+
+  Lines end
   only at LF, CR or CRLF; U+2028, U+0085, VT and FF are characters inside a line. The same
   rule is shared by `Final Status`, Done Criteria and Fast evidence parsing, so the hook,
   `sage review-loop`, `sage fast-cycle` and CI authority read the same lines. Fences inside list
   items or block quotes and the opening fence's info string are not checked. A file under a phase directory but outside the glob is not a cycle document.
+
   A recursive `**` is read identically as zero or more path segments at the start, middle or end.
   A full Write or Add must contain the declaration; a partial Edit or Update may use the snapshot
   identity only when it does not touch the existing declaration. A deleted, duplicated or
   corrupted declaration fails closed with no snapshot fallback.
+
   A phase write determines the current cycle from the changed path or declaration; a source write
   determines it from an explicit event stem or the exact final branch segment. Numeric substrings
   and recent/mtime are never used for cycle identity.
 - An explicit event stem has two declaration channels: the `SAGE_CYCLE_STEM` env var and
   `<root>/.sage/cycle.json` (`sage cycle set|show|clear`). The adapter resolves them in the order
   env, then file, then none, and puts `cycle_stem` and `cycle_stem_origin` (`env` / `cli`) on the
-  event. On a long-lived branch, inferring from the final branch segment never becomes correct
+  event.
+
+  On a long-lived branch, inferring from the final branch segment never becomes correct
   again, so this is the normal path. `decide` stamps `cycle_stem`, `cycle_source`,
   `cycle_stem_declared` and `cycle_stem_origin` onto the verdict so that (1) the guidance points at
   the inference and the declaration channel, and (2) the adapter records each use of a declaration
-  once per **session, stem and origin** as `cycle_stem_declared` in `.sage/override.jsonl`. Since a
+  once per **session, stem and origin** as `cycle_stem_declared` in `.sage/override.jsonl`.
+
+  Since a
   declared stem can point at an already-closed cycle and carry a change past every gate, a failure
   to record it does not permit a pass (`block_cycle_stem_audit_failure`).
   Display and audit name **only the channel actually read** (`SAGE_CYCLE_STEM 선언` /
@@ -152,7 +166,9 @@ profile.pdca: { enabled, phases[{id,glob}], pre_implementation_required{L1,L2,L3
 - The declaration file is not committed, because `sage install`'s `/.sage/*` managed block covers
   it, and writing it directly with an editing tool is blocked by the generated-artifact write
   guard — that is the path by which an agent could point at a closed cycle and switch off its own
-  gate. When the file exists but cannot be read, from corruption or a schema violation, the gate
+  gate.
+
+  When the file exists but cannot be read, from corruption or a schema violation, the gate
   **degrades to "no declaration" but surfaces that fact** through `additionalContext`. If absence
   and corruption were equally silent, truncating a single byte would remove the closed-cycle block
   below.
@@ -162,21 +178,28 @@ profile.pdca: { enabled, phases[{id,glob}], pre_implementation_required{L1,L2,L3
      **and** the approve phase document's `Final Status` equals the approve marker — a new source
      edit is blocked with `block_cycle_closed`. A closed cycle has a complete 00–06 and passed
      every gate, so the point is to stop new work on a long-lived branch from proceeding quietly
-     with no plan document. The report document must be stem-bound: counting any 06 at all would
+     with no plan document.
+
+     The report document must be stem-bound: counting any 06 at all would
      make every stem look closed the moment the repository contains a single 06.
      **There is exactly one exemption: at least one change, and all of them phase documents or
      closing artifacts** — correcting the 05 or 06 of a finished cycle, or writing the write-back
-     summary between 06 and `sage cycle clear`, is normal work. The missing-phase exemption keeps
+     summary between 06 and `sage cycle clear`, is normal work.
+
+     The missing-phase exemption keeps
      the phase-documents-only predicate. The binding origin is not an
      exemption condition: an env declaration died with the shell and was harmless, but a file
      declaration survives across sessions, so a stale one would switch this block off entirely.
      Writing the exemption with `any()` would let a single documentation line mixed into a source
      edit clear the block, and zero changes (an adapter extraction failure) is not an exemption
-     either. The block reason distinguishes the binding origin (declared versus inferred from the
+     either.
+
+     The block reason distinguishes the binding origin (declared versus inferred from the
      branch); sending a user who is blocked by a stale declaration to the branch would make the
      recovery guidance useless. Eligibility is decided by **computed risk**, not by path tier, so a
      session risk declaration (`declared_max`) that raises an L0 path brings documentation edits
      into scope too.
+
      If either condition cannot be determined the cycle is not treated as closed — failing closed
      here would block legitimate progress. What the approval condition actually filters out is not
      "a 06 being written" (the report gate already blocks writing a 06 without approval, so a 06
@@ -188,7 +211,9 @@ profile.pdca: { enabled, phases[{id,glob}], pre_implementation_required{L1,L2,L3
      fence. Missing, placeholder, malformed, duplicate, unreadable or ambiguous is
      `block_cycle_risk_declaration`. When the current `classify_risk` result — the maximum of path
      and content detection and `declared_max` — exceeds the Phase 00 declaration, it blocks with
-     `block_cycle_risk_reconciliation`. A change touching only Phase 00 is exempt so it can repair
+     `block_cycle_risk_reconciliation`.
+
+     A change touching only Phase 00 is exempt so it can repair
      itself, but a change mixing source or a later phase is judged against the pre-write snapshot
      and blocked, so raise Phase 00 first and retry separately. Neither block can be bypassed with
      a generic override; a Phase 00-only repair is the only way forward.
@@ -204,11 +229,15 @@ profile.pdca: { enabled, phases[{id,glob}], pre_implementation_required{L1,L2,L3
   5. The Done Criteria gate: `off` or a missing key skips for backward compatibility, `advisory`
      WARNs and `enforce` BLOCKs. A Phase 00-only repair does not block itself. Mixing Phase 00 and
      01–06 into the same write makes the post-write revision unprovable from the pre-write
-     snapshot, so it BLOCKs or WARNs by mode and requires separate writes. Valid `[ ]` items in
+     snapshot, so it BLOCKs or WARNs by mode and requires separate writes.
+
+     Valid `[ ]` items in
      01–04 only produce a progress WARN and are allowed, while a malformed, duplicate or empty
      section, an invalid `[~]`, and revision-log errors are handled per mode. For a revision 2 or
      later replan, the preceding affected phase documents must declare the current revision before
-     the next phase may proceed. Phase 06 requires zero unresolved items, and the exact
+     the next phase may proceed.
+
+     Phase 06 requires zero unresolved items, and the exact
      `Phase00-Hash: sha256:...` in Phase 05, the `Loop-Run` in that same document, and the
      `phase00_hash` of the corresponding closed APPROVED loop record must all equal the hash of the
      current Phase 00's full text. The hash normalizes only CRLF and CR to LF and includes
@@ -223,7 +252,9 @@ profile.pdca: { enabled, phases[{id,glob}], pre_implementation_required{L1,L2,L3
 When `pdca.fast_cycle.enabled=true` and the current stem's Phase 00 carries `Cycle-Mode: FAST`, the
 adapter parses `## Phase 01` through `## Phase 04` out of the composite 00 and injects them as a
 virtual phase snapshot. Physical 01–04 documents are never generated automatically, and if
-physical documents for the same stem also exist the ambiguity is not hidden. A source edit
+physical documents for the same stem also exist the ambiguity is not hidden.
+
+A source edit
 requires a clean active run in the strict-chain `.sage/fast_cycle.jsonl`, the exact stem, and a
 bound plan hash. A missing or corrupt audit, and a terminal or mismatched state, are blocked with
 `block_fast_cycle_audit` and are not overridable.
@@ -231,7 +262,9 @@ bound plan hash. A missing or corrupt audit, and a terminal or mismatched state,
 When no run of this stem is active and the run named by `Fast-Audit-Run` is terminal with the same
 stem, that run goes through the same integrity and plan checks as an active one (opener contract,
 `chain_ok is True`, plan consistency, actual risk, policy floor); any failure is still
-`block_fast_cycle_audit`. A run that passes them is then split: closed as APPROVED after an APPROVED
+`block_fast_cycle_audit`.
+
+A run that passes them is then split: closed as APPROVED after an APPROVED
 review, on a completed cycle, with only phase documents or closing artifacts changed — this returns
 the run state, so the composite 00 still covers the required phases; anything else (aborted, cycle
 not complete, other changes) is `block_fast_cycle_terminal`, not overridable, because an aborted
@@ -243,19 +276,26 @@ verification and report gates all remain. An exception while reading the Fast au
 renders as the same fail-closed input as corruption.
 
 ## report←approve audit gate (profile.pdca.review_loop.report_gate_enforce)
-When review_loop.enabled is set and report_gate_enforce ∈ {advisory, enforce}, then in addition to
-the marker check, writing a 06 sends `_audit_gate` through: select the current `Cycle-Stem`'s
-single 05 document exactly, read from that same document both the APPROVED marker and exactly one
-`Loop-Run: <run_id>` outside a fenced code block, and check that the injected
-`snapshot.loop_audit` and its `runs[run_id]` satisfy all of the following — the raw file is
-`file_ok≠False`; the run is clean (one open plus at most one close, so no orphan close and no
-duplicate or reused open or close; an open-only run is clean=True and is caught instead by the
-separate `closed` check); `seq_ok≠False` for round sequence continuity; `chain_ok≠False` for the
-per-run strict hash chain; closed; result=APPROVED; and not degraded, meaning the reviewer
-intended equals the reviewer actual. A violation is warn_report_without_audit (exit 0) under
-advisory and block_report_without_audit (exit 2) under enforce. report_gate_enforce defaults to
-advisory when the key is absent, so a project that turned the loop on gets at least a WARN; an
-explicit off, or an inactive loop, skips for backward compatibility. Injecting loop_audit is the
+When `review_loop.enabled` is set and `report_gate_enforce` is `advisory` or `enforce`, writing
+Phase 06 also invokes `_audit_gate`. It selects the single Phase 05 document for the current
+`Cycle-Stem` and reads the approval marker and exactly one `Loop-Run: <run_id>` from that
+document, outside fenced code.
+
+The injected `snapshot.loop_audit` and its `runs[run_id]` must satisfy these checks.
+
+| Field | Required evidence |
+| --- | --- |
+| File | `file_ok≠False` |
+| Run | One open and at most one close, with no orphan, duplicate, or reused open or close. The separate `closed` check rejects an open-only run. |
+| Record sequence and chain | `seq_ok≠False` and `chain_ok≠False` |
+| Verdict | Closed with `result=APPROVED` |
+| Reviewer | The intended and actual reviewer agree, with no degraded result. |
+
+An `advisory` violation returns `warn_report_without_audit` (exit 0). An `enforce` violation
+returns `block_report_without_audit` (exit 2). An omitted `report_gate_enforce` defaults to
+`advisory`. Explicit `off` or an inactive loop skips this check.
+
+Injecting loop_audit is the
 adapter's job (`hook_runtime.build_snapshot` → `loop_audit.audit_summary`), keeping the core pure.
 Stale pairing is prevented by reading the marker and the Loop-Run from the *same* selected document.
 
@@ -263,11 +303,15 @@ Stale pairing is prevented by reading the marker and the Loop-Run from the *same
   the per-run `prev_hash` and `record_hash`, and appends one line. `audit_summary.seq_ok` checks
   continuity over [0..n-1]; `chain_ok` verifies the immediate predecessor and each record's
   canonical SHA-256 self-hash. A corrupt JSON or non-object line is not skipped — the whole file is
-  surfaced as `file_ok=False`. Older runs stay backward compatible with `chain_ok=None` and are
+  surfaced as `file_ok=False`.
+
+  Older runs stay backward compatible with `chain_ok=None` and are
   linked from the first new record to the record immediately preceding the legacy span. Edits,
   insertions, mid-file deletions and reorderings that do not recompute the hash are detected while
   the v1 fields remain, but this does not authenticate an attacker who recomputes the entire file
-  and chain. Likewise, removing all three chain fields from an entire run leaves no external
+  and chain.
+
+  Likewise, removing all three chain fields from an entire run leaves no external
   provenance to distinguish it from a legitimate legacy run, which is the `chain_ok=None` boundary.
   Closing that gap requires a tip in a separate artifact, a Git baseline, a signed head, or an
   external witness. Problems with the raw file are reported as `file_issues` and a failure of the
@@ -290,7 +334,9 @@ gate closes that gap per risk level. When `verification.acceptance.enabled=true`
 sends `_acceptance_gate` through: if the cycle risk — the maximum of declared, injected, and the
 declarations in 00–05 of the same stem — falls within require_for_risk (L2/L3 by default), select
 the current stem's 01 acceptance matrix and 04 acceptance evidence exactly and compare only the
-tables outside fences. A violation is any of: 01 or 04 not selected; a missing matrix ID, a
+tables outside fences.
+
+A violation is any of: 01 or 04 not selected; a missing matrix ID, a
 malformed one, or a duplicate; no evidence table; a missing required ID; an undefined or duplicate
 evidence ID; an unresolved status (unresolved_statuses defaults to FAIL and NOT TESTED); an
 unrecognised status value; or an N/A without an explicit reason. An all-optional matrix with zero
@@ -300,7 +346,9 @@ The default policy is advisory (WARN) at L2 and enforce (BLOCK) at L3, and `unkn
 L3. `report_gate_by_risk` also permits only L2 advisory and L3 enforce, so a profile alone cannot
 lower L3. A legacy `report_gate_enforce: enforce` keeps enforce at every risk level. Legacy
 `advisory` and `off` are safely promoted to L2 advisory and L3 enforce so that L3 is never
-lowered, and doctor and validate explain the migration. L3 cannot be removed from
+lowered, and doctor and validate explain the migration.
+
+L3 cannot be removed from
 `require_for_risk` either: validate FAILs such a profile and the runtime forces L3 back in.
 Acceptance statuses are closed at PASS / FAIL / NOT TESTED / N/A, and only PASS and an N/A with a
 reason count as resolved. A custom status added by a profile is a validate FAIL and is treated as
@@ -310,7 +358,9 @@ A single L3 `NOT TESTED` ID that can only be confirmed in production or an exter
 may be lowered to a residual WARN, but only through `sage acceptance-waiver grant` recording the
 exact cycle stem, the exact required acceptance ID, a reason, a scope, the remaining evidence and
 user confirmation. The declared stem can include Korean characters. For a Fast composite, the
-required ID comes from the embedded Phase 01 matrix. The TTL is at most 24 hours. A waiver does
+required ID comes from the embedded Phase 01 matrix.
+
+The TTL is at most 24 hours. A waiver does
 not apply to `FAIL`, to wildcards, to
 an unknown risk, or to an expired, revoked, malformed, duplicate or conflicting grant. It does not
 change the status to PASS, and `warn_report_with_l3_waiver` prints the remaining evidence. Before

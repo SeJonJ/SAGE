@@ -18,10 +18,10 @@
 
 원문과 입력 snapshot은 다음 경로에 보존했다.
 
-- [1차 원문](/Users/sejon/project/sage_project_worktree/overlay-adversarial-3rounds-dopq734_/round-1-review.txt)
-- [2차 원문](/Users/sejon/project/sage_project_worktree/overlay-adversarial-3rounds-dopq734_/round-2-review.txt)
-- [3차 원문](/Users/sejon/project/sage_project_worktree/overlay-adversarial-3rounds-dopq734_/round-3-review.txt)
-- [입력/응답 신원 메타데이터](/Users/sejon/project/sage_project_worktree/overlay-adversarial-3rounds-dopq734_/review-metadata.json)
+- 1차 원문 (로컬 검증 자료 `overlay-adversarial-3rounds-dopq734_/round-1-review.txt`)
+- 2차 원문 (로컬 검증 자료 `overlay-adversarial-3rounds-dopq734_/round-2-review.txt`)
+- 3차 원문 (로컬 검증 자료 `overlay-adversarial-3rounds-dopq734_/round-3-review.txt`)
+- 입력/응답 신원 메타데이터 (로컬 검증 자료 `overlay-adversarial-3rounds-dopq734_/review-metadata.json`)
 
 ## 2. 1차 지적과 판단
 

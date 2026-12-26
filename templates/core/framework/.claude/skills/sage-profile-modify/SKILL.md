@@ -35,7 +35,9 @@ Conduct **every** question, proposal, progress note, warning and summary in that
 Only the conversation takes it. Machine values are never translated — paths, globs, command
 strings, component ids, strategy enums, statuses and the fixed schema keys. Phase 00–06 document
 prose follows the cycle's `Document-Language:` marker, which is a **separate** decision and may
-differ from the conversation. That document prose includes the **human-facing structure** — section
+differ from the conversation.
+
+That document prose includes the **human-facing structure** — section
 headings, list labels, table headers and checklist text — not just paragraphs; a Korean document
 under English headings is the mixed state the marker exists to prevent. The two headings a parser
 reads by their exact string, `## 5. Done Criteria` and `## 6. Done Criteria Revision Log`, stay
@@ -76,20 +78,21 @@ Read, in order, before asking anything:
 
 ## Step 1 — Identify what to change (one focused turn)
 
-From the user's stated intent, or by asking, pin the **section**:
-- `project` (name/prefix) · `components[]` · `verification.commands` ·
-  `risk.*` (L0–L3 globs / content keywords / `l3_review_strategy`) ·
-  **`pdca.base_plan.done_criteria_gate`** (`off|advisory|enforce`) ·
-  **`pdca.cycle_binding_visibility`** (`gated|all` — `all` also discloses the bound cycle
-  on L1/L0 gate passes) ·
-  **`pdca.review_loop`** (the Phase-05 loop — use the shared interview set) ·
-  **`pdca.fast_cycle`** (`enabled`, `reason_required`, `minimum_rounds`,
-  `minimum_lenses`, ordered L2/L3 lenses, `standard_transition`) ·
-  `options.*` · **`knowledge_capture`** (vault_path + `loop_audit_dashboard` / `retro_note`) ·
-  `file_type_map` · `compliance` / `output_contract` · `conventions` ·
-  **`governance_docs`** (session-start read-pointers rendered into the AGENT_GUIDE routing block) ·
-  **`team.core.<role>.runtime`** (`model` / `effort`) ·
-  **`components[].runtime_models`** · **`cross_model.reviewer` / `.effort`**.
+Use the user's stated intent to identify the section. Ask one focused question when the section is unclear.
+
+| Area | Sections |
+| --- | --- |
+| Project structure | `project` (name and prefix), `components[]`, `file_type_map`, `options.*`, `conventions` |
+| Verification and policy | `verification.commands`, `risk.*` (L0–L3 globs, content keywords, and `l3_review_strategy`), `compliance`, `output_contract` |
+| Knowledge and routing | `knowledge_capture` (`vault_path`, `loop_audit_dashboard`, `retro_note`), `governance_docs` (session-start read-pointers rendered into the AGENT_GUIDE routing block) |
+| Models and effort | `team.core.<role>.runtime` (`model` and `effort`), `components[].runtime_models`, `cross_model.reviewer`, `cross_model.effort` |
+
+PDCA settings have their own options.
+
+- `pdca.base_plan.done_criteria_gate` — `off|advisory|enforce`.
+- `pdca.cycle_binding_visibility` — `gated|all`. The `all` setting also shows the bound cycle on L1/L0 gate passes.
+- `pdca.review_loop` — Use the shared Phase 05 interview set.
+- `pdca.fast_cycle` — `enabled`, `reason_required`, `minimum_rounds`, `minimum_lenses`, ordered L2/L3 lenses, and `standard_transition`.
 
 **`team.core.<role>.runtime.{model,effort}`** are injected into `.claude/agents/<id>.md`
 frontmatter, so editing the profile alone does nothing — finish with
@@ -100,7 +103,9 @@ frontmatter, so editing the profile alone does nothing — finish with
 **`governance_docs`** entries render into the AGENT_GUIDE **project routing block**, so editing
 the profile alone does nothing until the block is re-materialized — finish with
 `sage sync-overlays` (or `sage install --force`), then `sage validate --kind all` to confirm no
-render drift. Each entry is `{ doc, label }`: `doc` a project-relative path that must exist,
+render drift.
+
+Each entry is `{ doc, label }`: `doc` a project-relative path that must exist,
 `label` a short (≤80 chars) one-line description. Only path + label render — **never**
 classification triggers (`path_globs`/`content_keywords` stay in `risk.*`).
 
@@ -124,7 +129,9 @@ the loop is on AND `knowledge_capture.vault_path` is set.)
 is on; default off. Turning it **on** loosens the gate — the loop may close before convergence
 on an explicit user authorization — so state that consequence and get approval like any other
 loosening. The approval stays `APPROVED` but carries
-`Review-Assurance: REDUCED_BY_USER_AUTHORIZATION`. Turning it **off** is a tightening and
+`Review-Assurance: REDUCED_BY_USER_AUTHORIZATION`.
+
+Turning it **off** is a tightening and
 does not invalidate approvals already recorded. Never infer the close-time authorization from
 this profile value: enabling the feature is not the authorization.
 
@@ -133,7 +140,9 @@ default off; when enabled, confirm L2/L3 `minimum_rounds`, `minimum_lenses`, and
 ordered lens candidates while keeping engine floors 1 round and 2 lenses and
 `reason_required: true`. State that lowering this policy reduces review breadth
 but does not lower actual risk, deterministic verification, acceptance, or 05/06.
-`pdca.fast_cycle.standard_transition` is asked only when Fast is on; default off. Turning
+`pdca.fast_cycle.standard_transition` is asked only when Fast is on; default off.
+
+Turning
 it **on** loosens the gate — a cycle already past Phase 00 may switch to the Fast contract
 through `sage fast-cycle convert`, so the audit record rather than a composite document
 becomes the evidence of how the run entered Fast. Turning it **off** does not invalidate runs
@@ -204,7 +213,9 @@ sage doctor
 review_loop), reviewer resolution and read-only render-sync status. At the next
 session boundary, validation must accept the repaired state before guarded work resumes.
 A FAIL points at the value to fix — **fix and
-re-run, never bypass**. If you changed `components[]`, note that
+re-run, never bypass**.
+
+If you changed `components[]`, note that
 `sage generate --kind roster` may be needed to scaffold new `implementer-<id>` specs
 (that is an asset step — hand off or route to `/sage-asset`).
 

@@ -10,6 +10,7 @@ Refresh the root shared/personal overlay catalog and combine it with risk contex
 JSON response. Recoverable input/size/sync failures supply `SAGE_OVERLAY_UNAVAILABLE_V1` with
 root/role and body-free diagnostics. This invalidates older overlay bodies and pauses the
 affected SAGE workflow while allowing ordinary diagnosis and user-directed source repair.
+
 It never supplies a partial catalog or edits/shortens user content. Integrity/runtime failures
 remain distinct; the independent risk core and write-once Phase06 baseline are unchanged.
 
@@ -27,6 +28,7 @@ level. A level mentioned inside a question or a hypothetical is not a declaratio
 different levels are declared together the prompt reads as a comparison or an explanation and
 nothing is captured. A bare mention with no declarative suffix — a cache level, a filename, a
 code block — is not an attempted declaration and does not count toward the ambiguity verdict.
+
 When a prompt is rejected as ambiguous the user is told, because passing over it silently leaves
 them working in the belief that they declared a level. A wrong capture is cleared immediately
 with `위험도 선언 해제` (or `risk 선언 취소`). Clearing runs through the same sentence filter, so a
@@ -35,13 +37,17 @@ question (`해제해야 하나요?`) or a negation (`해제하지 마`) does not
 An exact one-line marker is an additional channel: a whole line `SAGE-RISK: L0`–`L3` or
 `SAGE-RISK: clear` (case-insensitive, up to three leading spaces), **before the first code fence** in
 the prompt and not on an indented code line. Any line containing a fence shape (three or more
-backticks or tildes) ends the region where markers are read; nothing after it is tracked. Judging
+backticks or tildes) ends the region where markers are read; nothing after it is tracked.
+
+Judging
 where a fence closes — character, length, trailing text, list and quote context, relative
 indentation — produced a new counterexample in every review round, and getting it wrong runs a
 pasted example as a declaration or a clear. A marker is normally written at the top, and the
 natural-language rules still read the whole prompt — unless the prompt contains a marker line in a
 position that is not read: then nothing changes and the user is told to move it to the top
-(`risk_declaration_marker_position`). Someone who wrote a marker meant the marker channel; falling
+(`risk_declaration_marker_position`).
+
+Someone who wrote a marker meant the marker channel; falling
 back to the natural-language rules would let an example sentence inside the code block clear or
 lower the declaration. When a prompt has a marker, the natural-language rules are not consulted; two
 different marker values are rejected as ambiguous.
@@ -50,14 +56,18 @@ The prompt a host passes to UserPromptSubmit is not always typed by a person: Cl
 subagent's final report back as a prompt wrapped in `<agent-message …>` … `</agent-message>`.
 Envelopes at the **start** of the prompt (`agent-message`, `task-notification`) are removed before
 anything is judged; the closing tag must sit at column zero, which the host's indentation of the
-report body reserves for the host. An unclosed leading envelope makes the whole prompt a no-op. A tag
+report body reserves for the host.
+
+An unclosed leading envelope makes the whole prompt a no-op. A tag
 anywhere else is not an envelope, so a person's example in a code block does not erase their marker.
 
 At the start of UserPromptSubmit handling this also calls the write-once helper of
 `session-start-snapshot`, so that a missing or delayed SessionStart can fall back to the first
 prompt as the Phase 06 baseline. It takes an exclusive first-opportunity claim: it never
 overwrites an existing baseline, and it never creates a late baseline after the first attempt was
-inactive or failed. The claim is not auto-deleted on a TTL, so resuming after a long pause does
+inactive or failed.
+
+The claim is not auto-deleted on a TTL, so resuming after a long pause does
 not reopen the first opportunity. If the claim file itself cannot be created, late-baseline
 blocking cannot be guaranteed, so UserPromptSubmit is blocked with exit 2 ahead of risk capture.
 A profile or baseline publish failure after the claim exists preserves the claim and is judged

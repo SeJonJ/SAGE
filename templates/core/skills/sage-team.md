@@ -21,6 +21,7 @@ Mandatory CORE, project policy, and independent gates take precedence over share
 which take precedence over personal additions. Later entries do not automatically override
 earlier ones. Other targets' bodies may be visible in the same context; do not apply them.
 Catalog presence is never a skill invocation, Fast selection/conversion, or user approval.
+
 Use the delivered content without a separate root-skill `overlay-local` fetch. Do not embed
 personal bodies in shared/global renders, manifests, or permanent caches.
 
@@ -28,6 +29,7 @@ The current boundary's catalog, including an empty `sources`/`targets` catalog, 
 catalog guidance. Do not revive historical content, infer freshness from hashes/mtime, or use
 another checkout's sources. If the current root, role, generation/boundary, or active target is
 missing or ambiguous, stop and request a context/input fix instead of guessing a recent target.
+
 After compaction, manual skill reselection is not successful automatic recovery. Repeated
 copies of the same generation/source are the same guidance, not instructions to repeat steps.
 
@@ -61,6 +63,7 @@ may still require the host's next request; do not require a special `continue` p
   `sage context restore --active-cycle=<stem>` from the hook and read its verified
   briefing. For a user-supplied exact packet, use `sage context restore --snapshot <path>`. Its
   `Next-Phase` is a historical boundary hint, never a completed-work verdict.
+
   A stale, corrupt, unsafe or rejected packet is a hard stop: never delete it,
   regenerate it to bypass rejection, or treat it as absent. Only genuine absence
   permits document-based recovery without a packet; never guess unwritten decisions.
@@ -90,19 +93,25 @@ may still require the host's next request; do not require a special `continue` p
    not file presence or recency. Require every 00–06 basename and its single `Cycle-Stem`
    declaration to equal that plan-doc stem; ambiguity is a hard stop. 03 complete = pre-code checklist + impl + recorded verify evidence;
    04 complete = gap + qa coverage + acceptance evidence context; 05 state ∈ {started (open run), closed-nonapproved, approved
-   (APPROVED marker + matching closed APPROVED run, audit integrity clean)}. Only
+   (APPROVED marker + matching closed APPROVED run, audit integrity clean)}.
+
+   Only
    `05_approved` permits Phase 06. Start at the first stage whose anchor is absent.
    On a resumed session with a user-supplied context packet, first run
    `sage context restore --snapshot <path>` and read the generated briefing. Reject a
    failed/stale packet instead of using it as advisory context.
    Read the cycle's document language from Phase 00's `Document-Language:` line and author
-   every 03–06 document with that same line, in that language. Phase 00 is the source of
+   every 03–06 document with that same line, in that language.
+
+   Phase 00 is the source of
    truth; disagreement with `.sage/cycle.json` is a conflict to raise, not one to resolve by
    choosing a side. A cycle with no marker predates it — follow the language the existing
    documents use and do not mark only some of them.
    Before every 01–05 phase boundary, re-open Phase 00 and inspect its exact Done Criteria:
    `[ ]` is normal progress, `[x]` is demonstrated completion, and `[~]` is resolved only
-   with a same-line `(N/A: reason)`. Update only criteria actually satisfied by the completed
+   with a same-line `(N/A: reason)`.
+
+   Update only criteria actually satisfied by the completed
    work. A text/item/scope change is replanning: increment `Done-Criteria-Revision`, record
    Changed-At/Reason/Affected-Phases/Summary, rerun each affected phase in order, and stamp
    those phase documents with the current revision. Normal `[ ]`→`[x]` progress does not
@@ -112,7 +121,9 @@ may still require the host's next request; do not require a special `continue` p
    `local.properties`, `.gitignore`, `settings.*`) are source edits too — classified by
    `profile.risk`, not component ownership; no "scaffolding is exempt" shortcut. For L2/L3
    this is a hard gate (`pre_implementation_required` includes `03`): a source edit before
-   03 exists is BLOCKED. Then dispatch implementers by ownership (Claude = parallel
+   03 exists is BLOCKED.
+
+   Then dispatch implementers by ownership (Claude = parallel
    subagents, Codex = sequential, semantics preserved). Resolve each component's
    `runtime_models.<active_host>` and pass it when the delegation API supports model
    pinning; otherwise report `MODEL_SELECTION_DEGRADED` and the actual host default.
@@ -132,63 +143,77 @@ may still require the host's next request; do not require a special `continue` p
    paths/content with `profile.risk`, take `max(00's tier, that)`, and raise 00's `Risk Level` line
    if it grew. The pre-implementation gate enforces this throughout implementation: update only
    Phase 00 first, then retry the source or later-phase write; a combined patch is checked against
-   the pre-write snapshot and blocked. Doing it before 06 keeps the 06 acceptance-evidence report
+   the pre-write snapshot and blocked.
+
+   Doing it before 06 keeps the 06 acceptance-evidence report
    gate and write-back off a stale L1. Then, only when `05_approved`,
    the leader writes 06. Re-open Phase 00 first and require all Done Criteria resolved plus
-   a fresh 05/Loop approval bound to the current Phase 00 hash. The 06←05 gate enforces this deterministically. The 06 doc must declare
+   a fresh 05/Loop approval bound to the current Phase 00 hash. The 06←05 gate enforces this deterministically.
+
+   The 06 doc must declare
    `Loop-Run: <RUN_ID>` at its top (copy the run_id from the APPROVED 05 doc; add `Source-05: <05 doc
    path>`) — the Stop-time retro gate reads this line to bind the report to its cycle, so it survives
    session resume. Omitting it leaves the retro gate unable to bind (advisory warns, enforce blocks).
-8. Knowledge write-back: if `knowledge_capture.update_after_dev: true` and
-   `knowledge_capture.vault_path` is set, write the final cycle summary to
-   `.sage/knowledge_writeback_summary.md` — a durable cross-project distillation
-   (synthesize, do not transcribe), written to the depth of the vault's own hand-written deep
-   notes of the same prefix. **Depth scales with this cycle's risk tier** (read the `Risk Level: Lx`
-   line from the 00 base plan, already reconciled to the actual work in step 7; `profile.risk` is
-   only the glob mapping that yields a tier, not a per-cycle tier; missing, placeholder, malformed,
-   or duplicate Phase 00 declarations must be repaired before completion, not inferred): L1 (only when plainly trivial)
-   → a few sentences (what changed + the one thing to remember) and pass `--skip-structure-check` so
-   the advisory does not WARN on an intentionally skeleton-less note; L2/L3 → a deep note in the
-   vault guide's own headers/callout syntax covering
-   핵심 Takeaway (lead callout), 배경·근본 원인, 설계 결정, 변경 내역 (name `파일:함수:line`; code
-   proportional to change volume — small=before/after snippet, large=pseudocode/walkthrough), 검증
-   (tests + Loop A rework + reasoning), 재발 방지·향후·잔여 리스크, and 관련 문서 (vault notes as
-   `[[...]]`; PDCA 00~06 and `plan_docs` as plain filenames only — no wikilink, deletion-tolerant).
-   When `note_convention.required_structure` is configured (non-empty), the CLI's advisory check
-   WARNs on any missing marker but verifies **marker existence only, not section depth** — treat a
-   warning as unfinished; when it is unset (default `{}`) no marker check runs and only the host
-   depth self-review remains. First check the vault root for an authoring guide
-   (`CLAUDE.md`/`AGENTS.md`/`GEMINI.md`/`AGENT_GUIDE.md`, first found) and follow its note
-   conventions — choose tags/prefix and body format per it — then run `python -m sage knowledge write-back --title "<cycle-stem>" --prefix <PREFIX> --tags "<t1,t2,…>" --summary-file .sage/knowledge_writeback_summary.md --append-log` (omit --tags/--prefix for defaults when no guide).
-   Record the output or skipped reason in the completion report. **Then run the host depth self-review
-   checklist (the host's own review — the marker check cannot judge depth, so this is where hollow
-   sections are caught):** for L2/L3, re-open the note and confirm each section has real content
-   (변경 내역 names actual `파일:함수:line`, 검증 states concrete results) — not an empty header the
-   marker check still passes; rewrite and re-run if hollow. **Then attest the outcome in the 06 header
-   metadata block (the top block with `Loop-Run:`/`Risk Level:`, before the first `##` heading) as a
-   deterministic line: `Depth-Self-Review: performed` for L2/L3, or `Depth-Self-Review: skipped` for
-   L1.** The Stop-hook `writeback_depth_gate` (`pdca.writeback.depth_review_gate`) reads that line — an
-   L2/L3 06 with no `performed` attestation warns/blocks at session end, so an unreviewed shallow note
-   cannot silently close the cycle; write `performed` only after genuinely re-reading the note. This is an explicit
-   host step, not hidden automatic mutation. **One allowed hand-edit only:** if the vault's
-   guide keeps a history *table* in `log.md`/index, add that row by hand (CLI appends a line,
-   not a row) — limited to that existing hub table; never hand-create notes and never write
-   outside the vault-resolved path. If `.sage/plan_interview.md` exists (a planning interview
-   ran) and vault is enabled, also capture it as a **separate** note via the same path (same
-   guide-derived prefix/tags apply; it is a raw-requirements note, so pass `--skip-structure-check`):
-   `python -m sage knowledge write-back --title "<cycle-stem> 기획 인터뷰" --prefix <PREFIX> --tags "<t1,t2,…>" --summary-file .sage/plan_interview.md --append-log --skip-structure-check`.
+8. **Knowledge write-back**
+
+   Run this step when `knowledge_capture.update_after_dev: true` and `knowledge_capture.vault_path`
+   is set. Write the cross-project lessons to `.sage/knowledge_writeback_summary.md`. Match the
+   depth of existing hand-written vault notes with the same prefix.
+
+   **Choose the note depth from Phase 00.** Use the `Risk Level: Lx` line reconciled in step 7.
+   Repair a missing, placeholder, malformed, or duplicate declaration before proceeding.
+   Use `profile.risk` only as the path and content mapping. Take the cycle tier from Phase 00.
+
+   | Risk | What to write |
+   | --- | --- |
+   | L1, for plainly trivial work | A few sentences on what changed and the one thing to remember. Pass `--skip-structure-check` for this short note. |
+   | L2 or L3 | A deep note using the vault's heading and callout conventions. |
+
+   An L2/L3 note covers the following.
+
+   - 핵심 Takeaway, 배경·근본 원인, 설계 결정
+   - 변경 내역 with specific `파일:함수:line` locations. Use before/after snippets for small changes and pseudocode or a walkthrough for larger changes.
+   - 검증 with test results, Loop A rework, and reasoning
+   - 재발 방지·향후·잔여 리스크
+   - 관련 문서. Use `[[...]]` for vault notes and plain filenames for PDCA 00~06 and `plan_docs`.
+
+   **Publish through the vault workflow.**
+
+   1. Check the vault root for the first existing guide in this order: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `AGENT_GUIDE.md`. Follow its prefix, tags, and body format.
+   2. Run:
+
+      ```sh
+      python -m sage knowledge write-back --title "<cycle-stem>" --prefix <PREFIX> --tags "<t1,t2,…>" --summary-file .sage/knowledge_writeback_summary.md --append-log
+      ```
+
+      Omit `--tags` and `--prefix` for defaults when there is no guide. The only manual edit is adding a row to an existing history table in `log.md` or the index when the guide requires one. Use the CLI to create notes and stay within the resolved vault path.
+   3. Record the output or skipped reason in the completion report. A non-empty `note_convention.required_structure` checks for required markers and warns when any are missing. An empty setting leaves the host depth review as the check. Resolve marker warnings before closing.
+   4. Re-read every L2/L3 section. Verify that 변경 내역 identifies actual `파일:함수:line` and 검증 states concrete results. Rewrite thin sections and run write-back again.
+   5. In the Phase 06 metadata block before the first `##` heading, record `Depth-Self-Review: performed` after the L2/L3 review, or `Depth-Self-Review: skipped` for L1. At Stop time, `writeback_depth_gate` (`pdca.writeback.depth_review_gate`) warns or blocks an L2/L3 report without `Depth-Self-Review: performed`.
+
+   **Planning interview.** If the vault is enabled and `.sage/plan_interview.md` exists, publish it
+   separately as raw requirements. Reuse the guide's prefix and tags:
+
+   ```sh
+   python -m sage knowledge write-back --title "<cycle-stem> 기획 인터뷰" --prefix <PREFIX> --tags "<t1,t2,…>" --summary-file .sage/plan_interview.md --append-log --skip-structure-check
+   ```
+
 9. Retro (Loop C): run `python -m sage retro --run-id <RUN_ID> --feature <cycle-stem>`
    — always pass `--feature` (the plan-doc stem) so the note title names the cycle instead of
    being derived from the sole 05 doc or falling back to the run_id. A vault human-gate note is
    written only when the vault is enabled (`vault_path` + `retro_note`, both off by default);
    if no note path is printed, record `retro note skipped: vault disabled` and stop — the Loop C
    gate (`pdca.retro.report_gate_enforce`) is inactive when `retro_note` is off, so skipping is
-   fine. When a note is written it is **empty on purpose**: the CLI gathers evidence
+   fine.
+
+   When a note is written it is **empty on purpose**: the CLI gathers evidence
    deterministically and leaves distillation to you. So open the note, run the printed distiller
    prompt over the evidence, and fill `## 요약` (1–2 human-readable lines) and `## 제안` (the JSON
    proposal array). Verify with `python -m sage retro --check <note path> --run-id <RUN_ID>`; it
    exits non-zero while the note is still the blank template, a proposal lacks a valid
-   `target`/`proposed_change`, or the note belongs to another run. This `--check` is **mandatory
+   `target`/`proposed_change`, or the note belongs to another run.
+
+   This `--check` is **mandatory
    when `report_gate_enforce` is advisory/enforce**: without a passing `--check`, the session-end
    Stop hook records the cycle as unfinished and (under `enforce`, both hosts) blocks stopping
    once. Never leave the note unfilled and never set `approved: true` yourself. Record that retro
@@ -197,18 +222,22 @@ may still require the host's next request; do not require a special `continue` p
    inventory (plan docs, code/config files, vault notes, loop-audit dashboard, retro note),
    verification commands/results, and any human action still required. Summarize the retro
    proposals inline (pattern → target → proposed change) so the user can judge them without
-   opening the note. If a retro human-gate note was created, explicitly ask the user to review
-   it and approve `approved: true` before `sage absorb --from-retro`; do not imply the proposal
-   has been applied.
+   opening the note.
+
+    If a retro human-gate note was created, explicitly ask the user to review
+    it and approve `approved: true` before `sage absorb --from-retro`; do not imply the proposal
+    has been applied.
 11. When `context_management.compaction.enabled: true`, run
    `sage context snapshot --cycle-stem <stem> --phase <id>` after each completed 03,
    04, 05 and 06 boundary and report packet paths. After the 04 snapshot, hand off to
    `/sage-review` without waiting for user input. Do not end the turn for `/compact`
    or require a `continue` phrase. With snapshots disabled, continue from the same
-   document evidence. Snapshot failure stops progress with the error, never a
-   compaction prompt. Write conversation decisions when they are made, not in a batch.
-   A boundary requires completed evidence, never file presence. For 06, account for
-   the existing closing work before the final snapshot and declaration cleanup.
+   document evidence.
+
+    Snapshot failure stops progress with the error, never a compaction prompt.
+    Write conversation decisions when they are made, not in a batch.
+    A boundary requires completed evidence, never file presence. For 06, account for
+    the existing closing work before the final snapshot and declaration cleanup.
 
 ## advisory_scope
 - role_boundary: does not implement code; orchestrates leader/implementers/qa/reviewer
@@ -238,6 +267,7 @@ Do not forward the root catalog to workers. When delegating an eligible worker, 
 worker's own kind/id with `sage overlay-local --kind agent --id <worker-id> --root <project-root>`
 and pass its validated content and actual target/path/sha256 references in the existing role
 packet, alongside the role's shared guidance. Never read raw personal files after a loader error.
+
 For `sage review` / `sage cross-check`, never preappend shared or personal reviewer additions:
 the CLI loads them once and emits `SAGE_LOCAL_OVERLAY_REF`. This role-specific CLI path does
 not replace automatic delivery of this root skill's shared/personal sources.

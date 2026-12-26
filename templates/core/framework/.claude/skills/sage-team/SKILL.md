@@ -17,6 +17,7 @@ Mandatory CORE, project policy, and independent gates take precedence over share
 which take precedence over personal additions. Later entries do not automatically override
 earlier ones. Other targets' bodies may be visible in the same context; do not apply them.
 Catalog presence is never a skill invocation, Fast selection/conversion, or user approval.
+
 Use the delivered content without a separate root-skill `overlay-local` fetch. Do not embed
 personal bodies in shared/global renders, manifests, or permanent caches.
 
@@ -24,6 +25,7 @@ The current boundary's catalog, including an empty `sources`/`targets` catalog, 
 catalog guidance. Do not revive historical content, infer freshness from hashes/mtime, or use
 another checkout's sources. If the current root, role, generation/boundary, or active target is
 missing or ambiguous, stop and request a context/input fix instead of guessing a recent target.
+
 After compaction, manual skill reselection is not successful automatic recovery. Repeated
 copies of the same generation/source are the same guidance, not instructions to repeat steps.
 
@@ -67,6 +69,7 @@ may still require the host's next request; do not require a special `continue` p
   `sage context restore --active-cycle=<stem>` from the hook and read its verified
   briefing. For a user-supplied exact packet, use `sage context restore --snapshot <path>`. Its
   `Next-Phase` is a historical boundary hint, never a completed-work verdict.
+
   A stale, corrupt, unsafe or rejected packet is a hard stop: never delete it,
   regenerate it to bypass rejection, or treat it as absent. Only genuine absence
   permits document-based recovery without a packet; never guess unwritten decisions.
@@ -95,7 +98,9 @@ Conduct **every** question, proposal, progress note, warning and summary in that
 Only the conversation takes it. Machine values are never translated — paths, globs, command
 strings, component ids, strategy enums, statuses and the fixed schema keys. Phase 00–06 document
 prose follows the cycle's `Document-Language:` marker, which is a **separate** decision and may
-differ from the conversation. That document prose includes the **human-facing structure** — section
+differ from the conversation.
+
+That document prose includes the **human-facing structure** — section
 headings, list labels, table headers and checklist text — not just paragraphs; a Korean document
 under English headings is the mixed state the marker exists to prevent. The two headings a parser
 reads by their exact string, `## 5. Done Criteria` and `## 6. Done Criteria Revision Log`, stay
@@ -108,6 +113,7 @@ Do not forward the root catalog to workers. When delegating an eligible worker, 
 worker's own kind/id with `sage overlay-local --kind agent --id <worker-id> --root <project-root>`
 and pass its validated content and actual target/path/sha256 references in the existing role
 packet, alongside the role's shared guidance. Never read raw personal files after a loader error.
+
 For `sage review` / `sage cross-check`, never preappend shared or personal reviewer additions:
 the CLI loads them once and emits `SAGE_LOCAL_OVERLAY_REF`. This role-specific CLI path does
 not replace automatic delivery of this root skill's shared/personal sources.
@@ -144,7 +150,9 @@ stems are a hard stop.
 Read the cycle's document language from Phase 00's `Document-Language:` line before writing
 anything. Every phase document you author (03–06) carries that same line and is written in that
 language. Phase 00 is the source of truth; if `.sage/cycle.json` disagrees with it, that is a
-conflict to raise, not one to resolve by picking a side. If Phase 00 has no such line, the cycle
+conflict to raise, not one to resolve by picking a side.
+
+If Phase 00 has no such line, the cycle
 predates the marker — keep writing in the language the existing documents already use and do not
 introduce the marker on some documents only. Talking to the user in another language is fine and
 separate; see `docs/agent/language-policy.md`.
@@ -198,7 +206,9 @@ Changing criterion text/scope, adding or deleting an item, reverting completion,
 excluding an item is replanning. Increment `Done-Criteria-Revision`, append the required
 Changed-At/Reason/Affected-Phases/Summary record, then rerun affected phases in order and
 stamp each affected document with the current revision. A normal `[ ]` to `[x]` progress
-update is not replanning. Any prior Phase 05 approval becomes stale; run a new review loop.
+update is not replanning.
+
+Any prior Phase 05 approval becomes stale; run a new review loop.
 All criteria must resolve before APPROVED and must still resolve with the fresh hash-bound
 approval immediately before Phase 06.
 
@@ -290,7 +300,9 @@ adversarial find→refute→triage→rework loop, recording every round to
 changed paths/content with `profile.risk`, take `max(00's declared tier, that classification)`,
 and if it exceeds 00's `Risk Level` line, raise that line to match. Doing this *before* 06 keeps
 the 06 acceptance-evidence report gate (which reads the tier via `_cycle_risk`) and the later
-knowledge write-back from acting on a stale L1 when the work turned out L2/L3. The
+knowledge write-back from acting on a stale L1 when the work turned out L2/L3.
+
+The
 pre-implementation gate enforces this throughout implementation: make the Phase 00
 risk-only edit first, then retry the source or later-phase write. Do not combine both in
 one patch because the gate validates the pre-write snapshot.
@@ -312,7 +324,9 @@ After 06 is written, run the configured knowledge write-back when it is enabled:
    is set, create `.sage/knowledge_writeback_summary.md`. This note is the durable,
    cross-project distillation that outlives the workspace — **not** a build log. Synthesize
    (do not transcribe) from PDCA 00~06, and **write to the depth of the vault's own hand-written
-   deep notes**: open two or three existing notes of the same prefix and match that bar. The
+   deep notes**: open two or three existing notes of the same prefix and match that bar.
+
+   The
    goal — someone reading the vault alone, months later, sees *what* was built, *which* parts
    changed, *where* a future bug/improvement is likely, and *how* it was verified.
 
@@ -320,7 +334,9 @@ After 06 is written, run the configured knowledge write-back when it is enabled:
    00 base plan — that is the durable per-cycle tier (it survives session resume, unlike your
    in-session memory), already reconciled to the actual work at the start of Step 5. A missing,
    placeholder, malformed, or duplicate declaration must be repaired before this phase; do not
-   infer or default the tier. (`profile.risk` is only the glob/keyword *mapping* that yields a tier,
+   infer or default the tier.
+
+   (`profile.risk` is only the glob/keyword *mapping* that yields a tier,
    not the tier itself — do not read a per-cycle tier out of it.)
    - **L1 (only when the change is plainly trivial):** a few sentences suffice — what changed and
      the one thing to remember. Do not pad; skip the section skeleton below, and pass
@@ -330,7 +346,9 @@ After 06 is written, run the configured knowledge write-back when it is enabled:
      syntax. When `note_convention.required_structure` is configured (non-empty) for this prefix,
      the CLI's advisory check WARNs on any missing marker — treat a warning as unfinished; when it
      is unset (the default `{}`), no marker check runs and only the host depth self-review (step 3)
-     remains. Either way the check confirms only that the skeleton *markers exist*, never that each
+     remains.
+
+     Either way the check confirms only that the skeleton *markers exist*, never that each
      section is deep enough — that judgment is the host depth self-review (step 3). Cover each as its
      own section:
      1. **핵심 Takeaway (리드 콜아웃)** — the vault's top callout (e.g. `> [!abstract]`): 2–3 lines,
@@ -363,20 +381,11 @@ After 06 is written, run the configured knowledge write-back when it is enabled:
    (The CLI still owns deterministic placement — path, `tags_style`, index/log append — from
    the profile; the guide only informs the *judgment* values you pass, per SAGE's determinism
    boundary.)
-3. Record the command output in 06. If it reports `N/A` or fails, record the exact
-   skipped/failed reason; do not claim vault capture completed. **Then run the host depth self-review
-   checklist — the marker check cannot judge depth, so this is where hollow sections are caught (it is
-   your own review, not an independent human gate):** for an L2/L3 note, re-open the written note and
-   confirm each skeleton section carries *real content* — not an empty header the advisory marker check
-   would still pass. Specifically verify 변경 내역 names actual `파일:함수:line` and 검증 states concrete
-   test results. If any section is a hollow placeholder, rewrite and re-run before declaring the cycle
-   done. **Then attest the outcome in the 06 header metadata block (the top block with `Loop-Run:` /
-   `Risk Level:`, before the first `##` heading) as a deterministic line: `Depth-Self-Review: performed`
-   for an L2/L3 note, or `Depth-Self-Review: skipped` for an L1 note.** The Stop-hook
-   `writeback_depth_gate` (`pdca.writeback.depth_review_gate`) reads that line — an L2/L3 06 with no
-   `performed` attestation warns or blocks at session end, so an unreviewed shallow note cannot silently
-   close the cycle. Write `performed` only after you actually re-read the note and each section holds
-   real content; the line attests the review happened, not merely that headers exist.
+3. **Record and review the write-back.**
+
+   - **Command result.** Record the output in Phase 06. On `N/A` or failure, record the exact reason and leave vault capture incomplete.
+   - **L2/L3 depth check.** The host reopens the written note and reads the content of each required section. Verify actual `파일:함수:line` references in 변경 내역 and concrete test results in 검증. Rewrite placeholders and rerun write-back before closing. The advisory marker check verifies that headings exist. The host checks their depth.
+   - **Phase 06 metadata.** Before the first `##` heading, record `Depth-Self-Review: performed` for L2/L3 after reading the note, or `Depth-Self-Review: skipped` for L1. At session end, `writeback_depth_gate` (`pdca.writeback.depth_review_gate`) warns or blocks an L2/L3 report that lacks `performed`.
 4. **Planning-interview note (if it exists).** If `.sage/plan_interview.md` exists (a
    planning interview ran in `sage-plan`) AND vault is enabled, capture it as a **separate**
    vault note via the same single write path. This is a raw-requirements note, **not** a deep tech
@@ -393,6 +402,7 @@ After 06 is written, run the configured knowledge write-back when it is enabled:
 > are written ONLY by `sage knowledge write-back` (it resolves the vault path, note convention,
 > tags style, and index from the profile). Never hand-write a vault note or use an obsidian
 > MCP to create cycle notes — that produced the 6th-test misplaced `<project>/sage/*.md`.
+>
 > Likewise the loop audit (`.sage/loop_audit.jsonl`) is written ONLY by `sage review-loop`
 > open/round/close — never append or edit it by hand (the gate validates record sequence and
 > rejects hand-written rounds).
@@ -437,7 +447,9 @@ which cycle the note belongs to.
   It exits non-zero while `## 요약` is still the blank placeholder, `## 제안` does not parse,
   a proposal lacks a valid `target`/`proposed_change`, or the note belongs to a different
   run. An empty proposal array passes only with a written summary — if you conclude there
-  were no systematic patterns, say so and why. This `--check` is **mandatory when
+  were no systematic patterns, say so and why.
+
+  This `--check` is **mandatory when
   `report_gate_enforce` is advisory/enforce**: without a passing `--check`, the session-end
   Stop hook records the cycle as unfinished and (under `enforce`, claude host) blocks stopping once.
 

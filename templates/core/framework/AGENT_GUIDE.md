@@ -29,7 +29,9 @@ conversation, not hand-written by the user** — the user supplies intent and
 approves; `sage generate` / `sage validate` then register and verify
 deterministically (some assets, e.g. agent/skill renders, still need an
 interpretive runtime render step). The profile schema is a guardrail (strict on
-top-level + selected sections), not a total type-checker. When a project is first
+top-level + selected sections), not a total type-checker.
+
+When a project is first
 set up, or a new component/asset is introduced, follow
 `docs/agent/bootstrap-authoring.md`: interview → fill profile values → handoff
 (`generate` + `validate`) → phase-first plan docs before any code. Never add
@@ -37,20 +39,29 @@ schema keys, never edit generated artifacts, never bypass a `validate` FAIL.
 
 The conversational entry points are **`/sage-init`** for the first shared+local
 bootstrap and **`/sage-init-local`** for a teammate's local-only setup. If the
-shared profile is already bootstrapped, `/sage-init` is blocked. They and the other
+shared profile is already bootstrapped, `/sage-init` is blocked.
+
+They and the other
 **CORE framework bootstrap assets** — the `sage-cycle` / `sage-plan` / `sage-team` / `sage-review` / `sage-asset` /
 `sage-profile-modify` / `sage-asset-override` / `sage-feedback` skills and the six CORE roster agent renders (`leader`, `implementer-a`,
 `implementer-b`, `qa`, `reviewer`, `convention-checker`) — are hand-shipped by `sage install` like
-this guide and `docs/agent/*`. They are NOT manifest-tracked: the
+this guide and `docs/agent/*`.
+
+They are NOT manifest-tracked: the
 manifest/claims/`validate` loop is reserved for project-authored assets created
 via `generate`/`extract`. **Do not edit these CORE renders directly** — the
 write-guard blocks it and `sage install --force` would overwrite the edit anyway.
+
 Customize eligible CORE assets — non-gate workers, or gate-bearing assets whose gates are floored by a registered independent oracle (FB23) — per-project via an **overlay** authored with
 `/sage-asset-override`, stored at `sage/asset_overrides/{agents,skills}/<id>.md` (hand-authored, install never
-ships it so `--force` preserves it). SAGE **materializes** an eligible overlay directly into its CORE render as a
+ships it so `--force` preserves it).
+
+SAGE **materializes** an eligible overlay directly into its CORE render as a
 managed block — do not read external overlay files by hand or edit renders directly. `sage validate` gates
 materialization (drift/tamper); `--strict` and materialization preflight reject gate-relaxation hits. Framework
-documents and other gate-bearing assets are blocked until an executable independent oracle is registered. The CORE skills ship
+documents and other gate-bearing assets are blocked until an executable independent oracle is registered.
+
+The CORE skills ship
 reference specs under `docs/sage_harness/skills/` (the two init skills have none), but those
 specs are not manifest-registered. Until the profile is bootstrapped
 (`project.name` set + `risk`/`components` configured), `sage generate` is BLOCKED
@@ -62,14 +73,18 @@ codex), so each install deploys only that host's copies. On a **claude** host,
 Claude auto-discovers repo-scoped skills and agents under `.claude/` (CORE skills →
 `.claude/skills/`, CORE agents → `.claude/agents/`). On a **codex** host, normal
 installation requires an explicit `--skill-scope global|project-local`: global owns
-`$CODEX_HOME/skills/`, while project-local owns repo `.codex/skills/`. The selected
+`$CODEX_HOME/skills/`, while project-local owns repo `.codex/skills/`.
+
+The selected
 scope/version is recorded in the manifest receipt; `sage doctor` and `sage validate`
 diagnose duplicate or stale global, `.codex/skills`, and legacy `.agents/skills` copies
 without assuming undocumented host precedence. Since Codex
 has no native subagent auto-discovery either, the CORE roster agent renders install
 to repo `.codex/agents/<id>.md` (the SAGE-canonical asset path), which the Codex AI
 references as role definitions via the `AGENTS.md` router rather than native
-invocation. Codex users also follow `docs/agent/bootstrap-authoring.md` (see `CODEX.md`).
+invocation.
+
+Codex users also follow `docs/agent/bootstrap-authoring.md` (see `CODEX.md`).
 Project-local skill files can travel with a committed repository, but they do not install
 the `sage`/`sage-hook` CLI runtime; teammates install that separately. See
 `docs/agent/sage-onboarding.md` generated for the selected scope.
@@ -78,11 +93,15 @@ A project may install both discovery surfaces sequentially. This is a manual
 double-host model: `runtime.installed_hosts` records desired surfaces and exactly
 one `runtime.active_host` owns the current cycle execution. SAGE does not run hosts
 concurrently or switch hosts/phases automatically. A handoff resumes from completed,
-exact-Cycle-Stem phase documents after the user changes the active host. Set
+exact-Cycle-Stem phase documents after the user changes the active host.
+
+Set
 `active_host: auto` to have the running host read from the environment instead of pinned
 in the shared profile. Phase 05 cross-review always excludes the host that is actually
 executing, so a stale pin cannot make a host review its own work — it is reported, not
-enforced. Host-specific component models live in `components[].runtime_models`;
+enforced.
+
+Host-specific component models live in `components[].runtime_models`;
 `cross_model.reviewer` names both the peer `host` and the `model` chosen for it, because a
 model id belongs to one runtime — if the resolved peer differs, the model is skipped and the
 peer CLI default is used. Use `sage models` and `sage doctor`
@@ -152,6 +171,7 @@ agent MUST start a new, independent `00-base_plan` — even if the change is
 technically adjacent to a recently completed cycle. "Technically adjacent" (same
 file / service / module) is never a reason to reuse or extend a prior cycle. A new
 cycle requires a new 00 base plan, new phase documents, and independent analysis.
+
 Every phase document in that cycle MUST declare exactly one `Cycle-Stem` outside
 fenced code blocks and equal to its markdown basename. All phase, review, and acceptance evidence lookups bind to
 that exact stem; branch-number scans and recent-file/mtime fallback are not cycle
@@ -160,7 +180,9 @@ identity. Missing, conflicting, or ambiguous bindings block governed work.
 For edits outside phase documents there is no path to bind to, so the stem is
 inferred from the git branch's last segment. On a long-lived branch shared by many
 cycles that inference never matches, and governed edits are blocked as "phase
-documents missing" while the documents exist. Declare the cycle explicitly with
+documents missing" while the documents exist.
+
+Declare the cycle explicitly with
 `sage cycle set <phase-document-basename>` (`sage cycle show` / `sage cycle clear`
 to inspect and release it); the gate then enforces every requirement against that
 stem, and the first use in a session is recorded in `.sage/override.jsonl`. The
@@ -186,7 +208,9 @@ plan-doc + risk checks only; the phase machinery is inert.
   The hand-shipped CORE bootstrap renders (the `sage-*` skills and the six CORE roster
   agent renders) are also write-guarded: don't edit them directly — customize per-project
   only when eligible via an overlay at `sage/asset_overrides/{agents,skills}/<id>.md`
-  (`/sage-asset-override`). Framework documents and oracle-unbacked gate-bearing assets (qa, sage-profile-modify) are not overlay-eligible.
+  (`/sage-asset-override`).
+
+  Framework documents and oracle-unbacked gate-bearing assets (qa, sage-profile-modify) are not overlay-eligible.
   See the bootstrap section above.
 - Report outcomes faithfully: if tests fail, say so with the output.
 

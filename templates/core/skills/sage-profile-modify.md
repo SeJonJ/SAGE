@@ -33,7 +33,9 @@ and re-validate. Generation does not author the YAML. The profile-editing counte
    vault interview set).
 2. Identify the target section (project/components including `runtime_models`/
    verification/risk/pdca.base_plan/pdca.review_loop/pdca.fast_cycle/options/knowledge_capture/file_type_map/compliance/
-   `governance_docs`/`cross_model.reviewer`). For model edits, run `sage models --host <host>`
+   `governance_docs`/`cross_model.reviewer`).
+
+   For model edits, run `sage models --host <host>`
    and preserve its verification label; `cross_model.reviewer.host` scopes which peer the model
    was chosen for (the reviewer itself is resolved at run time) and must be an installed host
    other than a pinned `runtime.active_host`.
@@ -50,7 +52,9 @@ and re-validate. Generation does not author the YAML. The profile-editing counte
    in this project root: `sage generate --kind hook --write --target <claude|codex|both>`
    using the already installed host target (both for cross-model projects). This compiles
    runtime JSON; never edit JSON directly. Then, if `governance_docs` or `risk.domains`
-   changed, run `sage sync-overlays` there to refresh routing. Run
+   changed, run `sage sync-overlays` there to refresh routing.
+
+   Run
    `sage validate --schema --kind all` and `sage doctor`; never bypass a FAIL.
    The next session boundary must validate the repaired state before guarded work resumes.
    A rejected in-session Bash call cannot perform this external recovery.

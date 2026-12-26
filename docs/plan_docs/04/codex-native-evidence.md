@@ -39,9 +39,9 @@ native process는 `PYTHONPATH=<고정 subject>`와 `SAGE_HOOK_BIN=<scratch hook_
 
 ## 원자료와 재현 도구
 
-- [R1 assessment](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105a/assessment.json), [R2 assessment](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105b/assessment.json)
-- [R2 harness](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105b/run_native.py), [분석기](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105b/analyze.py)
-- [R2 source inventory](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105b/subject-hashes.json), [설치 로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105b/install.stdout), [생성 로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105b/generate.stdout), [종료 경계](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105b/final-boundary-checks.json)
+- R1 assessment (로컬 검증 자료 `overlay-context-phase04-codex-20261105a/assessment.json`), R2 assessment (로컬 검증 자료 `overlay-context-phase04-codex-20261105b/assessment.json`)
+- R2 harness (로컬 검증 자료 `overlay-context-phase04-codex-20261105b/run_native.py`), 분석기 (로컬 검증 자료 `overlay-context-phase04-codex-20261105b/analyze.py`)
+- R2 source inventory (로컬 검증 자료 `overlay-context-phase04-codex-20261105b/subject-hashes.json`), 설치 로그 (로컬 검증 자료 `overlay-context-phase04-codex-20261105b/install.stdout`), 생성 로그 (로컬 검증 자료 `overlay-context-phase04-codex-20261105b/generate.stdout`), 종료 경계 (로컬 검증 자료 `overlay-context-phase04-codex-20261105b/final-boundary-checks.json`)
 
 각 case 디렉터리에는 `result.json`, `catalog.json`, `catalog-rendered.txt`, `hook-<time_ns>.json`, `hooks-list.json`, `app-events.json` 또는 CLI stdout/stderr, 격리 `home/sessions`가 있다. mock case의 `requests.json`은 로컬 endpoint가 받은 **전체 request body**이며 headers/인증 정보는 저장하지 않았다. fixture는 새로 만든 진단 문자열이며 사용자 개인 본문을 복사하지 않았다.
 
@@ -152,14 +152,14 @@ parent가 호스트별 예산 검사를 보완한 현재 source를 별도 scratc
 - R3 scratch: `/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105c`.
 - 고정 subject inventory digest: `98cb6ba203387c43719c337656d0824b41a47f7db661c6bd7eb259b2f4e9b95f`.
 - R2 설치 consumer를 R3 scratch로 복사한 뒤 **현재 source snapshot의 정상 installer `--force`**, 정상 `generate --kind hook --write --target codex`를 실행했다. 각각 exit0. package/runtime 조각 수동 혼합은 하지 않았다.
-- [R3 원자료 집계](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105c/assessment.json), [고정 source inventory](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105c/subject-hashes.json), [설치 로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105c/install.stdout), [생성 로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105c/generate.stdout), [종료 경계](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105c/final-boundary-checks.json).
+- R3 원자료 집계 (로컬 검증 자료 `overlay-context-phase04-codex-20261105c/assessment.json`), 고정 source inventory (로컬 검증 자료 `overlay-context-phase04-codex-20261105c/subject-hashes.json`), 설치 로그 (로컬 검증 자료 `overlay-context-phase04-codex-20261105c/install.stdout`), 생성 로그 (로컬 검증 자료 `overlay-context-phase04-codex-20261105c/generate.stdout`), 종료 경계 (로컬 검증 자료 `overlay-context-phase04-codex-20261105c/final-boundary-checks.json`).
 
 | R3 native case | 관측 결과 |
 |---|---|
 | `mock-large-structured-compact` | Codex0.166.0, 제품 collector의 14-source catalog 정확히49,152 UTF8 bytes. std/Fast 각각 native structured Skill 선택 → 실제 `thread/compact/start` → 다음 UPS. 총6개 로컬 endpoint 요청의 각 catalog가 전체 dict exact-match. 최초1사본, compact 이후2사본. stdout은 비어 있거나 단일 host JSON. startup 본문0. 모든 turn 정상 응답, tool 실행0 |
 | `mock-error-repair` | 실제 unknown inventory fixture에서 UPS native `decision:block`/rc2, 차단 전에 model endpoint 요청0. 외부 파일 삭제 수리 뒤 같은 thread 다음 turn에서 UPS0/완전 catalog/endpoint 요청1. stale latch 없음 |
 
-`mock-error-repair` 최초 shell 명령에 Python executable을 두 번 넣은 harness 실행 실수가 있었다. 제품 hook 시작 전 SyntaxError/exit1이었으며 [invocation-note.json](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-codex-20261105c/invocation-note.json)에 보존했다. 명령을 바로잡은 재실행 결과가 위 표와 case 원자료다. 이 실패를 제품 실패나 통과 표본으로 세지 않았다.
+`mock-error-repair` 최초 shell 명령에 Python executable을 두 번 넣은 harness 실행 실수가 있었다. 제품 hook 시작 전 SyntaxError/exit1이었으며 invocation-note.json (로컬 검증 자료 `overlay-context-phase04-codex-20261105c/invocation-note.json`)에 보존했다. 명령을 바로잡은 재실행 결과가 위 표와 case 원자료다. 이 실패를 제품 실패나 통과 표본으로 세지 않았다.
 
 R3 종료 시 고정 subject drift0, 고정 이후 현재 worktree source drift0, auth symlink0을 확인했다. R2/R3 **7종 설치 CORE byte hash가 모두 동일**했다. R3 large catalog의 `sources` 원문/hash/path와 `targets`는 R2 large catalog와 전체 동일했다. checkout root가 다르므로 root/generation은 다르다.
 

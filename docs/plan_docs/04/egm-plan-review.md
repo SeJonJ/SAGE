@@ -48,7 +48,9 @@ Claude 대표 실행의 사후 검사 도구는 새 Python bytecode1개를 금�
 
 ## 플랫폼 검증과 초기 실패
 
-실제 Windows11 Python3.12.10: 신규 plan27 중26통과/skip1, 기존 peer40 중19통과/skip21, Phase05 46전부통과다. skip22는 POSIX executable/shebang/process-group fixture이며 symlink 권한 문제가 아니다. 별도 Windows 실제 프로세스 시험에서260,000byte UTF-8 stdin, exit7과 출력 보존, timeout/부분 Unicode 출력/자식 종료를 확인했다. 양 호스트 표준/Fast의 실제 fake native .exe launcher, 한국어·공백 경로, 결과 JSON 저장과 설치·generate/validate를 확인했다. Windows 전체 회귀나 실제 유료 모델 실행을 주장하지 않는다.
+실제 Windows11 Python3.12.10: 신규 plan27 중26통과/skip1, 기존 peer40 중19통과/skip21, Phase05 46전부통과다. skip22는 POSIX executable/shebang/process-group fixture이며 symlink 권한 문제가 아니다. 별도 Windows 실제 프로세스 시험에서260,000byte UTF-8 stdin, exit7과 출력 보존, timeout/부분 Unicode 출력/자식 종료를 확인했다.
+
+양 호스트 표준/Fast의 실제 fake native .exe launcher, 한국어·공백 경로, 결과 JSON 저장과 설치·generate/validate를 확인했다. Windows 전체 회귀나 실제 유료 모델 실행을 주장하지 않는다.
 
 실제 Linux Python3.12.16: 전체117 suites/4,213건 중4,197통과·skip16·실패0/error0/exit0이다. macOS skip15에 case-sensitive 파일시스템의 inode case-alias 검사1건이 추가됐다. 각 skip을 통과 수에 더하지 않는다. 별도 wheel CLI14명령·11확인, platform10확인 및 프로세스3사례도 통과했다.
 
@@ -68,4 +70,6 @@ Windows 전송 wrapper의 payload SHA가 이후 재생성된 로컬 Linux zip을
 
 ## 2026-11-20 문서 마감 검증
 
-Phase06과 README/관련 한영 안내서를 정리한 최종 트리에서 전체117 suites/4,213건(통과4,198·skip15·실패0)을 다시 확인했다. 새 wheel의 양 호스트 표준/Fast 소비4셀이 통과했다. 검토 후보 대비 sage/ archive352개와 전체 archive 파일명은 동일하며 변경된 entry는 dist-info의 METADATA/RECORD뿐이다. 새 wheel SHA256은 `1bab39dadb975ffb07a9cc24540a0415fda4b653105d67991e331857f35c3c66`다. 기존 실제 모델·Windows 근거를 새 metadata의 직접 실행으로 바꾸지 않고 runtime/설치 자산 동등성과 새 소비 검증을 구분한다.
+Phase06과 README/관련 한영 안내서를 정리한 최종 트리에서 전체117 suites/4,213건(통과4,198·skip15·실패0)을 다시 확인했다. 새 wheel의 양 호스트 표준/Fast 소비4셀이 통과했다. 검토 후보 대비 sage/ archive352개와 전체 archive 파일명은 동일하며 변경된 entry는 dist-info의 METADATA/RECORD뿐이다.
+
+새 wheel SHA256은 `1bab39dadb975ffb07a9cc24540a0415fda4b653105d67991e331857f35c3c66`다. 기존 실제 모델·Windows 근거를 새 metadata의 직접 실행으로 바꾸지 않고 runtime/설치 자산 동등성과 새 소비 검증을 구분한다.

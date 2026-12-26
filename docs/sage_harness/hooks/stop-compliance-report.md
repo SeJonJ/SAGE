@@ -10,7 +10,9 @@ At session end (Stop), aggregate session-{today}.jsonl into a compliance report
 (compliance-{today}.md): activity summary, gate compliance (backend plus plan, L3 patterns,
 convention guidance), the list of modified files, and policy_results. The report is always
 written; separately, when the retro gate is set to enforce and catches an unfinished cycle, both
-hosts block termination once. Claude uses exit 2; Codex uses stdout
+hosts block termination once.
+
+Claude uses exit 2; Codex uses stdout
 `{"decision":"block","reason":"..."}` with exit 0. Codex then re-runs the same turn and sends
 `stop_hook_active=true` on the next Stop input, and that retry is relaxed to a WARN and passes.
 With enforce unset (off by default) everything passes as before.
@@ -43,12 +45,16 @@ injected only through the policy_results extension slot:
 - policies/retro_gate.py — **shared across both hosts**, the Loop C gate. Governed by
   `pdca.retro.report_gate_enforce` (off | advisory | enforce), it confirms after the fact at
   session end whether `sage retro --check` ran. Under enforce it blocks the actual termination
-  through each host's block wire. It appends success (retro_check_ok), incompletion
+  through each host's block wire.
+
+  It appends success (retro_check_ok), incompletion
   (retro_check_missing) and note-skipped (retro_check_skipped, --no-vault) to the audit trail in
   retro_audit.jsonl. **Because it is enforcement, it is tracked by hook_runtime_hash** — unlike
   the two advisory policies above, its absence would leave the gate silently inert.
   Phase 06 detection is log-based ∪ the session baseline snapshot, which is writer-independent so
-  that a 06 written by Bash is still caught. The baseline is recorded at SessionStart, with the
+  that a 06 written by Bash is still caught.
+
+  The baseline is recorded at SessionStart, with the
   first UserPromptSubmit as backup. If neither fires, or the baseline is corrupt so that
   writer-independent detection is impossible (including a missing session_id), **enforce is a
   fail-closed BLOCK** while advisory and the retry (stop_hook_active) are a WARN — a possibly
@@ -58,10 +64,14 @@ injected only through the policy_results extension slot:
   `pdca.writeback.depth_review_gate` (off | advisory | enforce), it confirms after the fact at
   session end whether an L2/L3 write-back deep note went through the host depth self-review. It
   checks whether this session's L2/L3 Phase 06 (a missing Risk Level is treated conservatively as
-  L2) declared `Depth-Self-Review: performed` in its header meta block. It looks for evidence
+  L2) declared `Depth-Self-Review: performed` in its header meta block.
+
+  It looks for evidence
   that the self-review ran, not for quality — depth is the skill's and the host's judgement, and
   claiming otherwise would be false assurance. Undeclared means BLOCK on the first Stop under
-  enforce, and WARN under advisory or on a retry. It shares the retro gate's Phase 06 detection
+  enforce, and WARN under advisory or on a retry.
+
+  It shares the retro gate's Phase 06 detection
   (log-based ∪ SessionStart snapshot) and its one-block limit; when both would block, the two
   messages are combined into a single block. **Because it is enforcement, it is tracked by
   hook_runtime_hash.** When update_after_dev (write-back) is off there is no note to enforce, so

@@ -102,7 +102,7 @@ Codex startup 결과를 compact/resume/fork 경계의 중단 검증으로 대신
 - 원래 설계 적대적 리뷰 3회와 구분하는 **실측 결과 기반 추가 검토 1회**다.
 - session: `9c03d858-7e4c-4895-b0ab-c269adc54a93`
 - 응답: success / is_error=false / num_turns=1, 실제 모델 `claude-opus-5-5`.
-- [검토 원문](/Users/sejon/project/sage_project_worktree/overlay-design-preflight-k73xh3f3/feasibility-challenge-review.txt)
+- 검토 원문 (로컬 검증 자료 `overlay-design-preflight-k73xh3f3/feasibility-challenge-review.txt`)
 
 현재 선택 대상 훅 안을 확정할 수 없다는 핵심 지적은 채택했다. 단, 이 검토에도 확인 범위를 넘는 제안이 있어 그대로 설계로 승계하지 않는다.
 
@@ -142,11 +142,11 @@ Codex startup 결과를 compact/resume/fork 경계의 중단 검증으로 대신
 
 ## 8. 원자료
 
-- [probe 요약 JSON](/Users/sejon/project/sage_project_worktree/overlay-design-preflight-k73xh3f3/probe-summary.json)
-- [점검 스크립트](/Users/sejon/project/sage_project_worktree/overlay-design-preflight-k73xh3f3/probe.py)
-- [Codex 선택 UI 훅 입력](/Users/sejon/project/sage_project_worktree/overlay-design-preflight-k73xh3f3/codex-ui-structured/hooks.jsonl)
-- [Codex 선택 UI app-server 이벤트](/Users/sejon/project/sage_project_worktree/overlay-design-preflight-k73xh3f3/codex-ui-structured/app-events.json)
-- [Fast 선택 출처 점검 결과](/Users/sejon/project/sage_project_worktree/overlay-design-preflight-k73xh3f3/fast-provenance-result.json)
-- [원자료 SHA-256 목록](/Users/sejon/project/sage_project_worktree/overlay-design-preflight-k73xh3f3/sha256-manifest.json)
+- probe 요약 JSON (로컬 검증 자료 `overlay-design-preflight-k73xh3f3/probe-summary.json`)
+- 점검 스크립트 (로컬 검증 자료 `overlay-design-preflight-k73xh3f3/probe.py`)
+- Codex 선택 UI 훅 입력 (로컬 검증 자료 `overlay-design-preflight-k73xh3f3/codex-ui-structured/hooks.jsonl`)
+- Codex 선택 UI app-server 이벤트 (로컬 검증 자료 `overlay-design-preflight-k73xh3f3/codex-ui-structured/app-events.json`)
+- Fast 선택 출처 점검 결과 (로컬 검증 자료 `overlay-design-preflight-k73xh3f3/fast-provenance-result.json`)
+- 원자료 SHA-256 목록 (로컬 검증 자료 `overlay-design-preflight-k73xh3f3/sha256-manifest.json`)
 
 공식 참고 문서는 [Codex hooks](https://learn.chatgpt.com/docs/hooks), [Codex skills](https://learn.chatgpt.com/docs/build-skills), [Claude hooks](https://code.claude.com/docs/en/hooks), [Claude skill 수명주기](https://code.claude.com/docs/en/skills#skill-content-lifecycle)다. 문서상의 기능 설명과 위 로컬 버전의 관측 결과를 분리한다.

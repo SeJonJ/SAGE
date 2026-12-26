@@ -1,4 +1,4 @@
-<!-- sage-doc-source: cross-review.md sha256:8f07edb0b530a087366a5b91553889914e247ef89ac11c5a2c417b572ca220b2 -->
+<!-- sage-doc-source: cross-review.md sha256:ac1b07992b048bfa99a7477a6989fa7a486d4699bdeadba840a557925af8ddc5 -->
 # Phase 05 Review: Single Review and Cross Review
 
 [한국어](cross-review.md) | [Documentation index](README.en.md)
@@ -26,6 +26,23 @@ Cross review is also called "dual review" because in the review loop (Loop A) **
 reviewers and the opposite-runtime peer look for defects in the same round**. Single review has only
 the host side.
 
+## Pinning the Claude model for cross review
+
+To use Opus 5.6 when Codex implements and Claude reviews, set `cross_model.reviewer` in the
+project's shared `sage/project-profile.yaml`.
+
+```yaml
+cross_model:
+  reviewer:
+    host: claude
+    model: claude-opus-5-6
+```
+
+SAGE passes this model ID when Claude is the opposite-runtime reviewer. When Claude implements
+and Codex reviews, Codex follows its own model selection rules. For a direct headless review,
+use `claude -p --model claude-opus-5-6`. When model version matters, record both the requested
+model ID and the model confirmed by the response metadata.
+
 ## One round
 
 ```mermaid
@@ -50,11 +67,20 @@ flowchart LR
   refuters alone. The refutation evidence goes into the next round's packet for the peer to re-judge;
   in the last round a human approves the drop.
 - **Termination** — `sage review-loop next` recommends continue or stop deterministically from the
-  recorded rounds and the settings (iteration cap, token budget, convergence). When the cycle's
-  rounds reach `max_cycle_rounds` it asks the user (`ASK`), and no further round opens until then.
-- **Blocking convergence (opt-in)** — newly opened `converge_on: blocking` runs do not pause just because Critical P2 is found. After a complete round with P0/P1 and other automatic-rework blockers cleared, run **one complete confirmation round**, then present the final unresolved Critical P2 list together. Critical P2 is never automatically fixed; the final `ASK CRITICAL_P2` requests an individual fix/accept decision.
-  Carry active findings with their origins and evidence, retaining evidenced refutations and reclassifications to ordinary P2. A new P0/P1 returns to rework. Budgets, caps, Fast minimums and approval conditions remain mandatory; unexplored areas or pending refutation cannot complete confirmation. Once Critical findings are resolved or explicitly accepted, non-blocking residuals still use `CONVERGED_RESIDUAL` and `REDUCED_BY_POLICY`.
-  Existing runs keep their original policy; `all` and a P2-wide `severity_block` keep their meanings. Make only local fixes to non-blocking findings, and record untouched pre-existing defects in the ledger.
+  recorded rounds and settings. A run that converges at the cycle cap can close with approval.
+  At `max_cycle_rounds`, an unconverged run returns `ASK CYCLE_CAP` when no higher-priority outcome applies.
+- **Blocking convergence (opt-in).** For new `converge_on: blocking` runs whose `severity_block` excludes P2, handle Critical P2 in this order.
+
+  1. Clear P0/P1 and other automatic rework blockers first. Carry Critical P2 forward for final user decisions. Never fix it automatically.
+  2. If a complete round clears those blockers and active Critical P2 findings remain, run one complete confirmation round. Return to rework for any new automatic rework blocker. Cover all configured lenses and settle unexplored areas and pending refutations.
+  3. Meet the Fast round minimum where applicable. Present the unresolved list together at final `ASK CRITICAL_P2`. Record an individual `fix` or `accept` decision for each item.
+
+  Carry active findings with their origins and evidence, and preserve the evidence for refutations and reclassifications to ordinary P2.
+  The same budgets, caps, Fast minimums, and approval conditions apply. After Critical findings are resolved or accepted,
+  record non-blocking residuals with `CONVERGED_RESIDUAL` and `REDUCED_BY_POLICY`.
+
+  Existing runs follow the policy they opened with. `all` and a P2-wide `severity_block` keep their original meanings.
+  Limit non-blocking fixes to local changes. Record untouched existing defects in the ledger.
 - **Round record** — each round leaves a sidecar (`round --findings-file`) with the verbatim
   findings, sources, refutation reasons and dispositions, and the packet's "Decisions and
   residuals" section is generated from the ledger by `sage review-loop ledger render`, never retyped.
@@ -91,7 +117,9 @@ point in opposite directions, so the goal is **the same limit**, not the same fl
 The control flags are applied from the verified minimum versions (claude 2.1.275, codex 0.155.1). When
 a CLI is confirmed to be older, the reviewer runs without controls and reports
 `REVIEWER_CONTROLS: none`. When the review ends by time limit, failure, or interruption, processes the
-reviewer started are terminated with it. When the reviewer exits normally while a command it started in
+reviewer started are terminated with it.
+
+When the reviewer exits normally while a command it started in
 the background is still running, macOS and Linux clean it up from the descendant list gathered during the
 run; Windows has no such list, so the command can remain.
 
@@ -235,7 +263,9 @@ Include each command, exit code, short observed output, executed/skipped scope, 
 
 ## Separate preimplementation aid (1.3.9)
 
-sage plan-review optionally reviews explicit plans and sources in a fresh process of the same host before implementation. It defaults OFF and uses neither cross_model policy nor Phase05 reviewer overlays. It does not retry uncontrolled when required controls are unavailable. COMPLETE is process completion, not human plan approval or a Phase05 result. See [CLI usage](cli-reference.en.md#preimplementation-plan-context-review) and [development evidence](plan_docs/06/egm-plan-review.md). This section does not change existing Phase05 behavior in published1.3.8.
+sage plan-review optionally reviews explicit plans and sources in a fresh process of the same host before implementation. It defaults OFF and uses neither cross_model policy nor Phase05 reviewer overlays. It does not retry uncontrolled when required controls are unavailable. COMPLETE is process completion, not human plan approval or a Phase05 result.
+
+See [CLI usage](cli-reference.en.md#preimplementation-plan-context-review) and [development evidence](plan_docs/06/egm-plan-review.md).
 
 ## Stopping reviews and recovering existing runs
 
@@ -247,6 +277,12 @@ sage review-loop abort --run-id <id> --reason 'the user supplied reason' --confi
 
 `BLOCKED/USER_STOPPED` is not approval. It permits a zero-round, CONTINUE, ASK or pending STOP run, but refuses a damaged audit or an already closed run. It preserves rounds, tokens, unresolved Critical origins and cycle usage. The confirmer is a local self-assertion, not authenticated identity. Agents must not invent user intent or a confirmer.
 
-Effective policy2 uses run-open configuration for both next and close. Valid incomplete lens/unexplored evidence at the iteration ceiling can close `BLOCKED/BUDGET_ITER`; missing evidence does not grant approval or extend a ceiling. A Fast review open requires explicit `--lenses` matching the active Fast run. Both Fast abort and normal close refuse live same-cycle reviews: stop each review explicitly first, then retry the Fast command. There is no automatic two-file terminal transaction.
+[Critical P2 policy 2](profile-reference.en.md#when-critical-p2-needs-a-decision) uses the configuration captured at run open for both `next` and `close`. At the iteration limit, a run with valid evidence of incomplete lens coverage or unexplored areas can close as `BLOCKED/BUDGET_ITER`. Approval and cap extensions still require their own conditions.
+
+For a Fast run:
+
+1. Open the review with explicit `--lenses` matching the active Fast run.
+2. If the user stops Fast and same-cycle reviews are open, explicitly stop each review first. For normal completion, close each review through its own outcome before closing Fast.
+3. Run the Fast abort or close command after the reviews have ended. Fast refuses the operation while any of those reviews remain open.
 
 Upgrade the package and project assets together: inspect `sage upgrade --check`, then use `sage upgrade --apply`. Both the CLI and public abort writer refuse old or partially installed active runtimes. USER_STOPPED histories are incompatible with older readers. Finish the affected stem with the new assets or restore those assets after rollback; never delete historical audit lines to satisfy an old reader.

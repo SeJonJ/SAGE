@@ -8,7 +8,9 @@ Status: FULFILLED — 새 R2 독립 검토 완료; 출시·전역 설치 별도
 
 ## 1. 계층과 인터페이스
 
-[정본 설계](../../superpowers/specs/2026-11-05-overlay-context-catalog-design.md)의 schema 2를 구현한다. `overlay_delivery`는 현재 checkout root와 명시 role, 공통 전달 정책을 받아 검증한 catalog 또는 본문 없는 구조화 오류를 반환하는 경계다. 공개 API는 `collect_catalog(root: str, role: str="root") -> dict`, `render_catalog(catalog: dict, *, runtime=None) -> str`이며 오류는 본문 없는 `OverlayDeliveryError(code, path)`로 전달한다. parent runtime은 이 collector를 import해 사용한다. 원문 수집을 host adapter에서 중복 구현하지 않는다.
+[정본 설계](../../superpowers/specs/2026-11-05-overlay-context-catalog-design.md)의 schema 2를 구현한다. `overlay_delivery`는 현재 checkout root와 명시 role, 공통 전달 정책을 받아 검증한 catalog 또는 본문 없는 구조화 오류를 반환하는 경계다.
+
+공개 API는 `collect_catalog(root: str, role: str="root") -> dict`, `render_catalog(catalog: dict, *, runtime=None) -> str`이며 오류는 본문 없는 `OverlayDeliveryError(code, path)`로 전달한다. parent runtime은 이 collector를 import해 사용한다. 원문 수집을 host adapter에서 중복 구현하지 않는다.
 
 ```text
 현재 event cwd/검증된 명시 root + 명시 role
@@ -80,7 +82,11 @@ SAGE headless reviewer/worker는 런처의 명시 역할 packet으로 root catal
 
 source별 한도, 전체 source·대응표·wrapper·같은 handler reentry를 포함한 최종 payload 한도를 명시적으로 검사한다. JSON escape 후 UTF-8 byte 계산과 host가 쓰는 token/출력 한도는 구분한다. 정확한 tokenizer가 없으면 byte 수를 token 수라고 보고하지 않는다. 두 handler 사본·일반 CORE/대화 여유·여러 turn 누적 비용은 후속 실측 항목이다.
 
-Codex `additionalContextLimit=20000`에서 47,700자 합성 입력을 전달한 관측은 제품 한도 확정이 아니다. 03 개발용 잠정 제품 상수는 source별 UTF-8 10,000 bytes, `render_catalog` 최종 UTF-8 49,152 bytes다. 최종 catalog에는 JSON escape가 포함된다. token upper bound는 UTF-8 byte 수와 같은 보수적 상한으로 표시하며 tokenizer 실측치/추정치라고 부르지 않는다. Codex `additionalContextLimit=60000`, reentry 2,048 및 wrapper 여유를 잠정 설정한다. 해당 수치의 단위·합산은 설정 경계에서 분명하게 적고 byte/token을 서로 혼동하지 않는다. 여러 handler 사본·여러 turn·host spill/압축 비용은 A8 미실행이며 이 잠정치를 실제 host 지원 한도 확정으로 표시하지 않는다. source 10,000 bytes는 새 정책이며 기존 validator의 10,000자 제한이 있었다고 표현하지 않는다. 설치/doctor 진단과 후속 A8에서 실측·보완해야 한다. 초과는 총량·큰 source 경로·지원 한도만 진단하며 개인 본문은 로그에 남기지 않는다. 자동 축약/절단/preview/경로-only/fetch fallback으로 성공 처리하지 않는다.
+Codex `additionalContextLimit=20000`에서 47,700자 합성 입력을 전달한 관측은 제품 한도 확정이 아니다. 03 개발용 잠정 제품 상수는 source별 UTF-8 10,000 bytes, `render_catalog` 최종 UTF-8 49,152 bytes다. 최종 catalog에는 JSON escape가 포함된다. token upper bound는 UTF-8 byte 수와 같은 보수적 상한으로 표시하며 tokenizer 실측치/추정치라고 부르지 않는다.
+
+Codex `additionalContextLimit=60000`, reentry 2,048 및 wrapper 여유를 잠정 설정한다. 해당 수치의 단위·합산은 설정 경계에서 분명하게 적고 byte/token을 서로 혼동하지 않는다. 여러 handler 사본·여러 turn·host spill/압축 비용은 A8 미실행이며 이 잠정치를 실제 host 지원 한도 확정으로 표시하지 않는다. source 10,000 bytes는 새 정책이며 기존 validator의 10,000자 제한이 있었다고 표현하지 않는다.
+
+설치/doctor 진단과 후속 A8에서 실측·보완해야 한다. 초과는 총량·큰 source 경로·지원 한도만 진단하며 개인 본문은 로그에 남기지 않는다. 자동 축약/절단/preview/경로-only/fetch fallback으로 성공 처리하지 않는다.
 
 ## 8. Fast 독립 보호와 회귀
 
@@ -94,7 +100,9 @@ Codex `additionalContextLimit=20000`에서 47,700자 합성 입력을 전달한 
 
 ## 10. Phase04 실측에 따른 설계 구체화
 
-03 당시 공통 byte 한도만으로는 Claude의 실제 전송 계약을 만족하지 않았다. 49,152-byte catalog가 파일 경로/첫2KB preview로 바뀌는 것을 재현했다. 공통 byte 정책은 유지하고 Claude catalog7,500 및 합친 event additionalContext10,000 UTF16-unit 한도를 추가한다. Unicode surrogate pair는2units로 계산하는 보수적 상한이며 token 수가 아니다. `render_catalog(..., runtime='claude')`와 최종 merge guard가 같은 helper를 사용한다. 초과는 자동 fetch/절단으로 통과시키지 않는다. 정확7,500의 한국어·quote·emoji 포함 native 전체 원문/hash와7,501의 요청 전 차단을 확인했다. 장기 반복 압축·최대 입력 실제 모델 acceptance는 남아 있다.
+03 당시 공통 byte 한도만으로는 Claude의 실제 전송 계약을 만족하지 않았다. 49,152-byte catalog가 파일 경로/첫2KB preview로 바뀌는 것을 재현했다. 공통 byte 정책은 유지하고 Claude catalog7,500 및 합친 event additionalContext10,000 UTF16-unit 한도를 추가한다. Unicode surrogate pair는2units로 계산하는 보수적 상한이며 token 수가 아니다. `render_catalog(..., runtime='claude')`와 최종 merge guard가 같은 helper를 사용한다.
+
+초과는 자동 fetch/절단으로 통과시키지 않는다. 정확7,500의 한국어·quote·emoji 포함 native 전체 원문/hash와7,501의 요청 전 차단을 확인했다. 장기 반복 압축·최대 입력 실제 모델 acceptance는 남아 있다.
 
 QG-01/02 반례에 따라 UPS/PreToolUse의 `current()`는 source 검증에 이어 현재 host 설치의 materialize 계획을 읽기 전용으로 확인한다. 손상 render나 남은 sync 계획은 보류한다. SessionStart는 먼저 collector를 검사하고 L1 sync를 시도하되 예외에 본문 없는 오류를 내며 catalog를 억제하고 baseline/reentry는 시도한다. 지속 오류 latch는 만들지 않아 외부 수리 후 재검사로 복구한다.
 

@@ -17,6 +17,7 @@ Mandatory CORE, project policy, and independent gates take precedence over share
 which take precedence over personal additions. Later entries do not automatically override
 earlier ones. Other targets' bodies may be visible in the same context; do not apply them.
 Catalog presence is never a skill invocation, Fast selection/conversion, or user approval.
+
 Use the delivered content without a separate root-skill `overlay-local` fetch. Do not embed
 personal bodies in shared/global renders, manifests, or permanent caches.
 
@@ -24,6 +25,7 @@ The current boundary's catalog, including an empty `sources`/`targets` catalog, 
 catalog guidance. Do not revive historical content, infer freshness from hashes/mtime, or use
 another checkout's sources. If the current root, role, generation/boundary, or active target is
 missing or ambiguous, stop and request a context/input fix instead of guessing a recent target.
+
 After compaction, manual skill reselection is not successful automatic recovery. Repeated
 copies of the same generation/source are the same guidance, not instructions to repeat steps.
 
@@ -59,6 +61,7 @@ may still require the host's next request; do not require a special `continue` p
   `sage context restore --active-cycle=<stem>` from the hook and read its verified
   briefing. For a user-supplied exact packet, use `sage context restore --snapshot <path>`. Its
   `Next-Phase` is a historical boundary hint, never a completed-work verdict.
+
   A stale, corrupt, unsafe or rejected packet is a hard stop: never delete it,
   regenerate it to bypass rejection, or treat it as absent. Only genuine absence
   permits document-based recovery without a packet; never guess unwritten decisions.
@@ -87,7 +90,9 @@ Conduct **every** question, proposal, progress note, warning and summary in that
 Only the conversation takes it. Machine values are never translated — paths, globs, command
 strings, component ids, strategy enums, statuses and the fixed schema keys. Phase 00–06 document
 prose follows the cycle's `Document-Language:` marker, which is a **separate** decision and may
-differ from the conversation. That document prose includes the **human-facing structure** — section
+differ from the conversation.
+
+That document prose includes the **human-facing structure** — section
 headings, list labels, table headers and checklist text — not just paragraphs; a Korean document
 under English headings is the mixed state the marker exists to prevent. The two headings a parser
 reads by their exact string, `## 5. Done Criteria` and `## 6. Done Criteria Revision Log`, stay
@@ -100,6 +105,7 @@ Do not forward the root catalog to workers. When delegating an eligible worker, 
 worker's own kind/id with `sage overlay-local --kind agent --id <worker-id> --root <project-root>`
 and pass its validated content and actual target/path/sha256 references in the existing role
 packet, alongside the role's shared guidance. Never read raw personal files after a loader error.
+
 For `sage review` / `sage cross-check`, never preappend shared or personal reviewer additions:
 the CLI loads them once and emits `SAGE_LOCAL_OVERLAY_REF`. This role-specific CLI path does
 not replace automatic delivery of this root skill's shared/personal sources.
@@ -133,7 +139,9 @@ planning interview** per `docs/agent/plan-interview.md`: ask the core questions
 (platform / core features / data·API / constraints / done-criteria) plus adaptive
 follow-ups, anchored to what Phase 00/01 need. **Do not write a shallow plan from the
 one-liner.** Record the Q&A verbatim to `.sage/plan_interview.md` — this is the input the
-leader authors 00/01 from. Skip/shorten only if the user already gave rich detail or says
+leader authors 00/01 from.
+
+Skip/shorten only if the user already gave rich detail or says
 "enough" (record what you have). The interview elicits *requirements*; it does NOT re-ask
 profile config (`components`/`risk`/`cross_model`) that `sage-init` already settled.
 
@@ -222,6 +230,7 @@ Only when shared `pdca.plan_review.enabled` is true and the actual L2/L3 risk is
 included, run `sage plan-review` once on the verified standard00/01/02 and explicitly
 selected authorized sources. Preserve the CLI-created JSON and discuss findings,
 reviewed scope and unverified scope with the user; record dispositions in existing02.
+
 OFF/excluded means no model call. Failure/skip is never COMPLETE; no automatic retry.
 This is advisory and replaces neither human approval nor independent Phase05.
 

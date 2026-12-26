@@ -43,7 +43,9 @@ sage_harness/hooks/generated_artifact_write_guard_core.py
   would block any `cycle.json` anywhere in the project. This is the file the gate reads to answer
   "which cycle is this edit part of", so being able to write it with an editing tool would let
   someone point at a completed cycle and switch their own gate off. That was impossible while the
-  channel was an env var; the hole appeared when it moved to a file. The original path classifier still covers editing-tool paths, not arbitrary Bash effects.
+  channel was an env var; the hole appeared when it moved to a file.
+
+  The original path classifier still covers editing-tool paths, not arbitrary Bash effects.
   The broader matcher does not create a general shell write gate.
 
 ## Blocking CORE bootstrap renders, with eligibility-aware guidance (exit 2)
@@ -55,11 +57,15 @@ The project-local overlay path is only suggested for assets whose executable eli
 proven. That currently covers the non-gate workers `implementer-a` and `implementer-b` on both
 hosts, plus the reclassified gate-bearing assets `leader` and `reviewer` (agents) and
 `sage-cycle`, `sage-plan`, `sage-review`, `sage-team`, `sage-cycle-fast`,
-`sage-plan-fast`, and `sage-team-fast` (skills). These redirect to the
+`sage-plan-fast`, and `sage-team-fast` (skills).
+
+These redirect to the
 canonical lowercase overlay path (`core_overlay_hint`; a skill overlay id is the skill directory
 name). Eligibility is backed by asset-independent deterministic oracles that floor structural gates.
 The seven skills use context delivery; worker agents retain physical shared composition.
-This does not authenticate human consent or prove semantic compliance. The remaining `qa` and `convention-checker` (agents) and `sage-init`,
+This does not authenticate human consent or prove semantic compliance.
+
+The remaining `qa` and `convention-checker` (agents) and `sage-init`,
 `sage-asset`, `sage-asset-override` and `sage-profile-modify` (skills) have no independent
 oracle, so the guidance states that overlays are not currently supported for them
 (`is_blocked_core_render`). That keeps users from creating an overlay file which would be
@@ -69,7 +75,9 @@ A codex CORE skill installs to `$CODEX_HOME/skills` when the chosen scope is glo
 repository `.codex/skills/` when it is project-local. A project-local CORE name is identified as
 an install-owned CORE render rather than an ordinary generated skill, so direct edits are blocked
 and the guidance points at reinstalling with the same `--skill-scope project-local --force`, or
-at the supported overlay flow. A non-CORE `.codex/skills/` entry is blocked as before, as an
+at the supported overlay flow.
+
+A non-CORE `.codex/skills/` entry is blocked as before, as an
 ordinary project skill artifact with spec→generate guidance. Non-CORE renders redirect to
 `docs/sage_harness/<kind>s/<id>.md` as before. Eligible overlay authoring goes through the
 `/sage-asset-override` skill, which only offers currently eligible assets, and gate
@@ -80,14 +88,18 @@ relaxation hard-fails in materialization preflight and `sage validate --strict`.
 anchor target, so `sage install --force` overwrites it. A direct edit therefore disappears
 silently on upgrade, and it is also the tampering path for re-injecting overlay-read instructions
 into a render — `sage validate` detects that at L2 as an anchor mismatch. Framework overlays are
-blocked because they have no independent gate oracle. Project values belong to
+blocked because they have no independent gate oracle.
+
+Project values belong to
 `sage/project-profile.yaml`, and rules belong to the conventions, critical-domain and
 project-local documents.
 
 ## Project agent and skill renders: drafts placed by the CLI (exit 2)
 A project agent or skill render (`.claude|.codex/agents/<id>.md`, `.claude|.codex/skills/<id>/…`)
 is blocked like any other artifact, but its exit is different from a hook's. A hook's spec
-produces its artifacts, so "edit the spec and regenerate" works. An agent or skill goes the other
+produces its artifacts, so "edit the spec and regenerate" works.
+
+An agent or skill goes the other
 way: `sage generate` extracts the spec from the two renders and overwrites it, so editing the spec
 never creates a render, and with only "edit the spec" as guidance `/sage-asset` had no way out —
 the guard blocked the render, generate failed on the missing render and pointed back to
@@ -97,7 +109,9 @@ The block itself does not change. The guard reports `guard.interpretive_render` 
 kind and id, and points to drafts at `sage/asset_drafts/<kind>s/<id>/claude-render.md` and
 `codex-render.md` — outside every guarded pattern, so editing tools may write them — followed by
 `sage generate --kind <kind> --id <id> --from-drafts --write`, which places both renders through
-the CLI. The draft names must not be `claude.md`/`codex.md`: those are framework-document names
+the CLI.
+
+The draft names must not be `claude.md`/`codex.md`: those are framework-document names
 and are blocked anywhere. On a codex host the placement still runs inside the sandbox, which keeps
 the workspace `.codex/` read-only; that is a host permission, not an exemption this guard grants.
 

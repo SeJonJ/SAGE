@@ -74,7 +74,9 @@
   - [x] CI 첫 실행 GitHub green(전 잡 ✓). actions v6 핀. 커밋 4192473·07379f2.
   - ✅ **순수 PyPI wheel 단독배포 완료**(2026-06-18, 로드맵 1단계③): setup.py BundleResources(build_py)가 빌드 시
     엔진 트리를 `sage/_bundle/`로 번들, `_resources` 가 번들 감지(env>번들>repo). **소스 트리 불변**(dual-use scripts/sage_harness
-    이전 회피 — catastrophic blast radius 회피). 게이트 `scripts/ci/wheel_smoke.sh`(clean venv wheel-only → install→generate→validate PASS, CI 강제).
+    이전 회피 — catastrophic blast radius 회피).
+
+    게이트 `scripts/ci/wheel_smoke.sh`(clean venv wheel-only → install→generate→validate PASS, CI 강제).
     EH-2 회귀(profile.output_contract 스키마 미허용)를 이 게이트가 적발·수정.
 
 ## 하 — 안전·이식성 보강 ✅ 전부 완료

@@ -174,7 +174,9 @@ Out of scope:
 - **최종 방어 구조**: 렌더 대상 필드별 안전등급 분리 — 경로(doc/pointer/id)는 **엄격 문법**(마커·마크다운
   문자 표현 불가로 증명적 차단, 프로즈 스캔 미적용→오탐 제거), 라벨만 **프로즈 gate-relaxation 스캔**.
   전 검증을 **render 경계(expected_routing_block)에서 강제**(install/sync/L1/validate 공통 경유)하고
-  authoring(profile_validate)이 **동일 helper 공유**로 파리티 보장. base_of 는 두 관리구간 strip 후
+  authoring(profile_validate)이 **동일 helper 공유**로 파리티 보장.
+
+  base_of 는 두 관리구간 strip 후
   잔여 마커까지 거부(앵커 불변). 명시적 null·malformed shape·JSON-only 우회 fail-closed.
   - **잔여(수용)**: legacy manifest(core_renders 없음)+`--check`(no `--schema`) 경로의 semantic 미검증은
     SAGE 전반의 pre-existing 구조(FB25 한정 아님)이며 install(변형 경로)은 항상 fail-closed.

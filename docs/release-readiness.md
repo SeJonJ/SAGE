@@ -50,7 +50,9 @@ POSIX에서는 `python3 scripts/ci/publish_preflight.py`, Windows에서는
 
 ## 1.3.11 Critical P2 변경의 검증 범위
 
-신규 blocking run은 Critical P2 발견 시 중간 사용자 대기 대신 P0/P1 해결 뒤 확인1회·최종 일괄 판단으로 진행합니다. 자동 수정 금지·활성 지적 origin/근거 이월·최종 snapshot 결정 결속·legacy/상한을 유지합니다. 제품 회귀와 Windows 선별 검증, Windows Claude P1 흐름·Codex Critical-only 핵심 실모델 관찰은 [해당 완료 기록](plan_docs/06/critical-p2-final-review.md)에 연결합니다. 같은 제품 payload의 과거 검증과 새 릴리스 commit의 CI·패키지 공급 검증을 구분하며, 릴리스 준비를 이유로 완료된 실모델 시나리오나 전체 Windows 회귀를 반복하지 않습니다.
+신규 blocking run은 Critical P2 발견 시 중간 사용자 대기 대신 P0/P1 해결 뒤 확인1회·최종 일괄 판단으로 진행합니다. 자동 수정 금지·활성 지적 origin/근거 이월·최종 snapshot 결정 결속·legacy/상한을 유지합니다. 제품 회귀와 Windows 선별 검증, Windows Claude P1 흐름·Codex Critical-only 핵심 실모델 관찰은 [해당 완료 기록](plan_docs/06/critical-p2-final-review.md)에 연결합니다.
+
+같은 제품 payload의 과거 검증과 새 릴리스 commit의 CI·패키지 공급 검증을 구분하며, 릴리스 준비를 이유로 완료된 실모델 시나리오나 전체 Windows 회귀를 반복하지 않습니다.
 
 ## 플랫폼 계약
 
@@ -133,25 +135,37 @@ bitness·실제 removal 수·policy refusal 수·검증 대상 커밋이고, 이
 > **현재 상태 (1.3.4 기준).** 이 job 은 저장소에 등록된 러너가 없어 **실행된 적이 없다** — PR 마다
 > `skipped` 이고, 그 결과 전체 CI 가 초록으로 보인다. **그 초록은 "Windows 에서 통과"가 아니라
 > "Windows 는 돌리지 않음"이다.** 1.0.0 · 1.1.1 의 Windows 증거는 Windows 11 데스크톱에 SSH 로 접속해
-> 같은 스크립트를 직접 실행한 기록이다. 1.2.0 은 Phase 05 리뷰어 프로세스 경로(timeout 시 자식 종료 ·
+> 같은 스크립트를 직접 실행한 기록이다.
+>
+> 1.2.0 은 Phase 05 리뷰어 프로세스 경로(timeout 시 자식 종료 ·
 > 입력을 읽지 않는 리뷰어의 timeout · UTF-8 입출력 · 실제 claude/codex 통제 인자)를 같은 방식으로
 > 실행했다. 1.3.0 은 리뷰 라운드 사이드카 저장·경로 봉쇄(symlink 포함)·압축 재진입 문맥과 차단 기준 수렴의
-> 새 묶음을 3.10 · 3.11 · 3.12 로 같은 방식으로 실행했다. 이때 함께 돌린 기존 묶음 일부(`test_vault` ·
+> 새 묶음을 3.10 · 3.11 · 3.12 로 같은 방식으로 실행했다.
+>
+> 이때 함께 돌린 기존 묶음 일부(`test_vault` ·
 > `test_generate` · `test_ci_authority` · `test_pre_implementation_gate` 등 23건)는 변경 전 커밋에서도 같은
 > 줄로 실패하는 기존 Windows 실패라 후속 과제로 남겼다. 1.3.1 은 Fast 합본 잔여 승인·렌즈 영수증과
 > `generate --from-drafts`(무덮어쓰기 게시·되돌림·잠금) 묶음을 포함한 14개 묶음을 3.10 · 3.11 · 3.12 로
 > 1.3.0 소스와 나란히 실행했고, 1.3.1 에서만 실패하는 시험은 0 건이었다(버전마다 22 건은 1.3.0 에서도 같은
-> 시험이 실패하는 기존 Windows 실패). 링크를 만드는 시험은 Windows 에서 건너뛴다. 1.3.2(세션 위험도 선언 범위)는
+> 시험이 실패하는 기존 Windows 실패).
+>
+> 링크를 만드는 시험은 Windows 에서 건너뛴다. 1.3.2(세션 위험도 선언 범위)는
 > **Windows 실기 없이** 배포했고, 그 확인은 1.3.3 에서 했다. 1.3.3 은 설치한 `sage-hook` 에 claude·codex 입력을 그대로 넣어
 > 다른 드라이브의 확인된 밖 면제(1.3.2 분)와 짧은 이름 루트의 경로 경고를 확인했고, 새 시험을 3.10 · 3.11 · 3.12 로 실행했다.
-> 같은 때 처음으로 전체 회귀 시험 파일(110개)을 Windows 에서 돌렸다. 처음 센 933/3,699 건은 관리자 권한 SSH 실행과 출력 인코딩
+> 같은 때 처음으로 전체 회귀 시험 파일(110개)을 Windows 에서 돌렸다.
+>
+> 처음 센 933/3,699 건은 관리자 권한 SSH 실행과 출력 인코딩
 > 강제가 섞여 부풀려진 수였고, 실사용 조건(일반 권한 · 새 임시 폴더 · 인코딩 강제 없음)에서는 main 도 592 건이 실패한다 —
 > 대부분 시험이 bash · 심볼릭 링크 권한 · UTF-8 출력을 가정한 이식성 문제이고, 거기서 찾은 제품 결함 두 건(설치 잠금 폴더 권한 ·
-> Windows context snapshot)은 1.3.4 에서 고쳤다. 시험 이식성은 별도 이슈(#28)로 다룬다. 1.3.4 는 작업 스케줄러로
+> Windows context snapshot)은 1.3.4 에서 고쳤다. 시험 이식성은 별도 이슈(#28)로 다룬다.
+>
+> 1.3.4 는 작업 스케줄러로
 > 일반 권한 · 인코딩 강제 없이, 관리자가 만든 1.3.3 잠금 폴더가 남은 상태에서 install · generate · upgrade · uninstall 과
 > context snapshot · restore 를 1.3.3 과 나란히 실행했고, 관련 시험 다섯 파일에서 1.3.4 에서만 실패하는 시험은 0 건이었다.
 > 그때 드러난 uninstall 임시 보관소 잔여(1.3.3 에도 있음)는 #30 으로 따로 다룬다.
-> **Windows 검증은 SSH 수동 실기로 한다**(Windows PC 가 상시 켜져 있지 않아 self-hosted 러너를 등록하지 않는다). 릴리스 전에
+> **Windows 검증은 SSH 수동 실기로 한다**(Windows PC 가 상시 켜져 있지 않아 self-hosted 러너를 등록하지 않는다).
+>
+> 릴리스 전에
 > 경로 · 파일 입출력 · 인코딩 · 하위 프로세스 · hook 진입점 · install/upgrade/uninstall 을 건드린 변경이면 이 실행을 사람이 챙긴다.
 
 ## 릴리스 후보를 만드는 방법

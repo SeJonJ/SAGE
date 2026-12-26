@@ -14,7 +14,8 @@ commit/push/release/global install이나 실제 계정 모델 호출은 수행�
 원자료 B는 `/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/`다.
 제품을 수정하기 전 source 전체를 B/source-red에 복사했다. `source-red-hashes.json`은 복사본의
 파일별 SHA256이며 native/혼합상태 재현은 이 고정 소스의 package를 사용했다.
-실행 스크립트/원자료 hash는 [evidence-hashes.json](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/evidence-hashes.json)에 있다.
+
+실행 스크립트/원자료 hash는 evidence-hashes.json (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/evidence-hashes.json`)에 있다.
 `red`는 수정 전 snapshot 이름이며 아래 R1-01이 실패했다는 뜻이 아니다.
 
 모든 install/generate/hook subprocess의 cwd는 격리 consumer다. install은 지원 인자인
@@ -44,7 +45,7 @@ wrapper는 실제 host가 보낸 `SessionStart source=compact` 직전에 오타 
   (cycle 표시와 ledger 명령의 같은 stem).
 - 다음 실제 request에는 `SessionStart hook additional context:` 뒤에 reentry 본문이 있었다.
   현재 source의 resume 경로는 compact reentry를 만들지 않으므로 새 resume가 만든 본문과 구별된다.
-- [native 원자료](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/native-r1-01-red):
+- native 원자료 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/native-r1-01-red`):
   `hooks.jsonl`, `requests.json`, `summary.json`, 각 native stdout/stderr.
 
 따라서 이 버전/경로에서는 해당 유실 주장을 입증하지 못했고 반대 관측을 얻었다. parent 지시에
@@ -57,14 +58,18 @@ wrapper는 실제 host가 보낸 `SessionStart source=compact` 직전에 오타 
 parent 요청으로 immutable `subject-r1` 제품 hash
 `sha256:6450e36ece176d4216f87c51622e173de9409923f90b8e22d9285e970a41e809`를 사용해
 Codex CLI `0.166.0`에서도 한 manual compact 실패 경계를 확인했다. 기존 QA consumer는 변경하지
-않고 B/native-codex-r101/consumer를 새로 install/generate했다. mock Responses provider는
+않고 B/native-codex-r101/consumer를 새로 install/generate했다.
+
+mock Responses provider는
 localhost로 고정했고 `requires_openai_auth=false`, fresh CODEX_HOME, `REAL=False`로 실행했다.
 추가 실제 계정 모델 호출은0이며, 요약/응답 내용은 mock이다.
 
 `run_native.py mock-compact-r101-shared`는 app-server의 실제 thread를 열고 정상 turn,
 `thread/compact/start`, 다음 turn 순으로 실행했다. recorder는 host가 보낸 실제
 `SessionStart source=compact` 직전에 오타 shared source를 만들고 product hook을 호출한 뒤
-외부에서 제거했다. hook은 exit2, stdout reentry 있음/catalog 없음이었다. 그런데 localhost에
+외부에서 제거했다. hook은 exit2, stdout reentry 있음/catalog 없음이었다.
+
+그런데 localhost에
 기록된 다음 `/v1/responses` 요청에는 고유 `CODEX_R101_REENTRY_SENTINEL`이0회였다.
 정상/compact/후속 세 요청 모두0회였고, 수리 뒤 catalog는 다음 요청에 정상 공급됐다.
 
@@ -79,12 +84,15 @@ localhost로 고정했고 `requires_openai_auth=false`, fresh CODEX_HOME, `REAL=
 `6124602113d523a178e75df1d81960de43278aa639fe40ffd455f6e1b2436de6`로 같았다.
 immutable snapshot의 등록 파일 hash도 전후 drift0이다.
 
-[최종 Codex 원자료](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/native-codex-r101/mock-compact-r101-shared)의
+최종 Codex 원자료 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/native-codex-r101/mock-compact-r101-shared`)의
 `assessment.json`, `requests.json`, hook records, app events와 result를 보존했다.
-[증거 hash 목록](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/native-codex-r101/evidence-hashes.json)은
+
+증거 hash 목록 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/native-codex-r101/evidence-hashes.json`)은
 대조 자료와 실행 driver/recorder를 함께 결속한다. 준비 중 optional `pdca.retro` mapping 부재와
 phase06만 남긴 fixture의 선행 phase 참조 오류가 있었으며, native 호출 전에 fixture를 정상 전체
-phase 구성으로 고쳤다. 이 두 harness 준비 실패는 별도 오류 파일로 보존했고 제품 결함이나
+phase 구성으로 고쳤다.
+
+이 두 harness 준비 실패는 별도 오류 파일로 보존했고 제품 결함이나
 호스트 전달 결과로 세지 않는다. 기존 QA consumer와 immutable source를 수정하지 않았다.
 
 ### R1-01 Codex 재현 후 C2 최소 수리 및 양 호스트 재검증
@@ -103,7 +111,9 @@ SessionStart 부분만 변경했고 parent의 `make_rel` alias fallback은 건�
 넓은254개 scope에서는 기존 `test_hook_runtime`의 SessionStart malformed-span 검사가 옛rc2를
 기대해1건 실패했다. parent 승인에 따라 이름을
 `test_malformed_block_is_diagnosed_and_other_target_is_cleaned`로 바꾸고 wrapper rc0 기대를
-정렬했다. BLOCK/중복 진단·다른 target 정리 검사는 유지했고 direct L1 helper의 오류2도 유지했다.
+정렬했다.
+
+BLOCK/중복 진단·다른 target 정리 검사는 유지했고 direct L1 helper의 오류2도 유지했다.
 이 test-only 차이는 C2 보존 후 C3 후보로 분리한다.
 최종 동일254개 scoped 재실행은 failures0/errors0/skipped0/exit0였다.
 `runtime-c2-scoped-summary.json`에는 모듈명·검사 수·최종 제품/테스트 SHA가 있다.
@@ -111,7 +121,7 @@ SessionStart 부분만 변경했고 parent의 `make_rel` alias fallback은 건�
 수리한 제품 전체를 B/source-native-c2에 복사해 두 host의 새 consumer에서 시험했다.
 제품 hash는 `sha256:5f52ff3bac656b4e4b4200ddaf6f6c25d12918c20b48916524df1f497737bb1f`다.
 공식 `subject-c2`와 비교했을 때 제품216개 및 전체 등록파일495개 각각 SHA 차이0이었다.
-[C2 비교 기록](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/native-codex-r101-green/subject-c2-comparison.json).
+C2 비교 기록 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/native-codex-r101-green/subject-c2-comparison.json`).
 
 | host / mock native 경계 | compact hook | 다음 모델 요청 | 독립 baseline |
 |---|---|---|---|
@@ -122,13 +132,16 @@ SessionStart 부분만 변경했고 parent의 `make_rel` alias fallback은 건�
 Codex C2 thread는 `01a1af0d-3129-7b10-9ffb-e59237cf78bc`, baseline 전후 hash는
 `a197a784f4793e1ab8b3ce9b0a54eba5f5867b97a62e17c19d25350abe466f4b`였다.
 warmup→실제 manual compact→다음 turn의 local Responses3요청/3.32s였던 RED와,
-같은 흐름의3요청/4.32s GREEN을 각각 보존한다. Claude의 warmup→실제 `/compact`→다음 prompt도
+같은 흐름의3요청/4.32s GREEN을 각각 보존한다.
+
+Claude의 warmup→실제 `/compact`→다음 prompt도
 local Anthropic4요청으로 확인했다. 전송·요약이 mock인 native 경계 시험이며 실제 계정 모델의
 의미 복구/자동 압축/다른 버전까지 검증한 것은 아니다. 실제 계정 추가 호출은0이다.
 
-[Codex GREEN 원자료](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/native-codex-r101-green/mock-compact-r101-shared),
-[Claude GREEN 원자료](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/native-r1-01-green),
-[최신 scoped 로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/runtime-c2-scoped.log)를 따른다.
+Codex GREEN 원자료 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/native-codex-r101-green/mock-compact-r101-shared`),
+Claude GREEN 원자료 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/native-r1-01-green`),
+최신 scoped 로그 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/runtime-c2-scoped.log`)를 따른다.
+
 수리 C2의 `hook_runtime.py` SHA는
 `f4b0bdd8f20b279dafffe7a79a713e1707a7ce5d6c1b3efbc2d50539bb97ba80`이며 native consumer에
 복사한 runtime과 현재 제품 파일이 같다. 이후 제품 source는 변경하지 않았다.
@@ -152,7 +165,9 @@ B/source-red의 new package와 git `8e17a88`의 구 project-local hook 전체·�
 
 구 runtime을 선호하는 entry가 API1 requirement를 허용하고, 구 L1에서 new package의
 `overlay_materialize.materialize`를 호출해 span을 제거했다. 실제 소비자 안내의 조용한 유실이
-재현됐다. [혼합 재현 원자료](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/mixed-old-runtime)의
+재현됐다.
+
+혼합 재현 원자료 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/mixed-old-runtime`)의
 `commands.json`에는 명령/cwd/rc/stdout/stderr, `result.json`에는 전후 render hash가 있다.
 설치·materialization 정책 소스는 이 담당자가 편집하지 않았고 parent에게 수리를 요청했다.
 
@@ -221,8 +236,10 @@ Python: `/Users/sejon/project/sage_project_worktree/overlay-local-consumer-env/b
 
 정상 scoped 대상은 `test_overlay_runtime_delivery`, `test_hook_runtime`, `test_capture_declared_risk`,
 `test_compact_reentry`, `test_runtime_api_preflight`다. 252 tests/failures0/errors0/skipped0/exit0.
-[상세 로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/runtime-scoped.log),
-[집계와 subject hash](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/runtime-scoped-summary.json).
+
+상세 로그 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/runtime-scoped.log`),
+집계와 subject hash (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/runtime-scoped-summary.json`).
+
 그 후 parent의 혼합설치 guard가 추가되어 기존 `# CORE`만 둔 legacy-span toy fixture가 차단되는
 30개 재검사 실패1을 발견했다. 제품 guard를 완화하지 않고, 정상 새 설치를 시험하는 해당 fixture에
 실제 현재 CORE selector와 runtime 두 파일을 배치했다. 실패 원자료는
@@ -255,6 +272,7 @@ failures0/errors0/skipped0/exit0, 9.191s였다. 위 링크의 최신 log/summary
 양 host의 P risk 상태, P baseline, P Stop first/retry 실제 평가, 부모 개인 catalog 비노출,
 다른 SAGE rootB와 explicit root 우선, 구 dispatch 혼합 경계를 검사했다. 새 API 설치 요구를
 구 API2 package가 거부하는 검사도 포함한다. 최초6 tests/failures6/exit1이었다.
+
 실패는 부모 risk 파일 부재(양 host subtest), 부모 baseline 부재, 부모 Stop report 부재,
 구 dispatch가 잘못 실행됨, 새 설치가 API2로 표시됨이었다. 실제 rootB/explicit 우선 회귀는
 이전 동작부터 정상이라는 것도 분리해서 확인했다.
@@ -286,8 +304,9 @@ Stop 재시도 규칙이나 gate 정책 자체는 바꾸지 않았다. Stop은 P
 `test_runtime_api_preflight`, `test_overlay_runtime_delivery`, `test_hook_runtime`,
 `test_capture_declared_risk`, `test_compact_reentry`의319 scoped tests는
 failures0/errors0/skipped0/exit0, 12.265s였다.
-[로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/root-split/root-split-scoped.log),
-[명령 대상·제품/test hash](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/root-split/root-split-scoped-summary.json).
+
+로그 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/root-split/root-split-scoped.log`),
+명령 대상·제품/test hash (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/root-split/root-split-scoped-summary.json`).
 
 부모 검토에서 새 test에 이번 실행 경로를 hardcode한 점을 발견했다. 제품 test는 기존 관례의
 `tempfile.TemporaryDirectory(prefix='sage-root-split-')`로 보정하고, 로컬 실행 명령에서만
@@ -312,8 +331,8 @@ failures0/errors0/skipped0/exit0, 12.265s였다.
 
 혼합 probe는 단순 함수 mock뿐 아니라 실제 보존 C4의 project-local hook 전체를 새 package와
 결합해 확인했다. 원자료는
-[설치/명령/rc/stdout/stderr](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/root-split/installed-consumer-commands.json),
-[집계](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/runtime/root-split/installed-consumer-results.json),
+설치/명령/rc/stdout/stderr (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/root-split/installed-consumer-commands.json`),
+집계 (로컬 검증 자료 `overlay-context-phase05-resume-20261106/runtime/root-split/installed-consumer-results.json`),
 `root-split/source-files.json`이다. 기존 QA consumer나 엔진 설치 상태는 변경하지 않았다.
 
 최종 소유 제품 SHA256:
@@ -328,6 +347,7 @@ failures0/errors0/skipped0/exit0, 12.265s였다.
 이 재작업은 실제 계정 모델이나 native app-server를 새로 호출하지 않았다. 최종 통합 수용에서는
 API3 package/설치 core/runtime의 일치와 새 clean wheel을 확인하고, 양 native host에서
 **상속 host identity=P 및 event cwd=N이 실제로 함께 도착하는지** 먼저 capture해야 한다.
+
 N에서 UPS 선언→P baseline/state, Stop first→retry의 P report, 부모 개인 catalog 미공급 및
 실제 SAGE rootB/explicit root 우선도 확인한다. `--root P`를 강제하는 기존 recorder는 explicit
 우선 경로이므로 이 split-root 분기의 증거로 재사용하지 않는다. 구 API2 설치는 split-root에서
@@ -374,7 +394,9 @@ absence 옵션이 구현되지 않았다는 assertion이 실패했다. startup/c
 `python -m sage.hook_entry` subprocess에서 상속 P/event cwd N을 사용해 P catalog → N empty →
 P catalog 복귀를 확인했다. N의 sources/targets는 모두0이며 generation은 P와 다르고 같은 N에서
 안정적이다. P risk 상태는 남고 N logs는 생기지 않았다. N의 resume/fork/compact도 같은 빈 묶음을
-공급했다. 이는 entry/host-wire 제품 시험이며 native 호스트에서 전환이 자연 발생했거나 실제 모델이
+공급했다.
+
+이는 entry/host-wire 제품 시험이며 native 호스트에서 전환이 자연 발생했거나 실제 모델이
 빈 대체를 해석했다는 관측은 아니다. model 호출은 하지 않았다.
 
 빈 catalog 생성 helper 자체에 대한 body read spy는 `read_text_lf`0회와 overlay `_read`0회였다.
@@ -384,12 +406,13 @@ N에 unused 비SAGE overlay 파일을 두어도 읽지 않았다. 일반 nonSAGE
 새 runtime helper를 실제 보존 C5 API3 package와 연결해 양 host에서 실행했다. 기존
 `sage/overlay_delivery.py` hash `350df71a554a3a31206df44b108b5aa4925b1a637b09edc08c6dd52658383aad`의
 `_collect`/render만으로 source0/target0, 같은 generation의 빈 schema2를 생성했다.
-[구 C5 package 실행 결과](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-restart-20261106/runtime-F04/old-c5-package-results.json).
+
+구 C5 package 실행 결과 (로컬 검증 자료 `overlay-context-phase05-restart-20261106/runtime-F04/old-c5-package-results.json`).
 
 최종7module scoped 검사는324 tests/failures0/errors0/skipped0/exit0, 14.409s였다.
 대상은 overlay runtime, hook runtime, hook entry, runtime API/preflight, declared risk, compact
-reentry다. [상세 로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-restart-20261106/runtime-F04/scoped.log),
-[대상·개수·hash](/Users/sejon/project/sage_project_worktree/overlay-context-phase05-restart-20261106/runtime-F04/scoped-summary.json).
+reentry다. 상세 로그 (로컬 검증 자료 `overlay-context-phase05-restart-20261106/runtime-F04/scoped.log`),
+대상·개수·hash (로컬 검증 자료 `overlay-context-phase05-restart-20261106/runtime-F04/scoped-summary.json`).
 
 최종 SHA256:
 

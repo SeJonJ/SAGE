@@ -11,7 +11,9 @@ Startup SessionStart checks baseline/input state and defers the initial catalog 
 UserPromptSubmit. SessionStart resume/fork/compact supplies the current root's validated
 schema-2 catalog without assuming another user prompt will follow. Existing compact reentry and
 Phase 06 baseline outcomes remain distinct and are assembled with catalog context into one host
-JSON object. Recoverable input failures supply a body-free current unavailable state on reentry;
+JSON object.
+
+Recoverable input failures supply a body-free current unavailable state on reentry;
 `continue: false` here is not a reliable request block. Ordinary diagnosis and user-directed
 source repair are not blocked by overlay delivery failure. Independent integrity gates remain. No new error latch or session target database is introduced.
 
@@ -20,6 +22,7 @@ When the catalog plus reentry output exceeds the event budget, replace the catal
 state and check the complete output again. If the required reentry output and invalidation still
 cannot fit, report the budget failure and return nonzero without emitting an unchecked envelope.
 The independent baseline is recorded before this output decision.
+
 Malformed or non-object event JSON also keeps body-free invalidation and reaches the independent
 baseline attempt. A valid startup event still defers its normal catalog to UserPromptSubmit.
 
@@ -37,7 +40,9 @@ At session start, snapshot the baseline of this session's Phase 06 documents —
 sha256 of their contents. The Stop hook's retro gate compares against that baseline to detect a
 06 written during this session **regardless of which tool wrote it**. post-tool-logger only logs
 Write/Edit (claude) and apply_patch (codex), so a 06 written through Bash slips past it;
-comparing filesystem state closes that hole. A parse failure on input exits 0 silently, but
+comparing filesystem state closes that hole.
+
+A parse failure on input exits 0 silently, but
 failing to record the claim that consumes the first opportunity exits 2 and blocks work from
 starting, because a later baseline could otherwise absorb changes that already happened.
 
@@ -55,7 +60,9 @@ Stop treats a missing baseline as fail-closed.
 The claim separates winner from loser but does not guarantee completion. The loser checks the
 claim file's `resolved` marker (noop | written) to see whether the winner's attempt finished, and
 blocks with exit 2 while it is undetermined — the winner may have stopped right after claiming,
-which would risk agent work starting before the baseline was published. Both the marker and the
+which would risk agent work starting before the baseline was published.
+
+Both the marker and the
 baseline record are re-verified against `session_id`, so a filename normalization collision
 (sanitize plus truncate) never lets one session trust another's claim or baseline. Any other
 truthy value of `resolved` is treated as a corrupt claim and blocks exactly as undetermined does.
@@ -67,7 +74,9 @@ The snapshot is written **only when the gate is active** — mode advisory or en
 retro_note — **and a session_id exists**. An inactive project writes just the small attempt claim
 and skips hashing the 06 set entirely, and a missing session_id avoids polluting a shared file.
 The record is published create-once by hard-linking a completed temp regular file to the
-destination, so an existing baseline or symlink is never replaced. On a filesystem without hard
+destination, so an existing baseline or symlink is never replaced.
+
+On a filesystem without hard
 links the destination is created directly with `O_EXCL`; reading it before completion fails closed
 as corrupt rather than overwriting an existing file or producing a false pass.
 The Stop reader likewise trusts only no-follow regular files. The attempt claim and the baseline
@@ -82,7 +91,9 @@ legacy baseline with no claim, and an abandoned temp, are cleaned up by TTL.
   verdict. A failure to create the first-opportunity claim exits 2, blocking work from
   starting on both SessionStart and UserPromptSubmit. Overlay collection errors at SessionStart
   provide body-free current invalidation instead of a normal catalog; later native input and
-  independent gates enforce integrity separately. An independent reentry producer that cannot
+  independent gates enforce integrity separately.
+
+  An independent reentry producer that cannot
   fit the required invalidation also exits 2; its output is not silently discarded or emitted
   beyond the host limit.
 

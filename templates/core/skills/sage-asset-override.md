@@ -46,7 +46,9 @@ step). The overlay-authoring counterpart to /sage-asset (new assets) and
    Project: for physical worker/routing changes, run `sage sync-overlays` in a terminal
    outside the guarded AI session, in the project root, then `sage validate --strict`.
    `render_sync_required` blocks in-session Bash until that external repair; keep guards
-   enabled and let the next boundary validate the repaired state. A valid context-only
+   enabled and let the next boundary validate the repaired state.
+
+   A valid context-only
    root-skill source needs no physical render sync; it is supplied at the next catalog
    boundary. Validate it without editing CORE. Both scopes survive reinstall.
    Never bypass a failed loader by reading the personal file directly.

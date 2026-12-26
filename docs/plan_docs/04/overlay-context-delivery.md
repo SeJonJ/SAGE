@@ -19,7 +19,7 @@ SAGE PDCA의 개발 방식을 사용한다. 개발 중인 SAGE의 gate/review-lo
 - worktree: `/Users/sejon/project/sage_project_worktree/overlay-context-delivery`, branch `fix/overlay-context-delivery`, base `8e17a88`.
 - 최종 product source hash: `sha256:70d33114c45ec4cc80111a7b319bca3ce60a2094915240411793dc3bd0a27bd8`.
 - R5 시작/종료 product 파일 맵 동일. 이 hash는 CI/test/분석 문서 전체가 아닌 `source_core_content_snapshot()` 배포 inventory의 식별자다.
-- [최종 집계](/Users/sejon/project/sage_project_worktree/overlay-context-evidence/phase04-final-assessment.json), [재검증 assertion](/Users/sejon/project/sage_project_worktree/overlay-context-evidence/assess_phase04_final.py).
+- 최종 집계 (로컬 검증 자료 `overlay-context-evidence/phase04-final-assessment.json`), 재검증 assertion (로컬 검증 자료 `overlay-context-evidence/assess_phase04_final.py`).
 - 최종 Codex R3 source378개는 현재와 차이0. 역할 진단은 예산 보완 전 subject이며 현재와7개 파일 차이가 있다(collector/doctor/runtime 및 해당 테스트). reviewer packet 코드는 같지만 최종 후보의 실제 모델 재시험이라고 부르지 않는다.
 
 ## 전체 회귀와 wheel
@@ -30,7 +30,7 @@ SAGE PDCA의 개발 방식을 사용한다. 개발 중인 SAGE의 gate/review-lo
 | `python3 -I scripts/ci/check_consumer_integrity.py --work-dir <final-consumer-r5>` | exit0; wheel build/install/import0, bootstrap 전 generate2, bootstrap 후 generate0/validate0, runtime 변조 validate3 | fresh venv 설치 wheel import, source fallback 배제, 원본 엔진 sentinel 불변 |
 | localization inventory `--check` / `git diff --check` | 각각 exit0 | 문서 등록·공백 검사 |
 
-[R5 전체 로그](/Users/sejon/project/sage_project_worktree/overlay-context-evidence/phase04-full-r5.log), [wheel report](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-final-consumer-r5/report.json)를 보존한다. wheel SHA256은 `6cd508988e48635284c70ac2e90407aa2698d0842eef640b1f4b84bb001cde40`, 복사 source inventory digest는 `709b1e07b4a0929f196f4a6b395dfa3ed508f8c0caee42055a6c7f77cc7936f9`다. 제품 source hash와 서로 다른 inventory다.
+R5 전체 로그 (로컬 검증 자료 `overlay-context-evidence/phase04-full-r5.log`), wheel report (로컬 검증 자료 `overlay-context-phase04-final-consumer-r5/report.json`)를 보존한다. wheel SHA256은 `6cd508988e48635284c70ac2e90407aa2698d0842eef640b1f4b84bb001cde40`, 복사 source inventory digest는 `709b1e07b4a0929f196f4a6b395dfa3ed508f8c0caee42055a6c7f77cc7936f9`다. 제품 source hash와 서로 다른 inventory다.
 
 skip14는 jsonschema 부재 분기1, Windows/dir_fd/경쟁 관련5, 별도 역사적 phase 문서 부재7, user-site 비활성1이다. 새 overlay 검사를 skip해 녹색으로 만들지 않았다. 다른 OS/Python matrix와 원격 GitHub Actions는 미실행이다. wheel 시험 이후 변경은 phase 분석 문서이며 제품 소스·CI·테스트는 동일하다.
 
@@ -70,7 +70,9 @@ skip14는 jsonschema 부재 분기1, Windows/dir_fd/경쟁 관련5, 별도 역�
 | A7 | PASS — 새 R2 재검증 | global/local·두checkout·원본/개인비삽입·sync멱등·upgrade/rollback 회귀, fresh wheel 정상0/변조3, 구runtime혼합의shared유실방지와정상force설치·latefailure rollback | 실사용/전역설치·원격CI·다른OS전수미실행. 최종제품과동일hash의consumer결과및원본보존확인 |
 | A8 | PASS | Claude7500UTF16/Codex49152UTF8 정확상한 native full-dict,한국어/quote/emoji·두사본/누적, 실제최대입력 반복자동압축후응답진전·CORE/대화여유; 버전/한도/실제usage단위기록 | Claude auto6/manual1+3후속, Codex compact3+추가resume는유한부하표본. 무한안정성/모든Unicode/전용catalog과금측정은주장하지않음 |
 
-최신 원자료는 `/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/`에 보존했다. `final-claude-native-assessment.json`, `qa/final-codex/final-boundary-assessment.json`, `qa/narrow-case-assessment.json`, `qa/existing-evidence-audit.json`, `runtime/native-c2-evidence-hashes.json`, `symlink-root-probe/results-green.json`과 개별 raw requests/events를 사용한다. [후속 실제 시험](phase05-followup-evidence.md), [이번 독립 QA](phase05-resume-qa.md), [runtime 수리](../03/runtime-phase05-rework.md), [doctor/설치 수리](../03/doctor-phase05-rework.md)에 세부 근거가 있다.
+최신 원자료는 `/Users/sejon/project/sage_project_worktree/overlay-context-phase05-resume-20261106/`에 보존했다. `final-claude-native-assessment.json`, `qa/final-codex/final-boundary-assessment.json`, `qa/narrow-case-assessment.json`, `qa/existing-evidence-audit.json`, `runtime/native-c2-evidence-hashes.json`, `symlink-root-probe/results-green.json`과 개별 raw requests/events를 사용한다.
+
+[후속 실제 시험](phase05-followup-evidence.md), [이번 독립 QA](phase05-resume-qa.md), [runtime 수리](../03/runtime-phase05-rework.md), [doctor/설치 수리](../03/doctor-phase05-rework.md)에 세부 근거가 있다.
 
 마지막 제품은 `sha256:5f52ff3bac656b4e4b4200ddaf6f6c25d12918c20b48916524df1f497737bb1f`다. 앞선 실제 계정 근거와 collector/CORE 바이트가 같음을 연결했고, 바뀐runtime/설치 경계는 새native case와 결정적 회귀로 다시 확인했다. C2→C3 등후보교체의 테스트/문서차이는제품hash와구분한다. 이전전체R6 PASS는제품추가수리전, 새전체회귀 R7/R8의 옛SessionStart/alias표시 기대값실패는보존하고 해당기대값을새계약에정렬한정확후보의전체회귀를최종05전에확인한다. 아직 독립05 승인으로 표현하지않는다.
 
@@ -84,7 +86,9 @@ skip14는 jsonschema 부재 분기1, Windows/dir_fd/경쟁 관련5, 별도 역�
 
 04 정리 후 사용자가 오늘 한국 시간 새벽2시에05부터 시작하고06까지 계속 진행하도록 명시했다. 기존04까지만 정지 경계는 **2026-11-06 02:00 KST 이후05~06 재개 승인**으로 확장된다. 지금05/06을 시작한 것은 아니다. 필수 수용 공백을 실제 검증하고 독립 Claude cross-review/L3 리뷰를 거쳐 조건을 만족하면06까지 추가 확인 없이 진행한다. 미해결 FAIL/NOT_TESTED를 승인·완료로 바꾸거나 waiver로 통과시키라는 승인은 아니다. 커밋/푸시/머지/릴리스/전역 설치는 미승인이다.
 
-Orca automation `6871b7e1-06da-4baf-8e49-5d76bb41c8ac`를 기존 구현 worktree 대상으로 만들고 활성화했다. timezone Asia/Seoul, RRULE `FREQ=DAILY;BYHOUR=2;BYMINUTE=0;COUNT=1`, 재조회 nextRunAt `2026-11-06T02:00:00+09:00`를 확인했다. provider codex fresh session이며 별도 worktree를 생성하지 않는다. 원자료는 `overlay-context-evidence/phase05-schedule-confirmed.json`, 작업 지시는 `phase05-scheduled-prompt.txt`다. 실제 예약 시각의 프로세스 실행/리뷰/완료는 아직 관측하지 않았다. 로컬 호스트가 예약을 실행할 수 있도록 Mac과 Orca 실행 상태가 필요하다.
+Orca automation `6871b7e1-06da-4baf-8e49-5d76bb41c8ac`를 기존 구현 worktree 대상으로 만들고 활성화했다. timezone Asia/Seoul, RRULE `FREQ=DAILY;BYHOUR=2;BYMINUTE=0;COUNT=1`, 재조회 nextRunAt `2026-11-06T02:00:00+09:00`를 확인했다. provider codex fresh session이며 별도 worktree를 생성하지 않는다.
+
+원자료는 `overlay-context-evidence/phase05-schedule-confirmed.json`, 작업 지시는 `phase05-scheduled-prompt.txt`다. 실제 예약 시각의 프로세스 실행/리뷰/완료는 아직 관측하지 않았다. 로컬 호스트가 예약을 실행할 수 있도록 Mac과 Orca 실행 상태가 필요하다.
 
 ## 2026-11-06 실제 후속 실행
 
@@ -104,7 +108,9 @@ C5 product `sha256:59a43307c6afc428b2bf3442a19d4e18bf9f5097a57aaecf4adcdc69a88bd
 
 ## 새 리뷰 재작업 R2 기능 검증
 
-고정product `93d541024b737af26048290415aa8b513855330ef411aa9e591d2ded5efbb611`,검토전체branchpatch `183c47d89cff6ee53b06bd2955509e02c0c1910ce970c112fbb070f0ac6a6f91`. R11전체4115항목(14skip)/실패·오류0/exit0, freshwheelPASS, 독립QA12개선택검사PASS. snapshot획득실제rename·지속2attempt·실제권한failure,원본LF양계획/실제보존,actual8e양primarydual-localupgrade,양hostentryP→Nempty→P와기존API3package호환을각원자료로검산했다. 기본native/실제model의불변_normal_본문계약은함수/CORE별hashbridge로연결하며새자연발생nativeN이나모델전수라고확대하지않는다. 상세는restart증거`r11-summary.json`,`clean-consumer-r11/report.json`,`qa-r2.json`이다. 독립05는아직대기다.
+고정product `93d541024b737af26048290415aa8b513855330ef411aa9e591d2ded5efbb611`,검토전체branchpatch `183c47d89cff6ee53b06bd2955509e02c0c1910ce970c112fbb070f0ac6a6f91`. R11전체4115항목(14skip)/실패·오류0/exit0, freshwheelPASS, 독립QA12개선택검사PASS.
+
+snapshot획득실제rename·지속2attempt·실제권한failure,원본LF양계획/실제보존,actual8e양primarydual-localupgrade,양hostentryP→Nempty→P와기존API3package호환을각원자료로검산했다. 기본native/실제model의불변_normal_본문계약은함수/CORE별hashbridge로연결하며새자연발생nativeN이나모델전수라고확대하지않는다. 상세는restart증거`r11-summary.json`,`clean-consumer-r11/report.json`,`qa-r2.json`이다. 독립05는아직대기다.
 
 ## 이전 한도 150만 시점의 중단 이력
 

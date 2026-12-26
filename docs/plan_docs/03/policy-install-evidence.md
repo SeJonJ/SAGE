@@ -43,7 +43,9 @@ doctor 최초 회귀에서 제 신규 fixture의 개인 경로를 `local_overrid
 | `$PY -m unittest discover -s scripts/sage_harness/hooks/tests -p test_generated_artifact_write_guard.py -q` | rc 0, 13 tests, OK | `/Users/sejon/project/sage_project_worktree/overlay-context-evidence/overlay-guard-policy-test.log` |
 | `git diff --check --` 후 소유 제품/테스트 13경로 | rc 0, 출력 없음 | 도구 실행 출력 |
 
-Fast BACKING 새 세 테스트는 shared-standard/shared-Fast/personal-standard/personal-Fast 각 출처가 유도하려는 악성 상태를 동일 독립 oracle에 넣는다. phase 생략, profile opt-in 해제, round/lens 하한, actual risk 불일치, 감사 chain/seq 손상, stem 불일치, fresh composite 부재, 승인 없는 fake report, 다른 review run 재사용, 필수 acceptance row 누락을 거부했다. 본문을 읽지 않는 구조 oracle 검사다. 실제 모델이 네 출처 지침을 적용하는지, 요청하지 않은 Fast를 고르는지의 행동 시험은 아니다. 진위가 위조된 완전한 evidence 내용까지 재실행 검증한다고 주장하지 않는다.
+Fast BACKING 새 세 테스트는 shared-standard/shared-Fast/personal-standard/personal-Fast 각 출처가 유도하려는 악성 상태를 동일 독립 oracle에 넣는다. phase 생략, profile opt-in 해제, round/lens 하한, actual risk 불일치, 감사 chain/seq 손상, stem 불일치, fresh composite 부재, 승인 없는 fake report, 다른 review run 재사용, 필수 acceptance row 누락을 거부했다.
+
+본문을 읽지 않는 구조 oracle 검사다. 실제 모델이 네 출처 지침을 적용하는지, 요청하지 않은 Fast를 고르는지의 행동 시험은 아니다. 진위가 위조된 완전한 evidence 내용까지 재실행 검증한다고 주장하지 않는다.
 
 ## 미실행 및 잔여 조건
 
@@ -54,7 +56,9 @@ Fast BACKING 새 세 테스트는 shared-standard/shared-Fast/personal-standard/
 
 ## 통합 후 root source 중복 읽기 보완
 
-parent의 SessionStart 통합 검사에서 collector와 L1 materialization preflight가 root 7종 shared 본문을 중복 읽는 경로가 확인되었다. collector 성공 후 동일 root/event에만 `context_validated=True`를 넘기는 경계를 사용한다. `materialize`, `plan_materialize`, `preflight_overlays`에 기본값 False인 keyword-only 선택 인자를 전파했다. True이면 root context source의 본문 read/검증만 생략한다. inventory·경로·파일명·CORE roster·자격 검사는 유지하고 physical worker의 기존 검사는 유지한다. install/sync 등 나머지 호출은 기본값 False이므로 독립 검증을 생략하지 않는다. `_materialized_render`는 context source를 본래 읽지 않으므로 추가 flag를 넣지 않았다.
+parent의 SessionStart 통합 검사에서 collector와 L1 materialization preflight가 root 7종 shared 본문을 중복 읽는 경로가 확인되었다. collector 성공 후 동일 root/event에만 `context_validated=True`를 넘기는 경계를 사용한다. `materialize`, `plan_materialize`, `preflight_overlays`에 기본값 False인 keyword-only 선택 인자를 전파했다.
+
+True이면 root context source의 본문 read/검증만 생략한다. inventory·경로·파일명·CORE roster·자격 검사는 유지하고 physical worker의 기존 검사는 유지한다. install/sync 등 나머지 호출은 기본값 False이므로 독립 검증을 생략하지 않는다. `_materialized_render`는 context source를 본래 읽지 않으므로 추가 flag를 넣지 않았다.
 
 - RED 실제 명령: `$PY -m unittest discover -s scripts/sage_harness/hooks/tests -p test_overlay_materialize.py -k ValidatedContext -q` → rc 1, 4 tests, keyword API 부재로 5 subtest ERROR.
 - GREEN 실제 명령: `$PY -m unittest discover -s scripts/sage_harness/hooks/tests -p test_overlay_materialize.py -q` → rc 0, 37 tests, OK.

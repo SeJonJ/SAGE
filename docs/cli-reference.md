@@ -64,7 +64,9 @@ sage overlay-local --kind skill --id sage-review --root <project-root>
 이 명령은 읽기 전용입니다. 성공하면 `kind`, `id`, 상대 `path`, `sha256`, `content` JSON을
 반환하고, 해당 파일이 없거나 공백뿐이면 `null`, exit 0입니다. SHA-256은 실제 반환할 LF 정규화
 UTF-8 본문에서 계산합니다. JSON `kind`는 내부 복수형 `agents` 또는 `skills`입니다. 자동 탐색은 Git 경계를 넘지 않으며, 명시한 `--root`에서 다른
-프로젝트로 올라가지 않습니다. 실행 정책상 자격을 가진 worker 4종과 root 스킬 7종을 허용하고 같은 완화·예약
+프로젝트로 올라가지 않습니다.
+
+실행 정책상 자격을 가진 worker 4종과 root 스킬 7종을 허용하고 같은 완화·예약
 토큰·경로 검사를 수행합니다. 알려진 개인 inventory의 blocked/unknown/비정규 파일명·symlink·
 판독 오류도 실패입니다. 실패는 본문 없이 stderr와 nonzero로 알립니다. 오류·구버전 CLI는
 입력 수정/업그레이드로 해결하고 raw 파일 직접 읽기로 우회하지 않습니다.
@@ -78,7 +80,9 @@ reviewer persona에 섞지 않습니다. `SAGE_LOCAL_OVERLAY_REF`는 본문 없�
 수동 진단과 기존 worker 역할 packet용입니다. 스킬 목록·표준/Fast 순서·실패 시 외부 수리·호스트별
 예산은 [문맥 공급 계약](ARCHITECTURE.md#대상별-overlay-문맥-공급)을 따릅니다. 공통 source/catalog 한도는
 UTF-8 10,000/49,152 bytes이고 Claude catalog는 wrapper·escape 포함 7,500 UTF-16 code units,
-최종 병합 `additionalContext`는 10,000 units입니다. 이모지는 2 units일 수 있으며 token 수가 아닙니다.
+최종 병합 `additionalContext`는 10,000 units입니다.
+
+이모지는 2 units일 수 있으며 token 수가 아닙니다.
 Codex `additionalContextLimit=60000`은 유지합니다. 공통 한도에 맞는 입력도 Claude에서는 초과할 수
 있으며 `sage doctor`가 입력 유효성과 호스트별 지원 예산을 구분합니다. 기존 7종의
 관리 공유 span은 소유 확인 후 제거하고 원본은 남기며, worker 공유 span은 유지합니다.
@@ -93,7 +97,9 @@ retro/저작은 제안마다 `scope: personal|project`를 확인하며 personal�
 과거 제안은 personal 기본 후보로 표시하고 기존 적용 파일을 옮기지 않습니다. 잘못된 scope는
 실패하고 미승인 제안은 후보를 출력하지 않습니다. hook/profile 제안은 기존 경로를 유지합니다.
 05에는 실제 조회/전달 시 관측한 대상·상대경로·해시·전달 경로만 기록합니다. 다른 검증 파일을
-활성으로 간주하거나 종료 시 재검색해 과거 해시를 만들지 않습니다. 미사용 확인은 none,
+활성으로 간주하거나 종료 시 재검색해 과거 해시를 만들지 않습니다.
+
+미사용 확인은 none,
 기록 유실은 UNRECORDED입니다. 본문·비밀값·사용자 절대 경로는 공유 보고서에 넣지 않습니다.
 일반 agent 준수·기록은 기존 지침 계약이며, 사이클 잠금·완전 재현·새 승인 게이트를 제공하지 않습니다.
 
@@ -139,8 +145,9 @@ project core의 `decide(event, profile, snapshot)`에서 `event`는 `hook_id`, `
 (`PreToolUse`), `runtime`, `session_id`, `changes`를 제공합니다. `changes`는 host 입력에서 추출한
 `{path, op}` 목록이며 비어 있을 수 있습니다. `op`는 claude에서 `write`, codex에서
 `add`·`update`·`move`이며 `move`는 `apply_patch`의 파일 이동 **목적지만** 담습니다 — 이동 원본은
-문서가 생기는 경로가 아니므로 포함되지 않습니다. 파일 삭제도 포함되지 않습니다. 선택적
-`plan_reads()`가 반환한 glob은 project root 안의 regular file만 읽습니다. `snapshot`은
+문서가 생기는 경로가 아니므로 포함되지 않습니다. 파일 삭제도 포함되지 않습니다.
+
+선택적 `plan_reads()`가 반환한 glob은 project root 안의 regular file만 읽습니다. `snapshot`은
 `plan_reads()` 선언 여부와 무관하게 항상 `{glob_results, files}` 형태이며, 선언하지 않으면 둘 다
 비어 있습니다. `plan_reads()`는 정확히 `{'globs': [...]}`를 반환해야 하고 `globs` 키가 없으면 계약
 오류입니다. 재귀 glob이 매치한 디렉터리는 건너뛰지만 symlink ancestor를 포함한 root 이탈, symlink
@@ -272,7 +279,9 @@ SAGE 등록을 뺄 수 있게 됐을 때에만 설치 기록이 **마지막 자�
 `PARTIAL(1)`은 **실패가 아닙니다.** 최상위 공유 문서를 보존하는 정상 결과가 대부분 여기 해당합니다.
 자동화가 이 구별을 읽어야 하면 `--json`을 쓰세요 — exit code 를 바꾸는 `--allow-partial` 류는
 제공하지 않습니다. `0`을 내주면 "일부만 지워졌다" 가 성공과 구별되지 않고, 그 구별이 이 명령의
-핵심입니다. host 설정은 표준 JSON 으로만 읽습니다. 같은 object 안의 중복 key 와 `NaN`·`Infinity`는
+핵심입니다. host 설정은 표준 JSON 으로만 읽습니다.
+
+같은 object 안의 중복 key 와 `NaN`·`Infinity`는
 손상으로 판정합니다 — 관대하게 읽으면 우리가 읽은 문서와 host 가 읽는 문서가 달라지고, 지우는
 명령에서 그 차이는 곧 "지운다고 말한 것과 지운 것이 다르다" 가 됩니다.
 
@@ -282,11 +291,15 @@ hook handler 는 **종류마다 계약이 다릅니다.** `type`을 먼저 확�
 **event 마다 받는 종류도 다릅니다.** host 공식 계약을 그대로 따릅니다 — 다섯 종류를 모두 받는 event,
 `prompt`·`agent`를 받지 않는 event, 그리고 `SessionStart`·`Setup`처럼 `command`·`mcp_tool`만 받는
 event 가 있습니다. 그 event 가 받지 않는 handler 가 있으면 우리가 이해하지 못하는 문서이므로 SAGE
-등록이 보여도 파일을 다시 쓰지 않고 보존합니다. 계약표를 옮겨 둔 host(현재 Claude)에서 우리 표에
+등록이 보여도 파일을 다시 쓰지 않고 보존합니다.
+
+계약표를 옮겨 둔 host(현재 Claude)에서 우리 표에
 없는 event 를 만나면 "전부 허용" 으로 추정하지 않고 보존합니다 — 모르는 것은 모른다고 말하는 편이
 낫습니다. Codex 는 그 표를 공유하지 않고 별도 계약으로 관리하므로, 표를 옮기기 전까지 종류를
 제한하지 않습니다. SAGE 소유권 비교와 제거는 **`command` 종류에만** 적용되므로, 같은 자리에 둔 정상
-`prompt`·`agent`·`http`·`mcp_tool` hook 은 손상으로 보고되지 않고 그대로 남습니다. 다른 종류가
+`prompt`·`agent`·`http`·`mcp_tool` hook 은 손상으로 보고되지 않고 그대로 남습니다.
+
+다른 종류가
 우연히 `command`라는 property 를 갖고 그 값이 SAGE 것과 같아도 제거 대상이 아닙니다. 모르는 종류와
 종류별 필수 필드 누락은 파일을 다시 쓰지 않고 보존합니다.
 
@@ -307,7 +320,9 @@ manifest 의 자산 key 는 `<kind>s/<id>` 형식만 허용합니다. 이 값은
 
 경로 표기는 화면과 `--json`이 **같은 함수**를 지납니다. project 자산은 저장소 기준 상대 경로, 전역
 자산은 `$CODEX_HOME/skills/...`로 나오고, 파일 이름의 제어문자·개행은 escape 됩니다 — 그대로 찍으면
-목록 한 줄이 두 줄이 되어 사용자가 지은 이름이 우리 화면에 줄을 끼워 넣습니다. write root 밖을
+목록 한 줄이 두 줄이 되어 사용자가 지은 이름이 우리 화면에 줄을 끼워 넣습니다.
+
+write root 밖을
 가리키는 경로는 `<outside-project>` 로만 나옵니다 — 그 문자열은 우리가 만든 것이 아니라 탈출을
 시도한 쪽이 정한 값입니다. `path`가 그 표기이고, 절대 경로에 상대 경로를 덧붙이던 `project_path`
 필드는 없습니다. 각 항목은 그 밖에 사유 code(`reason`), 구조화된 손상 사실(`detail`), 등록 상태
@@ -318,7 +333,9 @@ manifest 의 자산 key 는 `<kind>s/<id>` 형식만 허용합니다. 이 값은
 계약** 으로 **끝까지** 보고, 어긋나면 확인 전에 `BLOCKED(2)`로 끝냅니다 — 빈 receipt 는 "무엇을
 배치했는지 모른다" 는 뜻이고, 모르는 상태의 삭제는 남의 파일을 지우는 일입니다 — 빈 manifest 를
 정상으로 읽으면 "설치는 증명됐고 배치 기록은 없다" 가 되어, 증거를 먼저 지우고 나서 할 일이 없다고
-말하게 됩니다. 대상 경로가 filesystem root 나 그 직계 자식(`/usr`·`/opt`·`/Users`)이면 역시 계획
+말하게 됩니다.
+
+대상 경로가 filesystem root 나 그 직계 자식(`/usr`·`/opt`·`/Users`)이면 역시 계획
 단계에서 `BLOCKED(2)` 이고 쓰기 대상은 하나도 만들지 않습니다. 계획을 세우다 읽을 수 없는 입력을
 만나도 traceback 대신 `BLOCKED(2)` JSON 이 나옵니다 — 어떤 입력에서도 결과는 네 상태 중 하나입니다.
 
@@ -396,7 +413,9 @@ sage acceptance-waiver list
 지난 사이클이 composite 계획을 새로 쓰지 않고 Fast 계약으로 넘어가는 경로입니다. 전환은 **문서를 한
 바이트도 쓰지 않습니다** — 기존 00~04를 지우거나 옮기거나 합치거나 고쳐 쓰지 않고, 전환 metadata를
 문서에 넣지도 않습니다. 정본은 `.sage/fast_cycle.jsonl`의 `fast_convert` 레코드 하나이고, 거기에
-전환 시점까지 존재하던 phase 목록이 남습니다. 전환된 run은 **그 목록이 담고 있는 pre-implementation
+전환 시점까지 존재하던 phase 목록이 남습니다.
+
+전환된 run은 **그 목록이 담고 있는 pre-implementation
 phase만** 면제받습니다 — Phase 00에서 전환하면 01~03은 여전히 소스 편집 전에 필요합니다.
 `--confirm FAST-CONVERTED`·`--reason`·`--confirmed-by` 셋 중 하나라도 없으면 아무것도 기록하지 않고
 종료합니다. 전환된 run은 문서에 `Fast-Audit-Run` 줄을 갖지 않고 stem으로 결속합니다.
@@ -415,7 +434,9 @@ phase만** 면제받습니다 — Phase 00에서 전환하면 01~03은 여전히
 
 Fast 명령은 `pdca.fast_cycle.enabled: true`인 L2/L3에만 열립니다. 실제 Risk Level은 별도로 유지되고,
 `--level`은 적용할 Fast 리뷰 계약입니다. `open`은 필수 입력 셋을 모두 검증한 뒤에만 00과 감사를
-쓰며, 활성 Fast run이 있으면 `sage cycle clear`와 다른 stem 전환을 막습니다. 정상 순서는
+쓰며, 활성 Fast run이 있으면 `sage cycle clear`와 다른 stem 전환을 막습니다.
+
+정상 순서는
 `fast-cycle close` 뒤 `cycle clear`이고, 중단은 `fast-cycle abort` 뒤 `cycle clear`입니다. Fast 종료 전에 살아 있는 동일 stem 리뷰를 `review-loop abort`로 명시 중단해야 하며, 남아 있으면 Fast close/abort가 거부합니다.
 
 ## 리뷰와 루프
@@ -427,58 +448,73 @@ Fast 명령은 `pdca.fast_cycle.enabled: true`인 L2/L3에만 열립니다. 실�
 | `sage review-loop open [--cycle-stem S --lenses CSV]` | review loop 시작. run 은 항상 사이클에 묶인다 — `--cycle-stem` 이 없으면 선언된 사이클(`SAGE_CYCLE_STEM` > `.sage/cycle.json`)을 쓰고, 없으면 거부. Fast는 stem·렌즈를 exact 결속 |
 | `sage review-loop round --findings-file FILE [--tokens N --peer-tokens "<REVIEWER_TOKENS 값>"]` | 라운드 사이드카(`sage.review-round/1`: 지적 원문·출처·반박 사유·처분)를 기록. 개수와 심각도 영수증을 사이드카에서 산출하고, sha256 과 직전 라운드 대비 작업 트리 delta 를 함께 남긴다 |
 | `sage review-loop round [... --lens-receipts CSV] [--survived-by-severity P0=N,P1=N,P2=N,P3=N] [--peer-tokens "<REVIEWER_TOKENS 값>"]` | 사이드카 없이 개수를 직접 기록(`sidecar: absent`). finding, 반박, 수정 결과와 Fast 렌즈 수행 영수증, 심각도별 잔여 영수증, 리뷰어 실측 사용량. 작업 트리 식별자와 직전 라운드 대비 delta 는 사이드카 유무와 관계없이 남는다 |
-| `sage review-loop next` | 결정론적 계속/종료/질문 권고. 사이클 전체 라운드가 `max_cycle_rounds` 에 닿으면 `NEXT: ASK kind=CYCLE_CAP`, `converge_on: blocking` run 에서 정책2의 완전한 확인 1회와 Fast 하한을 충족한 뒤 미결 크리티컬 P2 가 있으면 `NEXT: ASK kind=CRITICAL_P2 findings=<ids>` |
+| `sage review-loop next` | 결정론적 계속/종료/질문 권고. 반환값은 `CONTINUE`, `STOP`, 또는 `ASK`입니다. 미결 크리티컬 P2와 사이클 상한의 판단 조건은 [교차 리뷰 절차](cross-review.md)를 참조합니다. |
 | `sage review-loop decide --run-id ID --cycle continue --extend N --reason R --decided-by W` | 사이클 상한에서 사용자가 고른 「계속」을 감사에 기록하고 상한을 N 라운드 늘린다 |
-| `sage review-loop decide --run-id ID --finding F [--claim H] --fix\|--accept --reason R --decided-by W` | 크리티컬 P2 하나에 대한 개발자 결정(수정·잔여 수용)을 그 라운드의 지적 내용(주장 해시)에 묶어 기록. 정책2 `--claim`은 `next`의 `<claimprefix>@<finalroundhashprefix>`(표시 12@12, round 최소 12)이며 stale 최종 snapshot을 거부. legacy는 기존 plain prefix(8+) 유지 |
+| `sage review-loop decide --run-id ID --finding F --claim H --fix\|--accept --reason R --decided-by W` | 크리티컬 P2 하나에 대한 개발자 결정(수정·잔여 수용)을 그 라운드의 지적 내용(주장 해시)에 묶어 기록. 정책2 `--claim`은 `next`의 `<claimprefix>@<finalroundhashprefix>`(표시 12@12, round 최소 12)이며 stale 최종 snapshot을 거부. legacy는 기존 plain prefix(8+) 유지 |
 | `sage review-loop ledger add\|show\|render [--cycle-stem S]` | 사이클 이월 장부. `add` 는 범위 밖 결정·알려진 변경 전 결함, `render` 는 패킷의 「결정·잔여」 절 |
 | `sage review-loop abort --run-id ID --reason R --confirmed-by W --confirm USER_STOPPED` | 명시적 사용자 중단. 미승인 `BLOCKED/USER_STOPPED`를 기록하고 지적·사용량·cap을 보존. Fast 종료 전에 live 리뷰를 먼저 중단 |
 | `sage review-loop close` | `--result APPROVED\|BLOCKED`로 loop 종료. 사이클 상한에서 멈추면 `--result BLOCKED --reason CYCLE_CAP` |
-| `sage review-loop close --reason USER_AUTHORIZED_EARLY --authorization-reason R --confirmed-by W --confirm USER_AUTHORIZED_EARLY` | 사용자 승인으로 수렴 전 종료 (보증 저하 표기 필수) |
-| `sage review-loop close --result APPROVED --reason CONVERGED_RESIDUAL --iterations N` | `converge_on: blocking` run 에서 차단 지적 0·비차단 잔여만 남았을 때의 승인. 보증 저하 `REDUCED_BY_POLICY` (표기 필수) |
+| `sage review-loop close --run-id ID --result APPROVED --reason USER_AUTHORIZED_EARLY --iterations N --authorization-reason R --confirmed-by W --confirm USER_AUTHORIZED_EARLY` | 사용자 승인으로 수렴 전 종료 (보증 저하 표기 필수) |
+| `sage review-loop close --run-id ID --result APPROVED --reason CONVERGED_RESIDUAL --iterations N` | `converge_on: blocking` run 에서 차단 지적 0·비차단 잔여만 남았을 때의 승인. 보증 저하 `REDUCED_BY_POLICY` (표기 필수) |
 | `sage retro --feature STEM` | 완료 사이클 회고 노트와 distillation 입력 생성 |
 | `sage retro --check NOTE` | 회고 노트가 빈 템플릿이 아닌지 검사 |
 
-정책2 blocking의 이월 Critical(P2 전체 차단 경로 제외)을 실제 수정한 경우에는 `refuted` 대신
-`status: fixed`로 기록합니다. 정확한 origin·주장·영향 메타와 사용자 fix 결정이 일치해야 하며,
-`critical_review.resolution`에 비어 있지 않은 실제 변경 근거 `change`와 검증 배열 `verification`을
-넣습니다. 검증 항목은 고유 `refuter`, `verdict: verified|unverified|uncertain`, 비어 있지 않은 `reason`이며,
-`verified`가 max(설정 refuters 수, 도착한 고유 검증자 수)의 엄격 과반이며 해당 지적의
-`refute_pending: false`여야 합니다.
-fix 선택·빈 근거·동률·중복 검증자는 해결이 아닙니다. terminal `fixed`는 resolution·검증 근거·원 결정을
-보존하며 REFUTE 표를 수정확인으로 재해석하지 않습니다. 일반 finding/legacy 동작은 유지하고 일반 개수
-산출은 fixed를 보수적으로 생존으로 셉니다. 검증된 v2 전이만 이를 제외합니다. 감사-only 승인 소비자도
-close 직전 감사 prefix의 공통 verdict를 재검산하므로 APPROVED 표기나 정상 hash chain만으로 차단을
-우회할 수 없습니다.
-부수효과로 해결됐다는 설명만으로는 자동 해소하지 않습니다. 정확한 fix 권한이 없으면 활성 목록에
-보존하고 최종 사용자 판단 뒤 위 fixed 근거로 확인합니다.
+### 이월 크리티컬 P2의 수정 확인
+
+정책 2의 `blocking` 리뷰에서 이월 크리티컬 P2를 실제 수정했다면 `status: fixed`로 기록합니다.
+모든 P2를 차단하는 설정은 기존 절차를 따릅니다.
+
+1. **수정 권한을 확인합니다.** origin·주장·영향이 사용자가 `fix`로 결정한 항목과 정확히 일치해야 합니다. 권한이 없으면 최종 사용자 판단까지 활성 목록에 둡니다.
+2. **실제로 바뀐 내용을 기록합니다.** `critical_review.resolution.change`에 비어 있지 않은 변경 근거를 적고 `verification` 배열을 추가합니다. 수정 결정이나 부수적으로 해결됐다는 설명만 있는 지적은 계속 활성입니다.
+3. **검증표를 확인합니다.** 배열 항목마다 고유한 `refuter`, `verdict`(`verified`·`unverified`·`uncertain`), 비어 있지 않은 `reason`이 필요합니다. `verified` 수가 설정된 반박자 수와 제출된 고유 검증자 수 중 더 큰 값의 과반이어야 합니다. `refute_pending`은 `false`여야 합니다.
+
+`fixed` 전이는 변경 근거·검증표·원래 결정을 보존합니다. 수정 검증에는 `verification`에 기록한 검증표만 집계합니다. 기존 반박표(`refute`)를 수정 검증 근거로 다시 쓰지 않습니다.
+일반 집계에서는 v2 검산기가 전이를 수락할 때까지 `fixed`를 생존 지적으로 셉니다.
+일반 지적과 버전 없는 run의 처리는 기존 절차를 따릅니다.
+감사 전용 소비자도 종료 직전에 공통 판정을 다시 계산합니다. `APPROVED` 표기와 정상 해시 체인이 있어도 공통 판정에서 차단 조건을 다시 확인해야 합니다.
+
+### 리뷰어 결과와 조기 종료
 
 리뷰어 출력의 `REVIEWER_*` 줄, 실패 사유별 처리, 사용량 기록 방법은 [교차 리뷰](cross-review.md)에 있습니다.
 
 조기 종료는 `pdca.review_loop.early_completion.enabled: true`가 필요하고, `sage review-loop next`가
 `CONTINUE`를 권고하거나 사용자가 정할 상한에서 멈춘 상태(`STOP BUDGET_ITER`, `ASK CYCLE_CAP`)에서
-쓸 수 있습니다. 반복 횟수 면제가 아니라 **잔여 비차단 위험을 사용자가 명시적으로 인수**하는 것이라,
-다음은 승인으로도 통과하지 않습니다 — 라운드 0건 또는 `minimum_completed_rounds` 미만, `severity_block`
-심각도의 미해결 finding, architecture escalation과 `BLOCKED_ARCH`, 토큰 예산 초과(`BUDGET_TOK`), Done
-Criteria 미해결과 revision 재실행 누락, acceptance `FAIL`, waiver 없는 필수 `NOT TESTED`, 감사 손상과
-chain/seq 실패, 결속 불일치. 종료 안내는 마지막 라운드 사이드카의 잔여 지적 목록을 보여 줍니다.
+쓸 수 있습니다.
+
+조기 종료는 **잔여 비차단 위험을 사용자가 명시적으로 인수**하는 절차입니다. 아래 조건에 해당하면 조기 종료가 차단됩니다.
+
+- **필수 리뷰 부족** — 완료한 라운드가 0건이거나 `minimum_completed_rounds` 미만, Done Criteria 미해결, revision 재실행 누락.
+- **차단 지적 또는 상한** — `severity_block` 심각도의 미해결 지적, 아키텍처 에스컬레이션(`BLOCKED_ARCH`), 토큰 예산 초과(`BUDGET_TOK`).
+- **인수 근거 부족** — acceptance `FAIL`, 유효한 면제 없이 남은 필수 `NOT TESTED`.
+- **감사 오류** — 감사 기록 손상, 체인·순서 검증 실패, 결속 불일치.
+
+종료 안내는 마지막 라운드 사이드카의 잔여 지적 목록을 보여 줍니다.
 
 판정 토큰은 호환을 위해 `APPROVED`를 유지하므로, Phase 05 문서가 어떻게 도달했는지를 적습니다. 차단
 여부를 정하는 것은 표기의 **존재가 아니라 값**입니다.
 `Review-Assurance: REDUCED_BY_USER_AUTHORIZATION` 또는 `Review-Close-Reason: USER_AUTHORIZED_EARLY`
-중 하나라도 적혀 있으면 보증 저하를 자칭한 것으로 봅니다. 자칭했거나 감사가 실제로 조기 종료로
+중 하나라도 적혀 있으면 보증 저하를 자칭한 것으로 봅니다.
+
+자칭했거나 감사가 실제로 조기 종료로
 닫혔다면, 네 표기(`Review-Assurance`, `Review-Close-Reason`, `Review-Rounds`, `Residual-Findings`)가
-fence 밖에 정확히 하나씩 있어야 하고 값이 감사 레코드와 일치해야 합니다. 정상 종료한 run이 보증
+fence 밖에 정확히 하나씩 있어야 하고 값이 감사 레코드와 일치해야 합니다.
+
+정상 종료한 run이 보증
 저하를 자칭하면 차단되고, 반대로 조기 종료한 run이 표기를 빠뜨려도 차단됩니다 — 후자는 서버 권위도
 같은 기준으로 봅니다. `Review-Rounds: 3` 같은 중립 표기 한 줄만 있는 것은 막지 않습니다.
 `Review-Rounds`의 `(configured max: <max>)`도 대조 대상입니다 — 그 값이 "몇 번 중 몇 번"의 분모라,
-부풀리거나 낮춰 적으면 얼마나 건너뛴 리뷰인지가 다르게 읽힙니다. 상한을 설정하지 않은 프로젝트는
+부풀리거나 낮춰 적으면 얼마나 건너뛴 리뷰인지가 다르게 읽힙니다.
+
+상한을 설정하지 않은 프로젝트는
 감사와 같은 낱말인 `unbounded`를 적습니다. `--survived-by-severity`의 합계는 `--survived`와 정확히
 같아야 합니다 — `P0=0`만 적어 차단 finding을 숨기는 것을 막습니다.
 
 차단 기준 수렴(`converge_on: blocking`)의 잔여 승인 `CONVERGED_RESIDUAL` 도 같은 네 표기를 쓰고, 값만
 다릅니다 — `Review-Assurance: REDUCED_BY_POLICY`, `Review-Close-Reason: CONVERGED_RESIDUAL`. 누가 잔여를
 받아들였는지(그 자리의 사용자 vs 프로젝트 정책)를 값으로 가릅니다. 두 토큰 중 하나만 적어도 자칭이고,
-감사의 종료 사유와 다른 값을 적으면 차단됩니다. 서버 권위는 이 run 의 보증 수준을 `REDUCED_BY_POLICY` 로
+감사의 종료 사유와 다른 값을 적으면 차단됩니다.
+
+서버 권위는 이 run 의 보증 수준을 `REDUCED_BY_POLICY` 로
 기록합니다. 잔여 승인 close 는 감사 무결성·Done Criteria·acceptance 검사를 조기 종료와 같은 기준으로
 거치고, 잠금 안에서 판정을 다시 계산해 그 사이 라운드나 결정이 붙었으면 거부합니다. `blocking` run 에서
 생존 지적이 남았으면 `CONVERGED`·`DRY` 승인은 종료 검산 mode 와 무관하게 거부됩니다 — 잔여를 안은

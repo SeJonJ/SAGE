@@ -8,10 +8,13 @@ Claude Code와 Codex는 root 스킬 `sage-cycle`, `sage-plan`, `sage-team`, `sag
 `sage-cycle-fast`, `sage-plan-fast`, `sage-team-fast`의 공유/개인 원문을 schema 2 catalog로
 자동 공급합니다. SessionStart startup은 본문을 뒤따르는 UserPromptSubmit에 맡기며,
 resume/fork/compact는 사용자 메시지 없이도 진행할 수 있어 현재 묶음을 다시 공급합니다.
+
 검증한 호스트는 Claude Code 2.1.318과 Codex CLI 0.166.0입니다. 격리 consumer에서
 14개 source의 원문/hash 전달, 수동 압축·resume 경로와 한도/차단·외부 수리 복귀를 native
 호스트와 로컬 mock endpoint로 확인했습니다. mock가 유도한 Skill/read-tool 진입은 실제 도구
-경로의 전송 시험이며 실제 모델의 자발적 선택 시험은 아닙니다. 별도 실제 모델
+경로의 전송 시험이며 실제 모델의 자발적 선택 시험은 아닙니다.
+
+별도 실제 모델
 `claude-opus-5-5`/`gpt-6.1-sol`의 유한 표본에서는 표준 두 출처·Fast 네 출처의 적용,
 수동·자동 압축 뒤 현재 view 유지와 후속 검증 응답을 관측했습니다. 모든 호스트 버전·미래
 모델/세션의 준수, 임의 장기 안정성, 모든 worker의 자체 압축/fork 복구를 보장하지 않습니다.
@@ -20,7 +23,9 @@ source는 `skills/<id>/shared|personal`별 한 번만 실리고 target은 source
 표준은 공유 표준 → 개인 표준, Fast는 공유 표준 → 공유 Fast → 개인 표준 → 개인 Fast입니다.
 7종 모두 같은 root 문맥에 노출되지만 각 CORE는 자신의 고정 id view만 적용합니다.
 필수 CORE·프로젝트 정책·독립 gate > 공유 > 개인 우선순위이며 묶음의 존재는 호출·Fast
-전환·사람 승인이 아닙니다. 다른 target 적용 방지는 위 유한 모델 행동 표본의 범위에서 확인한 계약입니다.
+전환·사람 승인이 아닙니다.
+
+다른 target 적용 방지는 위 유한 모델 행동 표본의 범위에서 확인한 계약입니다.
 현재 경계의 빈 catalog도 이전 지침을 대체하며 다른 checkout의 개인 파일은 상속하지 않습니다.
 
 worker 4종의 공유 물리 합성과 역할별 본문/ref packet은 유지합니다. root 7종 묶음을 worker에
@@ -34,11 +39,14 @@ worker 4종의 공유 물리 합성과 역할별 본문/ref packet은 유지합�
 작업은 유효 입력 공급 전까지 보류하지만 일반 대화·읽기·진단·독립 규칙이 허용하는 원문 수리는
 계속할 수 있습니다. 생성물 쓰기 보호·profile/runtime 무결성·독립 phase/risk gate는 유지합니다.
 사용자가 문제 파일·원인·관측치·한도·단위를 확인해 내용을 직접 조정한 뒤 다음 요청에서
-재검사합니다. SAGE는 원문을 자동 이전·축약·분할하지 않습니다.
+재검사합니다.
+
+SAGE는 원문을 자동 이전·축약·분할하지 않습니다.
 `profile_yaml_json_mismatch` 같은 무결성 오류는 별도이며, 차단된 경우 외부 터미널에서
 `sage generate --kind hook --write --target <claude|codex|both>`로 YAML/compiled JSON을
 정합화합니다. 실제 설치 host를 유지하세요. `render_sync_required`는 기존 `sage sync-overlays`로
 동기화하며 profile도 바뀌었다면 generate 후 sync 순서입니다. `sage doctor`는 진단만 수행합니다.
+
 install/sync/upgrade 및 hook generate는 적용 전 shared/personal·크기·host를 같은 기준으로
 검사합니다. validate는 실제 설치 host의 전달 오류를 명시 검출하며 Codex-only에 Claude 한도를
 적용하지 않습니다. 진단에서0을 반환하는 doctor를 적용 가능 판정으로 사용하지 마세요.
@@ -53,6 +61,7 @@ reentry·declared-risk 여유 2,500 units를 남기며 최종 병합된 한 `add
 [공식 문서](https://code.claude.com/docs/en/hooks#json-output)도 각 문자열 필드의 10,000자 제한과
 이를 올릴 설정이 없음을 설명합니다. 공통 ceiling에 맞는 단일 10,000-byte source도 wrapper와
 다른 source를 더한 Claude 결과에서는 거부될 수 있습니다. 이는 기존 입력의 새 지원 제한입니다.
+
 `sage doctor`의 `catalog_input=VALID`와 `[claude|codex] catalog_budget=SUPPORTED|EXCEEDED`를
 구분하고 실제 호스트의 관측치·한도·단위를 확인하세요. 한도 오류는 사용자가 내용을
 지원 범위로 조정한 뒤 다시 검사합니다. 본문을 자동 축약·분할하거나 preview/모델 fetch로
@@ -106,6 +115,7 @@ Codex global scope 업그레이드는 설치·hook 생성·overlay·검증과 �
 `SKILL.md`의 바이트·권한·존재 상태와 소유가 확인된 은퇴 스킬을 복원합니다. 이번에 만든
 파일은 제거하며, 무관한 전역 스킬과 소유가 확인되지 않은 동명 스킬은 보존합니다.
 기존 `CODEX_HOME` 자체가 심볼릭 링크인 구성은 지원하며, 실행 중 링크 대상 교체는 거부합니다.
+
 프로젝트와 Codex 전역 home 경로가 겹치면 변경 전에 중단합니다. 별도 전역 home이나
 project-local scope를 선택하세요.
 전역 스킬 쓰기나 소유가 확인된 은퇴 스킬 제거가 실패하면 upgrade도 실패합니다.
@@ -217,7 +227,9 @@ sage upgrade --apply    # 이행
 정상적인 구 레이아웃에 직접 작성한 project hook이나 review strategy가 있으면 **경로 이행만
 보류하고 기존 `scripts/sage_harness/`에서 버전과 관리 자산을 갱신합니다.** 사용자 코드를
 옮기거나 비활성화하지 않습니다. `sage upgrade --check`로 계획과 차단 사유를 먼저 확인하고,
-`--apply`로 적용하세요. installed/generated 버전 차이 때문에 `--force`가 필요하다는 안내가
+`--apply`로 적용하세요.
+
+installed/generated 버전 차이 때문에 `--force`가 필요하다는 안내가
 나오면 계획을 확인한 뒤 `sage upgrade --apply --force`로 진행합니다. 기존 버전 차이의
 명시적 확인 절차는 유지하며, `--force`도 코드 손상이나 경로 충돌을 무시하지 않습니다.
 
@@ -348,7 +360,9 @@ apply 도중 IDE·다른 세션이 만든·고친 파일까지 되돌리거나 �
 1.3.3 까지는 Windows 에서 두 명령이 항상 `secure read failed ... Permission denied` 로 거부됐습니다. 1.3.4 부터는
 Windows 에서도 동작합니다. 그래도 거부되면 오류 끝에 `[report: os=… python=… stage=… error=… path=…]` 한 줄이
 붙습니다. 이슈를 올릴 때 이 줄을 함께 붙여 주세요 — 이 줄에는 프로젝트 기준 상대 경로만 들어갑니다. 오류
-문장의 앞부분에는 절대 경로가 들어 있으니 공개 이슈에 붙이기 전에 지우세요. 기능을 잠시 끄려면 profile 의
+문장의 앞부분에는 절대 경로가 들어 있으니 공개 이슈에 붙이기 전에 지우세요.
+
+기능을 잠시 끄려면 profile 의
 `context_management.compaction.enabled: false` 로 둡니다. host 전환(Claude↔Codex)은 단계 문서(Cycle-Stem)로
 계속 이어집니다.
 
@@ -357,7 +371,9 @@ Windows 에서도 동작합니다. 그래도 거부되면 오류 끝에 `[report
 Windows 에서는 요청한 제거가 모두 끝난 뒤에도 uninstall 이 만든 임시 보관소(`.sage-install-backup-<token>-*`)가
 프로젝트 루트와 `.claude\`·`.codex\` 아래에 남고, 결과가 `PARTIAL`, 종료 코드가 1 로 나올 수 있습니다(알려진 결함,
 [#30](https://github.com/SeJonJ/SAGE/issues/30)). 화면의 「직접 지워도 됩니다」 목록에 나온 경로는 지운 파일의 사본이라
-직접 지워도 됩니다. 남아 있어도 다시 `sage install`·`upgrade` 하는 데는 영향이 없습니다. 스크립트에서 uninstall 의 종료
+직접 지워도 됩니다.
+
+남아 있어도 다시 `sage install`·`upgrade` 하는 데는 영향이 없습니다. 스크립트에서 uninstall 의 종료
 코드로 성공을 판단한다면 이 경우를 감안하세요.
 
 ## `--host`, `--kind`, `--skill-scope` 누락
@@ -491,7 +507,9 @@ override로 면제되지 않습니다.
 
 같은 stem의 Phase 00만 먼저 수정하세요. 정확한 `## 5. Done Criteria`, 양의 `Done-Criteria-Revision`,
 `[ ]`·`[x]`·사유 있는 `[~]` 형식을 복구합니다. 기준 문구나 범위가 바뀌었다면 revision을 올리고
-Changed-At·Reason·Affected-Phases·Summary를 기록한 뒤 영향 phase를 순서대로 재실행합니다. 기존 Phase
+Changed-At·Reason·Affected-Phases·Summary를 기록한 뒤 영향 phase를 순서대로 재실행합니다.
+
+기존 Phase
 05 승인은 재사용하지 말고 새 review loop를 `--cycle-stem`과 함께 수행한 뒤, APPROVED close가 출력한
 `Phase00-Hash`와 새 `Loop-Run`을 Phase 05에 기록하세요. Phase 00과 후속 phase를 한 번에 수정하면
 pre-write 상태를 검증할 수 없어 차단되므로 나눠서 씁니다.
@@ -591,6 +609,7 @@ Phase 00에서 전환했다면 01~03을 그대로 작성해야 합니다. 전환
 조기 종료는 `pdca.review_loop.early_completion.enabled: true`가 필요하고, `sage review-loop next`가
 `CONTINUE`를 권고하거나 사용자가 정할 상한(`STOP BUDGET_ITER`, `ASK CYCLE_CAP`)에서 멈췄을 때 쓸 수
 있습니다. `CONVERGED`면 정상 close를 쓰고, `BUDGET_TOK`·`BLOCKED_ARCH`는 승인으로 닫을 수 없습니다.
+
 영수증 합계 오류는 `--survived-by-severity`의 합이 그 라운드의 `--survived`와 다르다는 뜻입니다 —
 `P0=0`만 적어 차단 finding을 숨기는 것을 막는 검사라 우회 경로가 없습니다.
 
@@ -621,12 +640,13 @@ run 은 항상 사이클에 묶입니다. 라운드 상한(`pdca.review_loop.max
 - 패키지만 올리고(`pipx upgrade`) 프로젝트 자산을 갱신하지 않으면 스킬이 이전 버전 그대로라, 에이전트가
   이 규칙을 모른 채 거부를 만납니다. 업그레이드 뒤 `sage upgrade --apply` 로 자산까지 갱신하십시오.
 
-`next` 가 `NEXT: ASK kind=CYCLE_CAP` 을 내면 사이클이 상한에 닿은 것이고, 사용자가 정하기 전에는
-`round` 가 거부됩니다. 계속하려면 `sage review-loop decide --run-id <id> --cycle continue --extend <N>
---reason <사유> --decided-by <이름>`, 남은 비차단 지적을 인수하려면 조기 종료, 멈추려면
-`close --result BLOCKED --reason CYCLE_CAP` 입니다. `decide` 는 상한에 닿은 뒤에만 받습니다 — 미리 늘려
-두면 「상한에서 묻는다」는 계약이 사라지기 때문입니다. 업그레이드 전에 사이클 없이 열린 run 은 상한을
-소급 적용하지 않고 `show` 에 따로 표시합니다.
+`sage review-loop next`가 `NEXT: ASK kind=CYCLE_CAP`을 표시하면 사이클이 라운드 상한에 닿은 것입니다. 사용자가 결정할 때까지 CLI가 `sage review-loop round`를 거부합니다.
+
+- **계속하기.** `sage review-loop decide --run-id <id> --cycle continue --extend <N> --reason <사유> --decided-by <이름>`으로 허용 횟수를 늘립니다. 이 명령은 상한에 닿은 뒤에만 사용할 수 있습니다.
+- **남은 비차단 지적 인수하기.** [조기 종료 절차](cli-reference.md#리뷰어-결과와-조기-종료)를 따릅니다.
+- **멈추기.** `sage review-loop close --run-id ID --result BLOCKED --reason CYCLE_CAP --iterations N`으로 닫습니다.
+
+업그레이드 전에 사이클 없이 열린 run에는 사이클 상한을 소급 적용하지 않으며 `sage review-loop show`에 따로 표시됩니다.
 
 ## 크리티컬 P2 최종 결정 전이라 라운드·종료가 거부됨 (`converge_on: blocking`)
 
@@ -635,37 +655,30 @@ run 은 항상 사이클에 묶입니다. 라운드 상한(`pdca.review_loop.max
 [sage review-loop] 결정 거부: 정책2 --claim은 현재 표시된 <claim>@<final-round> 토큰이 필요합니다(round prefix 최소 12). 현재 최종 snapshot을 보여 주고 다시 판단받으세요.
 ```
 
-`converge_on: blocking`으로 연 run은 크리티컬 P2를 자동으로 고치지 않습니다. 신규 CLI run의 내부
-정책2에서는 P0/P1과 다른 자동 재작업 차단을 먼저 해결하며 중간 Critical 사용자 응답을 요구하지 않습니다.
-그 차단이 0인 완전한 라운드 뒤 완전한 확인 라운드 1회를 수행합니다. 확인 중 새 P0/P1이나 다른 차단이
-발생하면 재작업으로 돌아가고, 새 Critical만 발견되면 최종 목록에 추가하며 확인을 자동 반복하지 않습니다.
-이전 활성 Critical은 새 발견 dedup과 별도로 origin 5필드를 이월·재검토해야 하며, 누락·빈 목록은 해결
-증거가 아닙니다. 렌즈 부분 완료·timeout·미탐색·반박 미결은 확인 완료가 아니며 Fast 하한도 유지됩니다.
+모든 P2를 차단하도록 지정하지 않은 신규 `blocking` 리뷰의 크리티컬 P2는 정책 2의 최종 판단 절차를 따릅니다.
 
-`next`가 `NEXT: ASK kind=CRITICAL_P2 findings=…`를 내면 최종 목록을 개발자에게 보고하고
-`sage review-loop decide --run-id <id> --finding <id> --claim <claimprefix>@<finalroundhashprefix>
---fix|--accept --reason <사용자 원문> --decided-by <이름>`으로 항목마다 기록하십시오. 표시된 12@12
-토큰을 복사하며 final round prefix는 최소 12자여야 합니다. 결정은 정확한 origin·주장·최종 round에
-결속되어 stale 답변은 거부됩니다. 부분 결정은 나머지 ASK를 유지하며 임의 다음 라운드·승인을 열지
-않습니다. fix 권한은 해결 증거가 아니므로 독립 재검증이 필요하고, accept는 같은 origin·주장·영향에만
-적용됩니다. 사용자 최종 판단을 기다리는 동안에는 run을 열린 상태로 두고 `Final Status: APPROVED`를 쓰지 마십시오. 사용자가 검토 자체를 중단하면 `review-loop abort`로 미승인 중단합니다.
+1. **확인 라운드 전.** P0·P1과 다른 자동 재작업 차단을 처리합니다. 완전한 라운드에서 이 차단이 0건이고 활성 크리티컬 P2가 남으면 확인 라운드를 한 번 더 실행합니다.
+2. **확인 중.** 새 자동 재작업 차단이 생기면 재작업으로 돌아갑니다. 새 크리티컬 P2는 최종 목록에 추가합니다. 기존 활성 크리티컬 P2는 다섯 가지 origin 필드와 함께 이월하고 다시 검토합니다. 렌즈 누락·시간 초과·미탐색·반박 미완료를 해소하고 Fast라면 최소 라운드도 충족합니다.
+3. **`NEXT: ASK kind=CRITICAL_P2`가 표시될 때.** 최종 목록을 사용자에게 보고합니다. 표시된 `--claim <claimprefix>@<finalroundhashprefix>` 값과 사용자 답변을 그대로 써서 항목마다 [결정 명령](cli-reference.md#리뷰와-루프)으로 기록합니다. 표시는 12@12 형식이며 라운드 해시 접두부는 최소 12자입니다.
 
-정책2 blocking의 이월 Critical(P2 전체 차단 경로 제외)을 실제 수정한 경우에는 `refuted` 대신
-`status: fixed`로 기록합니다. 정확한 origin·주장·영향 메타와 사용자 fix 결정이 일치해야 하며,
-`critical_review.resolution`에 비어 있지 않은 실제 변경 근거 `change`와 검증 배열 `verification`을
-넣습니다. 검증 항목은 고유 `refuter`, `verdict: verified|unverified|uncertain`, 비어 있지 않은 `reason`이며,
-`verified`가 max(설정 refuters 수, 도착한 고유 검증자 수)의 엄격 과반이며 해당 지적의
-`refute_pending: false`여야 합니다.
-fix 선택·빈 근거·동률·중복 검증자는 해결이 아닙니다. terminal `fixed`는 resolution·검증 근거·원 결정을
-보존하며 REFUTE 표를 수정확인으로 재해석하지 않습니다. 일반 finding/legacy 동작은 유지하고 일반 개수
-산출은 fixed를 보수적으로 생존으로 셉니다. 검증된 v2 전이만 이를 제외합니다. 감사-only 승인 소비자도
-close 직전 감사 prefix의 공통 verdict를 재검산하므로 APPROVED 표기나 정상 hash chain만으로 차단을
-우회할 수 없습니다.
-부수효과로 해결됐다는 설명만으로는 자동 해소하지 않습니다. 정확한 fix 권한이 없으면 활성 목록에
-보존하고 최종 사용자 판단 뒤 위 fixed 근거로 확인합니다.
+결정은 항목의 origin·주장·최종 라운드에 결속됩니다. 일부만 결정하면 나머지는 계속 `ASK`입니다. 판단을 기다리는 동안 새 라운드나 승인은 보류합니다.
 
-확인 전 상한에 닿으면 미해결 부분 목록과 미검증 범위를 보고하고 현재 `next`의 허용된
-`BLOCKED BUDGET_ITER`/`BLOCKED CYCLE_CAP` 경로를 따르십시오. 예산·상한은 자동 연장하지 않습니다.
+- **`fix`** — 수정 후 독립적으로 재검증합니다.
+- **`accept`** — 같은 origin·주장·영향의 지적에 적용됩니다.
+- **사용자가 리뷰 자체를 중단** — `sage review-loop abort`로 미승인 중단을 기록합니다.
+
+수정한 지적이 최종 목록에 계속 나오면 **사용자의 정확한 `fix` 결정, 실제 변경 근거, 설정된 반박자 수와
+고유 검증자 수 중 더 큰 값의 과반 확인**을 점검하세요. 세 조건을 만족한 정책 2 이월 지적은 `status: fixed`로 기록할 수 있습니다.
+아직 조건을 충족하지 못한 경우 활성 지적으로 남겨 최종 판단을 받습니다.
+[기록 필드와 검산 기준](cli-reference.md#이월-크리티컬-p2의-수정-확인)을 참조하세요.
+
+확인 전에 상한에 닿으면 미해결 지적과 미검증 범위를 보고합니다.
+
+- **`STOP BUDGET_ITER`** — `BLOCKED/BUDGET_ITER` 사유로 닫습니다.
+- **`ASK CYCLE_CAP`** — 사용자가 중단을 결정하면 `BLOCKED/CYCLE_CAP`으로 닫습니다.
+
+예산과 상한은 자동 연장하지 않습니다.
+
 버전 없는 legacy run은 기존 즉시 ASK·plain claim prefix(8자 이상)를 유지하며 소급 변환하지 않습니다.
 기본 `all`과 전 P2 차단 경로는 기존 규칙을 유지하며 새 공개 설정은 없습니다.
 
@@ -687,9 +700,13 @@ Review-Assurance 선언은 fence 밖에 정확히 1개여야 함(found 0)
 
 기준은 표기의 존재가 아니라 **값**입니다. `Review-Assurance` 에 `REDUCED_BY_USER_AUTHORIZATION`·
 `REDUCED_BY_POLICY`, 또는 `Review-Close-Reason` 에 `USER_AUTHORIZED_EARLY`·`CONVERGED_RESIDUAL` 중 하나라도
-적으면 보증 저하를 자칭한 것입니다. 자칭했거나 감사가 그 사유(조기 종료·잔여 승인)로 닫혔다면 네 표기(`Review-Assurance`, `Review-Close-Reason`,
+적으면 보증 저하를 자칭한 것입니다.
+
+자칭했거나 감사가 그 사유(조기 종료·잔여 승인)로 닫혔다면 네 표기(`Review-Assurance`, `Review-Close-Reason`,
 `Review-Rounds`, `Residual-Findings`)를 모두 적고 값이 감사 레코드와 일치해야 합니다 — 조기 종료는
-`REDUCED_BY_USER_AUTHORIZATION`, 잔여 승인은 `REDUCED_BY_POLICY` 입니다. 정상 수렴한
+`REDUCED_BY_USER_AUTHORIZATION`, 잔여 승인은 `REDUCED_BY_POLICY` 입니다.
+
+정상 수렴한
 run이라면 그 두 값을 적지 않습니다. `Review-Rounds: 3` 같은 중립 표기만 있는 것은 막지 않습니다.
 `Review-Rounds`의 `(configured max: <max>)`도 감사와 같아야 합니다. 상한이 없는 프로젝트는 감사와
 같은 낱말인 `unbounded`를 적습니다.
@@ -932,7 +949,9 @@ Phase 00~06 문서가 한국어로 쓰이는 것은 이 설정과 무관합니�
 
 ## 검증 명령을 실행하지 않았는데 exit 0인 경우
 
-`NO_EVIDENCE`는 profile 부재 또는 해당 level의 명령 0개 실행입니다. profile과 `verification.commands`를 확인하고 필요한 검증을 준비한 뒤 다시 실행하세요. 부분 PASS라면 실행/생략 목록과 실제 요구 ID를 함께 확인합니다. 필수 실행 증거 부재는 `NOT TESTED`이며 단순 exit 0으로 바꾸지 않습니다. non-force 설치는 구 runner·문서를 유지하거나 CORE trust 변경을 거부할 수 있으므로 설치본을 확인하세요. 기존 업데이트 절차로 명시적으로 갱신하되 개인 runner는 보존합니다. Windows의 `/` 소유 선언 보호는 1.3.8부터 포함됩니다. legacy 경로의 구판 runner는 소유 바이트 증거가 부족하면 안전하게 남을 수 있으며 수동 정리 전에 내용을 확인하세요.
+`NO_EVIDENCE`는 profile 부재 또는 해당 level의 명령 0개 실행입니다. profile과 `verification.commands`를 확인하고 필요한 검증을 준비한 뒤 다시 실행하세요. 부분 PASS라면 실행/생략 목록과 실제 요구 ID를 함께 확인합니다. 필수 실행 증거 부재는 `NOT TESTED`이며 단순 exit 0으로 바꾸지 않습니다. non-force 설치는 구 runner·문서를 유지하거나 CORE trust 변경을 거부할 수 있으므로 설치본을 확인하세요.
+
+기존 업데이트 절차로 명시적으로 갱신하되 프로필에 소유권을 선언한 프로젝트 runner는 보존합니다. Windows의 `/` 소유 선언 보호는 1.3.8부터 포함됩니다. legacy 경로의 구판 runner는 소유 바이트 증거가 부족하면 안전하게 남을 수 있으며 수동 정리 전에 내용을 확인하세요.
 
 ## 리뷰를 중단하거나 정상 BLOCKED 종료해야 함 (1.3.12)
 

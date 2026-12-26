@@ -29,7 +29,9 @@ Python: `/Users/sejon/project/sage_project_worktree/overlay-local-consumer-env/b
 1. helper 구현 전 `python -m unittest scripts.sage_harness.hooks.tests.test_release_readiness.TestConsumerIntegrity`를 실행했다. 3 tests, failures3, exit1. missing helper의 CLI exit2와 명시적인 `isolated consumer helper is not implemented` assertion이 RED 원인이다. 새 검증 경로 부재를 먼저 확인했다.
 2. helper/CI 구현 후 같은 명령은 3 tests, OK, exit0, 10.392s였다. 실제 wheel build/install, bootstrap 거부2, 정상 validate0, 실제 runtime drift 거부3, engine sentinel 불변을 확인했다. `PYTHONPATH`에 import시 예외를 내는 `sage.py`, 가짜 `SAGE_RESOURCE_ROOT`, 원본을 가리키는 `SAGE_PROJECT_ROOT`를 넣은 상태에서 통과했다.
 3. 후속 `TestConsumerIntegrity.test_work_inside_engine_is_rejected_before_writing`, `.test_engine_sentinels_detect_created_profile_and_changed_manifest`, `.test_independent_bundle_check_rejects_record_tampering` 세 항목을 `python -m unittest`로 실행했다. 3 tests, OK, exit0, 0.006s. engine 내부 scratch 거부/무생성, manifest 변조·profile 생성 감지, wheel RECORD 변조 거부를 확인했다.
-4. readiness module의 61개 중 fresh wheel 전체 경로 1개를 명시적으로 선택하지 않고 나머지 60개를 실행했다. 60 tests, failures0/errors0/skipped0, exit0. parent가 A5 제품 runtime 수리 중임을 알렸고 최종 freeze 후 전체 candidate를 재실행하기로 분담했기 때문이다. 이 선택 제외를 skip 또는 전체 module PASS로 세지 않는다. [상세 로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-ci/readiness-scoped.log), [선택·집계](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-ci/readiness-scoped-summary.json).
+4. readiness module의 61개 중 fresh wheel 전체 경로 1개를 명시적으로 선택하지 않고 나머지 60개를 실행했다. 60 tests, failures0/errors0/skipped0, exit0. parent가 A5 제품 runtime 수리 중임을 알렸고 최종 freeze 후 전체 candidate를 재실행하기로 분담했기 때문이다. 이 선택 제외를 skip 또는 전체 module PASS로 세지 않는다.
+
+   상세 로그 (로컬 검증 자료 `overlay-context-phase04-ci/readiness-scoped.log`), 선택·집계 (로컬 검증 자료 `overlay-context-phase04-ci/readiness-scoped-summary.json`).
 5. `git diff --check` exit0. 변경 helper와 readiness test의 `ast.parse` 통과. `python -I scripts/ci/check_consumer_integrity.py --help` exit0.
 
 첫 3개 GREEN의 wheel은 병행 A5 runtime 재작업 전 후보이며 이후 제품 소스가 바뀔 수 있다. 시험용 TemporaryDirectory는 정상 종료 때 제거되어 해당 첫 후보의 wheel/hash 원자료는 보존하지 않았다. 따라서 이 관측을 최종 후보의 package acceptance로 승격하지 않는다. 후속 source snapshot 기록 추가 후 전체 helper는 아직 다시 실행하지 않았다. 최종 freeze source에서 parent가 재실행한 report/wheel/source hash가 최종 후보 근거다.
@@ -40,4 +42,6 @@ Python: `/Users/sejon/project/sage_project_worktree/overlay-local-consumer-env/b
 
 ## 최종 frozen candidate 재실행
 
-parent가 통합 소스 freeze 뒤 공식 runner R5와 별도 helper를 실행했다. runner exit0, Python 검사 실행4,066건(반복 포함)/skip14/실패0/ERROR0이다. 별도 helper도 exit0이며 원자료는 `/Users/sejon/project/sage_project_worktree/overlay-context-phase04-final-consumer-r5/report.json`이다. wheel SHA256 `6cd508988e48635284c70ac2e90407aa2698d0842eef640b1f4b84bb001cde40`, source snapshot digest `709b1e07b4a0929f196f4a6b395dfa3ed508f8c0caee42055a6c7f77cc7936f9`;8개 subprocess 단계가 각각 기대 rc와 일치했고 engine sentinel 불변이다. 초기 삭제된 후보의 관측과 구분해 이 최종 후보/wheel/log를 보존한다. 제품 source 시작/종료 맵은 동일하다. 이후 phase 분석 문서만 갱신했다. 원격 CI/다른 OS 실행/05 독립 리뷰는 여전히 미실행이다.
+parent가 통합 소스 freeze 뒤 공식 runner R5와 별도 helper를 실행했다. runner exit0, Python 검사 실행4,066건(반복 포함)/skip14/실패0/ERROR0이다. 별도 helper도 exit0이며 원자료는 `/Users/sejon/project/sage_project_worktree/overlay-context-phase04-final-consumer-r5/report.json`이다.
+
+wheel SHA256 `6cd508988e48635284c70ac2e90407aa2698d0842eef640b1f4b84bb001cde40`, source snapshot digest `709b1e07b4a0929f196f4a6b395dfa3ed508f8c0caee42055a6c7f77cc7936f9`;8개 subprocess 단계가 각각 기대 rc와 일치했고 engine sentinel 불변이다. 초기 삭제된 후보의 관측과 구분해 이 최종 후보/wheel/log를 보존한다. 제품 source 시작/종료 맵은 동일하다. 이후 phase 분석 문서만 갱신했다. 원격 CI/다른 OS 실행/05 독립 리뷰는 여전히 미실행이다.

@@ -35,7 +35,9 @@ SessionStart supplies `sage context restore --active-cycle=<stem>` when snapshot
 exist. The CLI rechecks the active cycle and review audit. It selects from the
 verified packet metadata and permits a return from a historical higher phase only
 with evidence of rework or a subsequent review. It reads one selected briefing.
-Uncertain or invalid recovery requires diagnosis. Re-establish current phase evidence
+Uncertain or invalid recovery requires diagnosis.
+
+Re-establish current phase evidence
 before saving a new checkpoint through the normal workflow. An older engine that lacks
 the option needs an upgrade alongside the installed project assets. Automatic
 rework from a historical 05 or 06 requires review audit evidence. With missing

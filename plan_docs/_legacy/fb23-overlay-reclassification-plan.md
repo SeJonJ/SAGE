@@ -58,6 +58,7 @@ acceptance matrix 가 완전한지)는 어떤 오라클도 재검하지 않는�
 멤버십은 **"primary 워크플로 기여가 floored 인가"**로 정한다: leader/sage-cycle/sage-team 은
 primary 기여(plan/phase 존재·사이클 시퀀싱)가 구조 오라클로 floored → (b). **qa 는 primary
 기여 자체가 미검증 내용(04 진위)**이라 (c) 로 남긴다 — 실행 재검 오라클(FB24/SD-9) 완성 시 재검토.
+
 이 구분은 `test_overlay_reclassification_backing.py::TestAcceptanceContentGapIsPreExisting` 가 고정한다.
 
 ## 4. 후보별 backing 오라클 매핑 · 예상 판정
@@ -98,17 +99,22 @@ floor 를 못 낮춤을 증명해야 한다.
 ① **재분류**: 테스트 GREEN 인 자산을 `INDEPENDENT_ORACLE_COMPOSE_ALLOWED` 에 등록,
    `GATE_BEARING_UNBACKED` 에서 제거. `classify()` 결과 (c)→(b) 전환.
 ② **조건부 2 판정**: sage-team/qa 는 적대적 테스트 결과로 등록/잔류 결정(선언 아님).
+
 ③ **backing 레코드 + 강제 테스트**: `overlay_classify.py` 에 `BACKING`(자산→오라클 근거)
    dict 추가 + "모든 `INDEPENDENT_ORACLE_COMPOSE_ALLOWED` 항목은 BACKING 근거와 적대적
    테스트를 가진다" 를 강제하는 메타 테스트(등록만 하고 근거·테스트 없는 항목 = FAIL).
 ④ **적대적 우회 회귀 테스트**: 자산별 malicious-overlay 사이클 상태로 오라클을 구동해
-   여전히 BLOCK 임을 assert. review_loop-OFF projection 포함. (자산별 신규 테스트 케이스.)
+   여전히 BLOCK 임을 assert.
+
+review_loop-OFF projection 포함. (자산별 신규 테스트 케이스.)
 ⑤ **spec 오버레이 선언 flip**: 재분류 자산의 `templates/core/{agents,skills}/…` 스펙에서
    `- self_overlay: unsupported` → `- overlay: optional` (기존
    `test_reference_specs_advertise_only_executable_overlay_eligibility` 계약 충족).
+
 ⑥ **주석/문서 갱신**: `overlay_classify.py` line 13 "SD-8 …" 주석을 FB23 backing 근거 +
    FB24/FB25 제외 사유로 교체. `overlay-composition-plan.md` §8/§11 상태 갱신.
    `test_gate_bearing_blocked` 를 남은 (c) 집합만 검사하도록 수정.
+
 ⑦ **AGENT_GUIDE per-render (b)-claude 합성 문구**: 재분류 자산이 claude 렌더에서 오버레이
    합성됨을 명시하는 per-render directive.
 ⑧ **codex 적대적 리뷰 3~7R**(model=gpt-5.6-sol, effort=high), teeth 재현 후 수용.

@@ -35,7 +35,9 @@ If `sage/project-profile.yaml` is unbootstrapped — `project.name` empty, or
 other work**. The fastest path is the **`$sage-init` skill** (installed to the explicit
 global `$CODEX_HOME/skills/sage-init/` or project-local `.codex/skills/sage-init/`
 scope by `sage install --host codex --skill-scope <scope>`); invoke it with
-`$sage-init`. It interviews the user → fills the profile values → hands off to
+`$sage-init`.
+
+It interviews the user → fills the profile values → hands off to
 `sage generate` / `sage validate`. Underlying protocol:
 `docs/agent/bootstrap-authoring.md`.
 

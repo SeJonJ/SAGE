@@ -131,7 +131,9 @@ host 등록 판정은 **present · absent · unknown 세 값**이다. 파싱 실
 
 ### G3-a. 영수증은 잔재보다 오래 산다
 
-`present` 또는 `unknown` 잔재가 하나라도 남으면 manifest tree(`docs/sage_harness`)를 삭제하지 않고 `uninstall.receipt_retained_for_residual`로 `PRESERVE`한다. 증거를 먼저 버리면 다음 실행은 그 파일이 왜 거기 있는지 증명할 방법을 잃는다. 잔재가 남아 있는 동안 매 실행은 **mutation 없는 `PARTIAL(1)`**이고 같은 경로·사유·손상 좌표·등록 상태를 다시 출력한다. 사용자가 손상을 복구해 SAGE 등록을 뺄 수 있게 된 실행에서만 manifest tree를 마지막 논리 자산으로 제거한다. 잔재가 남은 상태에서 CLI 패키지를 먼저 제거하면 host가 없는 실행 파일을 부르므로 그 순서를 고지한다.
+`present` 또는 `unknown` 잔재가 하나라도 남으면 manifest tree(`docs/sage_harness`)를 삭제하지 않고 `uninstall.receipt_retained_for_residual`로 `PRESERVE`한다. 증거를 먼저 버리면 다음 실행은 그 파일이 왜 거기 있는지 증명할 방법을 잃는다. 잔재가 남아 있는 동안 매 실행은 **mutation 없는 `PARTIAL(1)`**이고 같은 경로·사유·손상 좌표·등록 상태를 다시 출력한다.
+
+사용자가 손상을 복구해 SAGE 등록을 뺄 수 있게 된 실행에서만 manifest tree를 마지막 논리 자산으로 제거한다. 잔재가 남은 상태에서 CLI 패키지를 먼저 제거하면 host가 없는 실행 파일을 부르므로 그 순서를 고지한다.
 
 ### G3-b. 손상은 좌표로 보고하고 내용은 싣지 않는다
 
@@ -445,7 +447,9 @@ SAGE CLI로 사이클을 열지 않으므로 cycle 결속은 문서 규약으로
   수단(`dir_fd`)이 없어 안전한 제거를 보장할 수 없다. 안전 구현은 EH-30으로 이관했다.
   (사용자 결정 (b), 2026-08-29 Asia/Seoul)
   **실행 증거:** GitHub Actions run `33357375454`(소스 `142764e`)의
-  `uninstall consumer contract` 9 job이 모두 통과했다. Ubuntu·macOS는 Python
+  `uninstall consumer contract` 9 job이 모두 통과했다.
+
+  Ubuntu·macOS는 Python
   3.10·3.11·3.12에서 실제 제거, Windows는 같은 3개 버전에서 계획 성공·mutation
   거부(exit 2)·무변경을 확인했다.
 - [x] 공백·Unicode 프로젝트 경로에서 통과한다.
@@ -502,49 +506,63 @@ SAGE CLI로 사이클을 열지 않으므로 cycle 결속은 문서 규약으로
 - Changed-At: Phase 02 Gate (사용자 결정)
 - Reason: rebase 이후 R1~R7을 실제로 대조했고, 그 결과와 사용자 결정 UD-1~UD-6이 계약을 바꿨다.
 - Affected-Phases: 00·01·02 · 위키 SSOT
-- Summary: R2에서 복구 오라클의 두 규칙(파괴적 명령 금지 + BLOCK 당 실행 가능한 명령 최소 하나)이 함께 걸린다는 것을 확인해, `BLOCKED(2)` 복구를 읽기 전용 `--check --verbose` → 수동 Action → 재검증 세 단계로 확정했다(UD-4). UD-5 (b)로 project 범위의 `$CODEX_HOME` 격리를 **쓰기 금지에서 접근 금지**로 넓히고, 전역 "존재 보고"를 "미검사 고지"로 바꿨다 — 보지 않은 것을 봤다고 말하지 않는다. UD-3 (c)로 `--json`을 추가하되 네 상태의 exit code는 고정하고 `--allow-partial`은 만들지 않는다. UD-1 (a)·UD-2 (a)·UD-6 (a)를 확정하고, RU-2 수용 기록에 severity·영향·재현 조건·owner·follow-up EH-29·재검토 조건을 채웠다. R3~R6 실측 정정(`install.py` 1,665줄 유지, hook runtime 22개, manifest property 14개, 서브커맨드 25개)도 함께 반영했다. Phase 03 진입을 READY로 전환한다.
+- Summary: R2에서 복구 오라클의 두 규칙(파괴적 명령 금지 + BLOCK 당 실행 가능한 명령 최소 하나)이 함께 걸린다는 것을 확인해, `BLOCKED(2)` 복구를 읽기 전용 `--check --verbose` → 수동 Action → 재검증 세 단계로 확정했다(UD-4). UD-5 (b)로 project 범위의 `$CODEX_HOME` 격리를 **쓰기 금지에서 접근 금지**로 넓히고, 전역 "존재 보고"를 "미검사 고지"로 바꿨다 — 보지 않은 것을 봤다고 말하지 않는다.
+
+  UD-3 (c)로 `--json`을 추가하되 네 상태의 exit code는 고정하고 `--allow-partial`은 만들지 않는다. UD-1 (a)·UD-2 (a)·UD-6 (a)를 확정하고, RU-2 수용 기록에 severity·영향·재현 조건·owner·follow-up EH-29·재검토 조건을 채웠다. R3~R6 실측 정정(`install.py` 1,665줄 유지, hook runtime 22개, manifest property 14개, 서브커맨드 25개)도 함께 반영했다. Phase 03 진입을 READY로 전환한다.
 
 ### Revision 10
 
 - Changed-At: Phase 05
 - Reason: event 별 handler 계약을 비워 둔 것이 틀렸다. 공식 hooks reference 는 "Not all events support every hook type." 을 명시하고 세 그룹을 나열하는데, 앞 회차에 문서 **요약**을 읽고 제한이 없다고 결론했다. 그 사이 `SessionStart` 의 prompt hook 이 손상 없이 통과해 문서가 다시 쓰였다.
 - Affected-Phases: 01, 02, 03, 04
-- Summary: Phase 00 자체와 위키 SSOT 도 함께 고쳤다. 공식 표를 `EVENT_HANDLER_KINDS["claude"]` 에 세 그룹 그대로 옮겼다(전체 13 · `prompt`·`agent` 제외 18 · early 2). codex 에는 복사하지 않고 host 분리를 유지한다. 공식 event 계약표가 등록된 host(현재 claude)의 미등록 event 는 전부 허용으로 추정하지 않고 `unknown_event` 손상으로 보존한다(FR-E04l). 검사가 제한을 주입하던 방식을 걷어내고 **production 표를 그대로 읽도록** 다시 썼으며, 표를 비우는 mutation 이 실패하는 것으로 그것을 고정했다. UNI-AC52 의 PASS 를 철회하고 다시 세웠다. Phase 04 질문 10 은 결정 질문이 아니라 **제 확인이 틀렸던 항목**으로 정정했다. 원격 증거(UNI-AC26·AC30·AC30w)는 계속 NOT TESTED 다.
+- Summary: Phase 00 자체와 위키 SSOT 도 함께 고쳤다. 공식 표를 `EVENT_HANDLER_KINDS["claude"]` 에 세 그룹 그대로 옮겼다(전체 13 · `prompt`·`agent` 제외 18 · early 2). codex 에는 복사하지 않고 host 분리를 유지한다. 공식 event 계약표가 등록된 host(현재 claude)의 미등록 event 는 전부 허용으로 추정하지 않고 `unknown_event` 손상으로 보존한다(FR-E04l).
+
+  검사가 제한을 주입하던 방식을 걷어내고 **production 표를 그대로 읽도록** 다시 썼으며, 표를 비우는 mutation 이 실패하는 것으로 그것을 고정했다. UNI-AC52 의 PASS 를 철회하고 다시 세웠다. Phase 04 질문 10 은 결정 질문이 아니라 **제 확인이 틀렸던 항목**으로 정정했다. 원격 증거(UNI-AC26·AC30·AC30w)는 계속 NOT TESTED 다.
 
 ### Revision 9
 
 - Changed-At: Phase 05
 - Reason: 같은 전역 경로를 두 가족이 주장해 한 경로에 `DELETE` 와 `PRESERVE` 가 함께 생겼다(P0 · J7·UNI-AC04 위반). 손상 manifest 의 사용자 key 가 진단에 원문으로 실렸고(P1), 판정이 host·event 를 받지 않았다(P1).
 - Affected-Phases: 01, 02, 03, 04
-- Summary: Phase 00 자체와 위키 SSOT 도 함께 고쳤다. 정규화 경로 기준 단일 action registry 를 계획 층에 두고, 충돌은 우선순위를 정하거나 덮지 않고 `uninstall.action_conflict` 로 `BLOCKED(2)` 처리한다. 실행 층도 lock 전에 같은 검사를 한다. 위반 dict 를 만드는 자리 하나에 관문을 걸어 사용자 제어 문자열을 가리고 `index` 좌표로 대신한다 — install 과 uninstall 이 같은 안전한 값을 소비한다. `classify_host_bytes(raw, commands, host)` 로 host 를 넘기고 event 별 허용 종류를 host 로 갈린 표 하나에 뒀다. Phase 04 acceptance 표의 separator 와 상태 셀을 게이트 파서 계약에 맞춰, 실제 `acceptance_findings()` 가 오류 0·미해결 3(원격 대기)만 남긴다. UNI-AC04 와 전역 가족 판정을 철회 후 재작성했다. 원격 증거(UNI-AC26·AC30·AC30w)는 계속 NOT TESTED 다.
+- Summary: Phase 00 자체와 위키 SSOT 도 함께 고쳤다. 정규화 경로 기준 단일 action registry 를 계획 층에 두고, 충돌은 우선순위를 정하거나 덮지 않고 `uninstall.action_conflict` 로 `BLOCKED(2)` 처리한다. 실행 층도 lock 전에 같은 검사를 한다. 위반 dict 를 만드는 자리 하나에 관문을 걸어 사용자 제어 문자열을 가리고 `index` 좌표로 대신한다 — install 과 uninstall 이 같은 안전한 값을 소비한다. `classify_host_bytes(raw, commands, host)` 로 host 를 넘기고 event 별 허용 종류를 host 로 갈린 표 하나에 뒀다.
+
+  Phase 04 acceptance 표의 separator 와 상태 셀을 게이트 파서 계약에 맞춰, 실제 `acceptance_findings()` 가 오류 0·미해결 3(원격 대기)만 남긴다. UNI-AC04 와 전역 가족 판정을 철회 후 재작성했다. 원격 증거(UNI-AC26·AC30·AC30w)는 계속 NOT TESTED 다.
 
 ### Revision 8
 
 - Changed-At: Phase 05
 - Reason: 파괴적 계획의 경로 권위와 실제 host schema 경계가 틀렸다. manifest asset key가 경로 조각으로 쓰이는데 문법을 보지 않아 계획이 write root 밖을 가리켰고(P0·J8), classifier가 모든 handler에 `command`를 요구해 정상 Claude prompt hook을 손상으로 오판했다(P1).
 - Affected-Phases: 01, 02, 03, 04
-- Summary: Phase 00 자체와 위키 SSOT도 함께 고쳤다. 자산 key 문법 검증을 공통 계약에 넣고 id 판정은 `hook_launcher.valid_hook_id` 정본을 재사용한다(FR-H04e). `_manifest_skill_ids`와 `_global_actions`에 2차 방어를 걸어 계약을 우회한 호출도 조회 전에 막는다(FR-H04f). handler 검증을 `type` 우선으로 갈라 종류별 필수 필드를 보고, 소유권 비교와 투영을 `type == "command"`로 한정했다(FR-E04i·FR-E04j). Done Criteria를 parser 계약에 맞췄다 — `Changed-At`·`Affected-Phases` 형식을 고치고, 원격 증거 대기 항목은 `[~]`가 아니라 미해결 `[ ]`로 되돌렸다(`[~]`는 같은 줄 `(N/A: reason)` 전용). Phase 01 acceptance separator도 정식 Markdown으로 고쳤다. UNI-AC42·AC46 계열 PASS를 철회하고 새 증거로 다시 세웠다. 원격 증거(UNI-AC26·AC30·AC30w)는 계속 NOT TESTED다.
+- Summary: Phase 00 자체와 위키 SSOT도 함께 고쳤다. 자산 key 문법 검증을 공통 계약에 넣고 id 판정은 `hook_launcher.valid_hook_id` 정본을 재사용한다(FR-H04e). `_manifest_skill_ids`와 `_global_actions`에 2차 방어를 걸어 계약을 우회한 호출도 조회 전에 막는다(FR-H04f). handler 검증을 `type` 우선으로 갈라 종류별 필수 필드를 보고, 소유권 비교와 투영을 `type == "command"`로 한정했다(FR-E04i·FR-E04j).
+
+  Done Criteria를 parser 계약에 맞췄다 — `Changed-At`·`Affected-Phases` 형식을 고치고, 원격 증거 대기 항목은 `[~]`가 아니라 미해결 `[ ]`로 되돌렸다(`[~]`는 같은 줄 `(N/A: reason)` 전용). Phase 01 acceptance separator도 정식 Markdown으로 고쳤다. UNI-AC42·AC46 계열 PASS를 철회하고 새 증거로 다시 세웠다. 원격 증거(UNI-AC26·AC30·AC30w)는 계속 NOT TESTED다.
 
 ### Revision 7
 
 - Changed-At: Phase 05
 - Reason: 통합을 절반만 한 자리가 정확히 갈라졌다. 공통 계약이 receipt 의 컨테이너 타입만 확인해 빈 receipt 가 소유권 증거로 통과했고(P0), host classifier 가 모양만 확인해 내용이 깨진 항목을 `strippable` 로 처리해 손상 파일의 bytes 가 바뀌었다(P1).
 - Affected-Phases: 01, 02, 03, 04
-- Summary: Phase 00 자체와 위키 SSOT 도 함께 고쳤다. `assets` 항목·`core_renders` receipt·skill receipt 의 깊은 검증을 전부 `manifest_contract` 로 옮기고 install 은 code 를 문장으로 만드는 일만 남겼다(FR-H04d). host 항목의 `matcher`(있을 때)·`type`·`command` 타입을 검증하고, 중복 key 와 비표준 JSON constant 를 fail-closed 로 판정한다(FR-E04g·FR-E04h). `uninstall_smoke` 의 이중 relpath 를 고쳐 상대 경로를 직접 소비하고 절대 경로를 거부한다. root 밖 표기를 `<outside-project>` 로 바꿨다(FR-H11b). Done Criteria 를 실제 증거에 따라 표시하고(89 항목 `[x]`, 원격 매트릭스 1 항목 `[~]`) 새 계약 7항목을 더했다. Phase 01 acceptance 표의 separator 를 정식 Markdown 으로 고쳤다. UNI-AC22·AC42·AC42a 의 PASS 를 철회하고 새 증거로 다시 세웠다. 05 질문 6·7 은 승인받았고, 7 의 조건이던 renderer 동시 확인 검사를 더했다. 원격 증거(UNI-AC26·AC30·AC30w)는 계속 NOT TESTED 다.
+- Summary: Phase 00 자체와 위키 SSOT 도 함께 고쳤다. `assets` 항목·`core_renders` receipt·skill receipt 의 깊은 검증을 전부 `manifest_contract` 로 옮기고 install 은 code 를 문장으로 만드는 일만 남겼다(FR-H04d). host 항목의 `matcher`(있을 때)·`type`·`command` 타입을 검증하고, 중복 key 와 비표준 JSON constant 를 fail-closed 로 판정한다(FR-E04g·FR-E04h). `uninstall_smoke` 의 이중 relpath 를 고쳐 상대 경로를 직접 소비하고 절대 경로를 거부한다.
+
+  root 밖 표기를 `<outside-project>` 로 바꿨다(FR-H11b). Done Criteria 를 실제 증거에 따라 표시하고(89 항목 `[x]`, 원격 매트릭스 1 항목 `[~]`) 새 계약 7항목을 더했다. Phase 01 acceptance 표의 separator 를 정식 Markdown 으로 고쳤다. UNI-AC22·AC42·AC42a 의 PASS 를 철회하고 새 증거로 다시 세웠다. 05 질문 6·7 은 승인받았고, 7 의 조건이던 renderer 동시 확인 검사를 더했다. 원격 증거(UNI-AC26·AC30·AC30w)는 계속 NOT TESTED 다.
 
 ### Revision 6
 
 - Changed-At: Phase 05
 - Reason: 재검토가 P0 둘을 포함한 결함 다섯을 실측으로 짚었다. 안전 경계와 증거 판정이 **주석이 말한 규칙과 다르게** 동작하고 있었다.
 - Affected-Phases: 01, 02, 03, 04
-- Summary: Phase 00 자체와 위키 SSOT 도 함께 고쳤다. G8을 root 직계 자식까지로 넓히고 전역 skill root에도 같은 경계를 걸었다 — 기존 조건은 `/usr`·`/opt`·`/Users`를 통과시켰고, 주석은 막는다고 적혀 있었다. G8-a로 manifest 구조 계약을 install과 공유하도록 세웠다 — 최상위가 dict인지까지만 보던 판정이 `{}`를 정상 증거로 읽어 첫 실행이 증거를 지우고 두 번째가 `COMPLETE(0)`를 냈다. G8-b로 경로 표기를 하나로 모았다(FR-H11). host JSON 판정을 전수 검증과 clean-only 투영 두 단계로 분리했다 — 손상 블록에서 멈춰 뒤쪽 등록을 놓쳤고, hooks 배열의 비객체 항목을 손상으로 보지 않아 손상 문서를 다시 썼다. UNI-AC22·AC09·AC09a·AC14의 PASS를 철회하고 새 증거로 다시 세웠다. 원격 증거(UNI-AC26 Linux·UNI-AC30·UNI-AC30w)는 계속 NOT TESTED다.
+- Summary: Phase 00 자체와 위키 SSOT 도 함께 고쳤다. G8을 root 직계 자식까지로 넓히고 전역 skill root에도 같은 경계를 걸었다 — 기존 조건은 `/usr`·`/opt`·`/Users`를 통과시켰고, 주석은 막는다고 적혀 있었다. G8-a로 manifest 구조 계약을 install과 공유하도록 세웠다 — 최상위가 dict인지까지만 보던 판정이 `{}`를 정상 증거로 읽어 첫 실행이 증거를 지우고 두 번째가 `COMPLETE(0)`를 냈다. G8-b로 경로 표기를 하나로 모았다(FR-H11).
+
+  host JSON 판정을 전수 검증과 clean-only 투영 두 단계로 분리했다 — 손상 블록에서 멈춰 뒤쪽 등록을 놓쳤고, hooks 배열의 비객체 항목을 손상으로 보지 않아 손상 문서를 다시 썼다. UNI-AC22·AC09·AC09a·AC14의 PASS를 철회하고 새 증거로 다시 세웠다. 원격 증거(UNI-AC26 Linux·UNI-AC30·UNI-AC30w)는 계속 NOT TESTED다.
 
 ### Revision 5
 
 - Changed-At: Phase 03
 - Reason: 손상된 host JSON이 빈 registration으로 접혀 경로가 계획에서 사라졌다. 첫 실행이 manifest까지 지우고, 손상 파일이 남은 두 번째 실행이 `COMPLETE(0)`를 냈다.
 - Affected-Phases: 01, 02, 03, 04
-- Summary: Phase 00 자체와 위키 SSOT 도 함께 고쳤다. host JSON 판정을 단일 typed outcome으로 통합하고 등록 상태를 `present`/`absent`/`unknown` 셋으로 갈랐다(G3 확장). 파싱·인코딩·I/O 실패는 `absent`가 아니라 `unknown`이며, manifest `installed_hosts`가 설치를 증명하면 `PRESERVE`에 반드시 포함된다. G3-a(영수증은 잔재보다 오래 산다)와 G3-b(손상은 좌표로 보고하고 내용은 싣지 않는다)를 신설했다. 별도 blocker였던 부분 write 후 rollback 거부(P0)와 계획 단계 손상 입력의 traceback(P1)도 함께 닫았다. UNI-AC15의 PASS를 철회했다가 사유를 기록하고 다시 세웠다.
+- Summary: Phase 00 자체와 위키 SSOT 도 함께 고쳤다. host JSON 판정을 단일 typed outcome으로 통합하고 등록 상태를 `present`/`absent`/`unknown` 셋으로 갈랐다(G3 확장). 파싱·인코딩·I/O 실패는 `absent`가 아니라 `unknown`이며, manifest `installed_hosts`가 설치를 증명하면 `PRESERVE`에 반드시 포함된다. G3-a(영수증은 잔재보다 오래 산다)와 G3-b(손상은 좌표로 보고하고 내용은 싣지 않는다)를 신설했다.
+
+  별도 blocker였던 부분 write 후 rollback 거부(P0)와 계획 단계 손상 입력의 traceback(P1)도 함께 닫았다. UNI-AC15의 PASS를 철회했다가 사유를 기록하고 다시 세웠다.
 
 ### Revision 1
 

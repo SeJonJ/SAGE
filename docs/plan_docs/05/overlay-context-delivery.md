@@ -52,7 +52,9 @@ R2는 다시 fresh 다섯 Codex 관점과 fresh Claude가 **전체9파일 재작
 | F03 | 두 host local upgrade가 primary만 바꾼 뒤 전체sync | 계획에 기록된 두 local CORE를 기존 transaction에서 먼저 갱신해 secondary 구selector 오류 방지 |
 | F04 | P→비SAGE N 전환에서 이전 catalog가 최신으로 남음 | 해당 전환에 기존schema의 N empty catalog를 공급하고 P의 독립 baseline/risk소유 유지 |
 
-네 건은 원래 전달·원본 보존·업그레이드 계약 복원이다. 새 인증/다중 정책 집계/상태DB/secondary-global설치 동작은 만들지 않았다. F05~F12의 원문과 두 표는 `triage-r1-final.json`에 보존하며 반증된 지적을 개발 범위로 자동 확대하지 않았다. unused P 검증 전제 추가, identity 강화, in-chat repair 우회는 승인된 경계를 바꾸는 제안이다. 빈 fixture 부모, 서로 다른 wheel 시험 맥락의 반복, 미입증 source manifest stale, 지원 producer에 없는 multiline risk/JSONscalar 주장도 추가 증거 뒤 두 반박자가 반증했다. 초기 판정의 변경 이유도 보존했다.
+네 건은 원래 전달·원본 보존·업그레이드 계약 복원이다. 새 인증/다중 정책 집계/상태DB/secondary-global설치 동작은 만들지 않았다. F05~F12의 원문과 두 표는 `triage-r1-final.json`에 보존하며 반증된 지적을 개발 범위로 자동 확대하지 않았다. unused P 검증 전제 추가, identity 강화, in-chat repair 우회는 승인된 경계를 바꾸는 제안이다.
+
+빈 fixture 부모, 서로 다른 wheel 시험 맥락의 반복, 미입증 source manifest stale, 지원 producer에 없는 multiline risk/JSONscalar 주장도 추가 증거 뒤 두 반박자가 반증했다. 초기 판정의 변경 이유도 보존했다.
 
 ## R2 실제 반환과 반박 공백 해소
 
@@ -99,7 +101,9 @@ R11 log SHA `3db24271bbec5a75a463f66d1758356a817938ee9289f2e6c7c17b70a4e66bf6`; 
 
 새 P→N empty 조합은 **실제 설치 entry/adapter protocol replay**이며 자연 발생 native host/model이 그 조합을 생성·적용했다고 주장하지 않는다. 기존 native/model은 관측 버전의 유한 표본이다. remote CI, 다른OS전수, 실사용/전역설치는 미실행이다.
 
-Claude의 명시적 비차단 note5개는 원문 `reviews-r2/peer/parsed.json`과 `round2-final.json`에 그대로 있다. 손상 legacy scope의 정확한 외부repair route, 이번R2에서 재독하지 않은 routing helper/anchor, 비SAGE의 특이 sage경로, primary-global+secondary-local 정확 E2E조합, installed_hosts없는dualmanifest의 실제producer 확인이다. 두 반박자도 이 note들이 새 입증결함이나 mandatory acceptance gap을 구성하지 않는다고 판단했다. 이를 검증 완료로 바꾸거나 후속 개발에 자동 편입하지 않는다.
+Claude의 명시적 비차단 note5개는 원문 `reviews-r2/peer/parsed.json`과 `round2-final.json`에 그대로 있다. 손상 legacy scope의 정확한 외부repair route, 이번R2에서 재독하지 않은 routing helper/anchor, 비SAGE의 특이 sage경로, primary-global+secondary-local 정확 E2E조합, installed_hosts없는dualmanifest의 실제producer 확인이다.
+
+두 반박자도 이 note들이 새 입증결함이나 mandatory acceptance gap을 구성하지 않는다고 판단했다. 이를 검증 완료로 바꾸거나 후속 개발에 자동 편입하지 않는다.
 
 ## 다음 단계
 

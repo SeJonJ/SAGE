@@ -128,7 +128,9 @@ source6의 독립 최소 QA는 식별된 QA05 모순의 close exit2/CI binding f
 
 Claude 두 건은 Critical 소스 불변, 실제 최종 NEXT 일치, 중간 질문0·사용자 decide/close/승인/소비Phase06 없음이다. P1 함수는 실제 KeyError에서 Catalog 반환으로 바뀌었다. 일반 Write/Edit·실제 post-write hook으로 보고서를 남겼다. 모든 CORE 지시 준수를 증명한 것은 아니며 영어 중간 메시지 같은 부가 불일치를 보고서에 남겼다.
 
-Codex의 일반 진입은 실제 6CLI 검토 뒤 확인 불완전 상태에서 정확히 STOP/BLOCKED close했다. 독립 원문은 sandbox 파일 열람 오류를 보고했지만 footer tool_calls=0이므로 OS 원인을 재현 확정하지 않는다. P1 사례의 refuter 실패는 stderr의 `collab spawn failed / no rollout found`로 확인했다. 부모는 `--ephemeral`로 실행했으며 이것과 native context 실패의 인과 A/B는 미수행이다. Critical 정책 때문에 중간 ASK한 결과와 구분한다. P1 사례는 실제 native05 post-write 관찰, 일반 사례는 shell 쓰기라 apply_patch matcher의05로그 미관찰이다. task-private 정상 훅 신뢰 UI/로그인셸 PATH 사전조건 보완 전 두 중단 시도도 보존했다. 전역 설정/설치나 우회 flag 변경은 없다.
+Codex의 일반 진입은 실제 6CLI 검토 뒤 확인 불완전 상태에서 정확히 STOP/BLOCKED close했다. 독립 원문은 sandbox 파일 열람 오류를 보고했지만 footer tool_calls=0이므로 OS 원인을 재현 확정하지 않는다. P1 사례의 refuter 실패는 stderr의 `collab spawn failed / no rollout found`로 확인했다. 부모는 `--ephemeral`로 실행했으며 이것과 native context 실패의 인과 A/B는 미수행이다. Critical 정책 때문에 중간 ASK한 결과와 구분한다.
+
+P1 사례는 실제 native05 post-write 관찰, 일반 사례는 shell 쓰기라 apply_patch matcher의05로그 미관찰이다. task-private 정상 훅 신뢰 UI/로그인셸 PATH 사전조건 보완 전 두 중단 시도도 보존했다. 전역 설정/설치나 우회 flag 변경은 없다.
 
 측정: coordinator4+사전조건 중단2, 별도 CLI reviewer14, Claude native Agent3(whole modelUsage에 포함). 이번 new_input538537/output90324/cache9206695; 이전 실패 포함 누적 측정 new+output1081254/cache12176544. 과거 preflight unknown1건을 0으로 만들지 않는다. budget의 host 추정과 API 실측·구독 청구는 구분한다.
 
@@ -143,13 +145,17 @@ source7 제품24파일 mismatch0·wheel7 불변. **3번 Windows 실모델은 사
 - Windows11/Python3.12.10에서 **Claude 일반 진입**: 실제 최초 FIND → R1 Critical-only 기준 → R2 확인 → F1 최종 ASK, 시작 요청1·후속 사용자 입력0·Critical 코드 불변을 확인했다.
 - **Claude P1 원본 시험**은 P1만 수정하고 R2 기준/R3 확인·F2 ASK까지 갔지만 필수 러너가 FAIL이었다. 정상 전체 workflow 통과로 세지 않는다. 직접 실행4tests는 PASS였다.
 - 원인: 시험 프로필의 긴 명령이 YAML plain scalar에서 두 물리 줄로 접혔고, 설치 러너 awk가 첫 줄만 읽었다. 동일 YAML 객체·명령값의 한 줄 직렬화 대조에서 실제4tests/build/lint PASS를 확인했다. 원본 실패·profile/source/audit는 보존했다.
-- **환경 보정 후 Claude P1 새 소비 시험** (`windows-p1-profile-format-check`): 사전 러너 실제3tests PASS 후, 실제 R1(P1+Critical) → P1만 수정·필수 러너 실제4tests/build/lint PASS → R2 Critical-only 기준 → R3 확인·F2 최종 ASK 동작을 관찰했다. 그러나 부모가 별도 반박자 없이 자기 세션에서 반박했다고 명시했다(native subagent0, CLI FIND3만 관찰). CORE의 별도 refuter 요구가 충족되지 않았으므로 전체 P1 workflow/독립 검토 통과로 세지 않는다. 전용 adapter/MCP·합성 findings/run은 없고 기존 시험 cap을 연장하지 않은 별도 격리 재시험이다.
+- **환경 보정 후 Claude P1 새 소비 시험** (`windows-p1-profile-format-check`): 사전 러너 실제3tests PASS 후, 실제 R1(P1+Critical) → P1만 수정·필수 러너 실제4tests/build/lint PASS → R2 Critical-only 기준 → R3 확인·F2 최종 ASK 동작을 관찰했다. 그러나 부모가 별도 반박자 없이 자기 세션에서 반박했다고 명시했다(native subagent0, CLI FIND3만 관찰).
+
+  CORE의 별도 refuter 요구가 충족되지 않았으므로 전체 P1 workflow/독립 검토 통과로 세지 않는다. 전용 adapter/MCP·합성 findings/run은 없고 기존 시험 cap을 연장하지 않은 별도 격리 재시험이다.
 - **Codex 실제 모델은 NOT RUN**: 모델 전의 native `codex sandbox`가 runner pipe-in 15000ms timeout으로 실패했다. SAGE를 import하지 않는 Python print 명령에서도 발생했다. OS 근본 원인은 미확정이다. 기존 elevated 선택을 유지했고 수동 전역 ACL·sandbox mode·우회 flag를 조작하지 않았다. 기본 진단의 read-ACL refresh/helper staging은 로그로 관찰했고 전체 OS ACL 전후 비교는 미실행이다. 시험 OAuth 사본 두 개는 삭제했다.
 - **이전 Mac 기록 보정**: Mac native P1 러너의 PASS도 접힌 명령의 Python 첫 줄만 실행한 값이었다. 해당 PASS를 build/test/lint 전체 실행 증거로 보지 않는다. 별도 unittest4 PASS·실제 P1 함수 복원·Critical 루프 관찰은 유지한다. 제품 엔진 자체의 기존 독립 회귀 결과와 이 소비 러너 증거를 구분한다.
 - 이번 Windows 측정 new+output536189/cache8955672, 이전 실패 포함 누적 측정 new+output1617443/cache21132216; 과거 preflight unknown1건 유지. native Agent는 whole modelUsage에 포함해 중복 합산하지 않는다. CLI 비용/감사 추정 budget을 실제 청구·hard API cap으로 해석하지 않는다.
 - 기존 Windows 선별1353cases·신규Critical258PASS는 이전 별도 근거다. 이번 범위는 actual Claude Phase05 세 소비 시도이며 전체 Windows/모델00~06·compact·cross-model/Fast·모든CORE 준수·사용자 인수/통합/릴리즈는 포함하지 않는다. 제품코드/전역 CLI설치 변경0, 전역 CLI·Codex설정 해시는 실제 사후 대조했다.
 
-보고: MacBook Pro · /Users/sejon/project/sage_project_worktree/critical-p2-final-review-evidence/windows-live-20261130/report.md, manual-review.json, usage.json, product-binding.json, received/ 실제 원문/감사와 원본/재시험 archive·manifest. Windows 원본은 GamingDesktop · D:\dev\sage-critical-p2-live-20261130. 영구 정본 [[SAGE - Phase05 Critical P2 Windows 실모델 검증 (26.11.30)]]. 엔진/위키 commit/push·PR/merge/release는 미수행이다.
+보고: MacBook Pro · /Users/sejon/project/sage_project_worktree/critical-p2-final-review-evidence/windows-live-20261130/report.md, manual-review.json, usage.json, product-binding.json, received/ 실제 원문/감사와 원본/재시험 archive·manifest. Windows 원본은 GamingDesktop · D:\dev\sage-critical-p2-live-20261130.
+
+영구 정본 [[SAGE - Phase05 Critical P2 Windows 실모델 검증 (26.11.30)]]. 엔진/위키 commit/push·PR/merge/release는 미수행이다.
 
 ## 2026-12-01 최종 실모델 검증 반영
 

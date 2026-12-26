@@ -4,7 +4,9 @@
 
 4차 weatherapp 평가: Phase 05 가 단발 리뷰로 돌고 `.sage/loop_audit.jsonl` 이 한 줄도 안 찍혔는데도
 06 작성이 통과했다. 원인 — `pre_implementation_gate_core._report_gate` 는 **05 문서의 `APPROVED`
-마커만** 검사한다(`pre_implementation_gate_core.py:171-195`). 적대적 루프가 실제로 돌았는지(audit
+마커만** 검사한다(`pre_implementation_gate_core.py:171-195`).
+
+적대적 루프가 실제로 돌았는지(audit
 기록)는 안 본다. `/sage-team`(9단계)은 절차로 강제하지만 SOFT-ENFORCED — host 가 `/sage-team` 을
 안 쓰고 손으로 05+APPROVED 를 쓰면 여전히 통과. 9.5 는 이 결정론 백스톱을 만든다.
 

@@ -8,14 +8,14 @@ Status: IMPLEMENTED_SCOPED_VERIFIED — 최종 native boundary 검증은 parent 
 
 기존 개발 ceiling을 실제 호스트 지원 한도로 확정하는 과정에서 Claude Code 2.1.318이 전체
 catalog를 모델 요청에 넣지 않고 파일 경로와 preview로 바꾸는 반례가 나왔다. 관측 원자료는
-[large-exact-instrumented](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-claude-ze06d_f3/large-exact-instrumented)이다.
+large-exact-instrumented (로컬 검증 자료 `overlay-context-phase04-claude-ze06d_f3/large-exact-instrumented`)이다.
 helper는 이를 읽어 본문 없이 크기·hash와 preview 표지 존재만 다시 계측했다.
 
 - hook의 원래 단일 additionalContext: UTF-8 49,152 bytes, UTF-16 43,552 code units.
 - 모델 요청에 `Preview`와 `first 2KB` 표지가 있었다. 이것을 전체 전달 성공으로 세지 않는다.
 - hooks SHA256: `0a9d96598abc7c393a41b856d86c49b8d94be4f42ac324d9d612fbac65ee981f`.
 - requests SHA256: `10525ab317b4be11bc19204e5fabf13722f2424d5e1f912b05611f75d8b68f16`.
-- [독립 재계측 JSON](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-budget/native-spill-metrics.json).
+- 독립 재계측 JSON (로컬 검증 자료 `overlay-context-phase04-budget/native-spill-metrics.json`).
 
 2026-11-05 직접 조회한 [Claude 공식 JSON output 문서](https://code.claude.com/docs/en/hooks#json-output)는
 각 문자열 필드별 10,000자 상한, 초과 시 파일/최대 2,000자 preview 대체, 상한을 올리는 설정 부재,
@@ -36,7 +36,9 @@ JavaScript 문자열 길이와 맞추는 제품의 보수적 측정 단위이며
 7,500은 공식 호스트 한도 자체가 아니라 SAGE의 catalog 배분이다. reentry·declared-risk가 예약량보다
 커지면 최종 병합 guard가 별도로 거부한다. 이 수리는 새로운 chunk 프로토콜·DB·원문 축약이나
 preview/모델 자발 fetch fallback을 추가하지 않는다. 임의로 전체 입력을 줄여 A8을 통과했다고
-처리하는 것이 아니라, 실측으로 드러난 물리 제약을 지원 계약에 반영한다. 기존 source ceiling을
+처리하는 것이 아니라, 실측으로 드러난 물리 제약을 지원 계약에 반영한다.
+
+기존 source ceiling을
 만족하는 단일 10,000-byte ASCII 본문도 wrapper/참조표를 포함한 Claude catalog에서는 거부될 수
 있다. 이는 기존 입력에 대한 새 지원 제한이며 이를 문서와 doctor에 명시했다.
 
@@ -71,7 +73,7 @@ preview/모델 자발 fetch fallback을 추가하지 않는다. 임의로 전체
 
 현재 입력은 Claude catalog 7,500 한도 안에 있으며 1,737 units 여유다. 임의 future 입력이나 다른 root
 길이까지 보장하지 않는다. `catalog_sha256=702ac567a83d1078924a4f3c0de58384dfb1f2bebf2a968b3c0e5ea6fe6fa6a3`.
-[metrics JSON](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-budget/consumer-metrics.json)에
+metrics JSON (로컬 검증 자료 `overlay-context-phase04-budget/consumer-metrics.json`)에
 파일 hash를 함께 보존했다. 이 계산은 native 설치·실제 모델 적용 성공을 의미하지 않는다.
 
 ## RED/GREEN 및 미실행
@@ -89,10 +91,13 @@ Python은 `/Users/sejon/project/sage_project_worktree/overlay-local-consumer-env
    scoped 로그 보존을 위해 documentation 검사를 포함한 88개를 실행했다. 첫 실행은 source hash
    marker가 낡은 번역 세 짝을 두 documentation test가 발견해 failures2/errors0/skipped0, exit1이었다.
    실제 변경한 한영 budget 문단의 대응을 확인하고 해당 세 English source marker를 갱신했다.
-   [첫 실패 로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-budget/r1-budget-scoped-tests.log)를 보존했다.
-   동일 88개 재실행은 failures0/errors0/skipped0, exit0, 3.866s였다. 상세 결과는
-   [로그](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-budget/budget-scoped-tests.log),
-   [명령 대상·개수·제품 hash 집계](/Users/sejon/project/sage_project_worktree/overlay-context-phase04-budget/budget-scoped-summary.json)를 따른다.
+
+   첫 실패 로그 (로컬 검증 자료 `overlay-context-phase04-budget/r1-budget-scoped-tests.log`)를 보존했다.
+   동일 88개 재실행은 failures0/errors0/skipped0, exit0, 3.866s였다.
+
+   상세 결과는
+   로그 (로컬 검증 자료 `overlay-context-phase04-budget/budget-scoped-tests.log`),
+   명령 대상·개수·제품 hash 집계 (로컬 검증 자료 `overlay-context-phase04-budget/budget-scoped-summary.json`)를 따른다.
 4. `git diff --check` exit0. 수정 Python 네 파일의 `ast.parse` 통과.
 
 이 담당 범위 제품 hash는 `sage/overlay_delivery.py=350df71a554a3a31206df44b108b5aa4925b1a637b09edc08c6dd52658383aad`,

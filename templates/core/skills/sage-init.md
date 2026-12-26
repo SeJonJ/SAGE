@@ -56,7 +56,9 @@ joining later and `/sage-profile-modify` handles every change after bootstrap.
    in-session tools for a YAML/JSON mismatch or pending render, use a terminal outside
    that AI session in this project root: `sage generate --kind hook --write
    --target <claude|codex|both>` matching the installed host, then `sage sync-overlays`,
-   then validation. Auto approval does not bypass a blocked tool. Keep guards enabled;
+   then validation.
+
+   Auto approval does not bypass a blocked tool. Keep guards enabled;
    never edit generated JSON directly. Resume after next-boundary validation succeeds.
    Never bypass a FAIL. If tools are not blocked, the approved auto/manual handoff applies.
 

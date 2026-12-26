@@ -92,7 +92,9 @@ active host를 제외한 runtime을 선택합니다. 해석 결과 교차 리뷰
 정책 파일에 상시 완화를 두지 않기 위해서입니다. `required`가 아닌 정책에서 지정된 peer 실패를
 같은 runtime 리뷰로 대신 시도하려면 해당 호출에
 `sage cross-check --packet-file <packet> --on-peer-failure same-runtime`을 명시합니다. peer부터
-다시 호출하며, 폴백은 호출당 최대 한 번입니다. 성공해도 강등으로 기록하고, `required`에서는 허용하지
+다시 호출하며, 폴백은 호출당 최대 한 번입니다.
+
+성공해도 강등으로 기록하고, `required`에서는 허용하지
 않습니다. `effort`는 peer CLI에 넘길 추론 강도이고 미설정이면 `high`입니다. 허용되는 실패 사유와
 실행·측정 방식은 [교차 리뷰](cross-review.md)에 있습니다.
 
@@ -129,7 +131,9 @@ pdca:
 키 부재나 `off`는 기존 동작을 유지합니다. `advisory`는 Phase 00의 완료 기준 구조, 3상태 항목, 재계획
 revision, 영향 phase 재실행, 최신 Phase 05 승인 결속 문제를 경고하되 진행을 허용합니다. `enforce`는
 같은 문제를 phase 전환·APPROVED·Phase 06 경계에서 차단합니다. 정상적인 01~04의 미완료 `[ ]`는
-차단하지 않습니다. 신규 Phase 00은 `Done-Criteria-Revision: 1`에서 시작하며, 기준 문구나 범위가
+차단하지 않습니다.
+
+신규 Phase 00은 `Done-Criteria-Revision: 1`에서 시작하며, 기준 문구나 범위가
 바뀌면 revision과 사유·영향 phase를 기록합니다. 이 shared 정책은 `sage-init`과
 `sage-profile-modify`가 수집하고 `sage-init-local`은 수정하지 않습니다.
 
@@ -172,44 +176,63 @@ pdca:
       minimum_completed_rounds: 1
 ```
 
-Phase 05의 find→refute→triage→rework 적대적 반복 루프입니다. 기본은 꺼져 있습니다. `lenses`가 각
-라운드에서 찾을 관점, `refuters`가 라운드당 반박자 수(모든 finding 을 한 번에 판정하고, 과반이 반박해야 기각 — 동률은 생존), `max_iterations`가 라운드 상한,
-`dry_rounds`가 "신규 발견 0"이 몇 라운드 연속이면 수렴으로 볼지입니다.
-`max_cycle_rounds`는 같은 사이클의 모든 run 을 합친 라운드 상한입니다. 닿으면 `sage review-loop next`가
-`ASK`로 사용자에게 계속·잔여 승인·멈춤을 묻습니다. 키가 없어도 기본값(L3 5 · L2 3)이 적용됩니다.
-`converge_on`은 수렴 기준입니다. 기본 `all`은 생존 지적이 0 이어야 수렴합니다. `blocking`(opt-in)은
-차단 지적 — P0·P1(항상)과 그 밖의 `severity_block` 심각도, 판단 안 된 크리티컬 P2 — 이 0 이면 비차단 잔여를 기록하고
-`CONVERGED_RESIDUAL`로 승인하며, 그 승인은 보증 저하 `REDUCED_BY_POLICY`로 남습니다. 크리티컬 P2 는
-자동으로 고치지 않습니다. 신규 blocking CLI run은 내부 정책2로 열립니다. P0/P1과 다른 자동 재작업 차단이
-0인 완전한 라운드 뒤 완전한 확인 라운드 1회를 수행한 후 최종 미해결 목록을 묻습니다. 새 P0/P1은 재작업으로
-돌아가며 새 Critical만으로 확인을 반복하지 않습니다. 신규 발견 dedup과 이전 활성 Critical 재검토를 구분하고
-5필드 origin을 이월합니다. 중간에는 Critical 사용자 응답을 요구하지 않습니다. 최종 `ASK CRITICAL_P2`에서
-표시된 `--claim <claimprefix>@<finalroundhashprefix>`(12@12, round prefix 최소 12)를 복사해 기존
-`decide --finding`으로 항목마다 결정합니다. 부분 결정은 나머지 ASK를 유지하며 승인/임의 다음 라운드를 열지
-않습니다. fix는 해결 증거가 아니므로 재검증하고, accept는 같은 origin·주장·영향에만 적용합니다. 확인 전
-상한에서는 partial 목록·미검증 범위를 보고하고 BLOCKED BUDGET_ITER/CYCLE_CAP으로 닫을 수 있습니다.
-Fast 하한과 예산/상한은 면제·자동 연장하지 않습니다. 버전 없는 legacy run은 즉시 ASK와 plain claim prefix를
-유지하며 소급 변환하지 않습니다. 새 사용자 설정은 없습니다. 분류는 `critical_p2`(소문자 id
-목록)로 바꿀 수 있고, 없으면 `unauthenticated_crash`·`exposure_or_traversal`·`wrong_content_served`·
-`deploy_breakage`·`security_setting_regression`·`silent_data_corruption` 여섯 개입니다. 두 키는 run 을 열 때의
-값이 그 run 끝까지 적용됩니다. `blocking`은 **실험적**입니다 — 리뷰를 덜 하게 만드는 규칙이라, 실제 L3
-사이클에서 결함을 놓치지 않는지 확인하기 전까지는 기본값으로 바꾸지 않습니다.
-정책2의 이월 Critical 수정확인만 `status: fixed`와 `critical_review.resolution`을 사용합니다.
-정확한 사용자 fix 결정·변경 근거·고유 검증자의 엄격 과반이 필요하며, 단순 fix 선택이나 부수효과 설명만으로
-자동 해소하지 않습니다. 근거가 없으면 활성으로 보존해 최종 판단을 받습니다. 일반 finding/legacy는 유지합니다.
-감사-only 승인도 close 직전 공통 verdict를 검산합니다. [수정확인 입력·검산 계약](cli-reference.md)을 따르십시오.
+Phase 05 리뷰 루프는 지적 찾기 → 반박 → 분류 → 재작업 순으로 진행합니다. 기본값은 꺼짐입니다.
 
-`termination_enforce`/`report_gate_enforce`는 `off | advisory | enforce`이며, `enforce`는 06 작성을
-실제로 차단합니다. 표준 사이클의 정식 절차이고, 명시적으로 허용된 L2/L3에서만 쓰는 축약판은 아래
-Fast Cycle입니다.
+#### 라운드 설정
 
-`early_completion`은 사용자의 명시적 승인으로 수렴 전에 루프를 닫을 수 있게 하는 옵트인이며 기본은
-꺼짐입니다. 블록 자체가 없으면 꺼진 것으로 읽습니다. `minimum_completed_rounds`는 엔진 하한이 1이고
-프로젝트가 올릴 수만 있습니다 — 0을 허용하면 "리뷰 0라운드 승인"이 설정 한 줄로 열립니다. 이
-옵트인은 게이트를 **느슨하게** 하는 방향이라, 판정 토큰은 `APPROVED`를 유지하되 Phase 05가
-`Review-Assurance: REDUCED_BY_USER_AUTHORIZATION`을 함께 적어 나중에 읽는 사람과 CI 권위가 수렴
-승인과 구분할 수 있게 합니다. **설정을 켠 것은 개별 실행의 승인이 아닙니다** — 사유·승인자·확인
-토큰은 close 시점에 사용자가 직접 줍니다.
+| 설정 | 동작 |
+| --- | --- |
+| `lenses` | 라운드마다 지적을 찾을 관점을 지정합니다. |
+| `refuters` | 라운드당 반박자 수입니다. 각 반박자가 전체 지적을 한 번에 판정합니다. 지적별로 과반이 반박해야 기각하며, 동률이면 남깁니다. |
+| `max_iterations` | 한 리뷰 run에서 실행할 라운드 수의 상한입니다. |
+| `dry_rounds` | `DRY` 종료를 지원하는 경로에서 신규 발견이 0이어야 하는 연속 라운드 수입니다. 정책 2는 `next`가 내린 승인 사유를 사용합니다. |
+| `max_cycle_rounds` | 같은 사이클의 모든 run을 합친 라운드 상한입니다. 생략하면 L3 5회, L2 3회입니다. 상한에 닿았을 때 `sage review-loop next`가 `ASK CYCLE_CAP`을 내면 계속·조기 종료·멈춤 중 가능한 경로를 판단합니다. [상한 대응](troubleshooting.md#review-loop-가-열리지-않거나-라운드가-거부됨-사이클-결속상한)을 참고하세요. |
+
+#### 수렴 기준
+
+- **`all` (기본값).** 남은 지적이 0건이면 수렴합니다.
+- **`blocking` (선택, 실험적).** P0·P1, `severity_block`으로 지정한 다른 심각도, 아직 해결되지 않은 크리티컬 P2(결정 대기 또는 수정 검증 대기)가 0건이고 미탐색·반박 미완료가 없으면 비차단 잔여를 기록할 수 있습니다. 잔여를 안고 수렴한 승인은 `CONVERGED_RESIDUAL`이며, 보증 수준은 `REDUCED_BY_POLICY`로 기록합니다.
+
+`blocking`은 실제 L3 사이클에서 결함 누락 여부를 확인할 때까지 선택 기능으로 둡니다. `converge_on`과 `critical_p2`는 리뷰를 열 때의 설정을 해당 run 끝까지 사용합니다. `critical_p2`에는 소문자 분류 ID를 지정할 수 있습니다. 생략 시 기본 분류는 다음과 같습니다.
+
+- `unauthenticated_crash`, `exposure_or_traversal`, `wrong_content_served`
+- `deploy_breakage`, `security_setting_regression`, `silent_data_corruption`
+
+#### 크리티컬 P2를 판단하는 시점
+
+신규 `blocking` CLI 리뷰에는 내부 정책 2가 적용되며 별도 공개 설정은 없습니다. 아래 절차는 `severity_block`으로 모든 P2를 차단하지 않는 경우에 적용합니다.
+
+1. P0·P1과 그 밖의 자동 재작업 차단 지적을 먼저 해결합니다. 크리티컬 P2는 자동 수정하지 않으며 이 단계에서 사용자 판단을 기다리지 않습니다.
+2. **확인 라운드를 실행합니다.** 완전한 라운드에서 자동 재작업 차단이 0건이고 활성 크리티컬 P2가 남아 있을 때 한 번 더 실행합니다. 설정한 렌즈를 모두 검토하고 미탐색·반박 미완료를 해소해야 합니다.
+   - 새로운 자동 재작업 차단이 생기면 재작업으로 돌아갑니다.
+   - 확인 중 새로 발견한 크리티컬 P2는 최종 목록에 추가합니다. 이 발견만으로 확인 라운드를 반복하지 않습니다.
+   - 기존 활성 지적은 별도로 재검토하고 다섯 가지 origin 필드를 이월합니다. 중복 제거는 신규 발견에 적용합니다.
+3. Fast라면 최소 라운드 요건도 충족한 뒤 최종 `ASK CRITICAL_P2`에서 표시된 `--claim <claimprefix>@<finalroundhashprefix>`를 복사해 `decide --finding`으로 항목별로 판단합니다. 표시는 12@12 형식이고, 라운드 해시 접두부는 최소 12자입니다. 일부만 판단하면 나머지 `ASK`가 유지되고 승인이나 새 라운드는 열리지 않습니다.
+4. `fix`로 결정한 변경은 독립적으로 재검증합니다. `accept`는 같은 origin·주장·영향에만 적용합니다.
+
+확인 전에 상한에 닿으면 미해결 지적과 미검증 범위를 기록합니다. `next`가 `STOP BUDGET_ITER`이면 해당 사유로 차단 종료합니다. `ASK CYCLE_CAP`이면 사용자가 중단을 결정했을 때 `BLOCKED/CYCLE_CAP`으로 닫습니다.
+
+Fast 최소 라운드와 예산·상한은 그대로 적용하며 자동 연장하지 않습니다. 버전이 기록되지 않은 기존 run은 즉시 `ASK`와 기존 claim 접두부를 사용합니다. 기존 감사 기록을 새 정책으로 소급 변환하지 않습니다.
+
+#### 수정 완료로 기록하는 근거
+
+정책 2에서 이월한 크리티컬 P2의 수정만 `status: fixed`와 `critical_review.resolution`으로 기록합니다. 모두 필요합니다.
+
+- 해당 항목을 수정하라는 사용자의 정확한 결정
+- 실제로 바뀐 내용의 근거
+- 설정된 반박자 수와 검증에 참여한 고유 검증자 수 중 더 큰 값의 과반 확인
+
+`fix` 선택이나 부수적으로 해결됐다는 설명만 있으면 활성 지적으로 유지해 최종 판단을 받습니다. 일반 지적과 기존 run은 각각의 절차를 따릅니다. 감사 전용 승인도 종료 직전에 공통 판정을 다시 확인합니다. [수정 확인 입력과 검산 절차](cli-reference.md#이월-크리티컬-p2의-수정-확인)를 참조하세요.
+
+#### Phase 06과 조기 완료
+
+`termination_enforce`와 `report_gate_enforce`에는 `off`, `advisory`, `enforce`를 지정합니다. `enforce`에서는 검사에 실패하면 Phase 06 작성을 차단합니다. 위 절차는 표준 사이클의 리뷰 흐름입니다. 명시적으로 허용된 L2·L3 축약 절차는 아래 [Fast Cycle](#fast-cycle)을 사용합니다.
+
+`early_completion`은 사용자의 명시적 승인으로 수렴 전에 루프를 닫는 선택 기능입니다. 기본값과 블록 생략 시 동작은 모두 꺼짐입니다.
+
+- `minimum_completed_rounds`의 최솟값은 1이며 프로젝트에서는 높일 수 있습니다.
+- 조기 승인 시 판정 토큰은 `APPROVED`이고, Phase 05에 `Review-Assurance: REDUCED_BY_USER_AUTHORIZATION`을 함께 적습니다.
+- 설정을 켜면 조기 승인 요청 경로가 열립니다. 개별 run은 종료 시점에 사용자가 승인자, 사유, 확인 토큰을 직접 제공해야 승인할 수 있습니다.
 
 ### Fast Cycle
 
@@ -237,7 +260,9 @@ level이 이를 낮추지 않습니다. `sage-init`과 `sage-profile-modify`가 
 `standard_transition`은 이미 진행 중인 Standard Cycle을 `sage fast-cycle convert`로 Fast 계약에 넘길
 수 있게 하는 별도 옵트인이며 기본은 꺼짐입니다. 블록이 없으면 꺼진 것으로 읽습니다. 켜면 composite
 계획 없이도 Fast 리뷰 최소치에 도달할 수 있으므로, 문서가 아니라 감사 레코드가 그 run이 어떻게
-Fast로 들어왔는지에 대한 유일한 증거가 됩니다. 전환은 문서를 쓰지 않고, 전환된 run은 감사에 남은
+Fast로 들어왔는지에 대한 유일한 증거가 됩니다.
+
+전환은 문서를 쓰지 않고, 전환된 run은 감사에 남은
 phase 목록이 담고 있는 pre-implementation phase만 면제받습니다. **설정을 켠 것은 개별 전환의 확인이
 아닙니다** — `--confirm FAST-CONVERTED`·사유·승인자는 전환 시점에 사용자가 직접 줍니다.
 
@@ -353,13 +378,11 @@ verification:
 검증 명령은 프로젝트가 소유합니다. SAGE는 profile과 phase 문서에 선언된 명령·증거를 연결하지만,
 프로젝트별 build system을 추측하지 않습니다.
 
-`acceptance`는 요구사항별 수용 증거 매트릭스입니다. 빌드·테스트가 통과해도 "사용자가 요청한 기능이
-실제로 동작한다"는 별개로 증명해야 한다는 전제 위에 있습니다. 기본 `enabled: true`이고
-`require_for_risk`에 포함된 위험도는 Phase 04에서 각 요구사항에 `PASS/FAIL/NOT TESTED/N/A`를
-기록해야 합니다. `report_gate_by_risk`는 `unresolved_statuses`(기본 FAIL·NOT TESTED)가 남아있을 때
-06 작성을 막을지 결정하며, **L3는 profile만으로 advisory로 낮출 수 없습니다.** 예외가 필요하면
-`waiver`로 사이클·요구사항 ID가 정확히 일치하는 명시적 CLI grant만 사용합니다 — 조용한 통과는
-없습니다.
+`acceptance`는 사용자가 요청한 기능이 실제로 동작하는지 요구사항별로 기록합니다. 빌드나 테스트가 통과해도 각 요구사항이 실제로 동작하는지 별도로 근거를 남겨야 합니다.
+
+- **Phase 04 기록.** 기본값은 `enabled: true`입니다. `require_for_risk`에 지정된 위험도에서는 각 요구사항에 `PASS`, `FAIL`, `NOT TESTED`, `N/A` 중 하나를 기록합니다. 인수 검증이 켜져 있으면 L3는 목록에서 생략해도 적용됩니다.
+- **Phase 06 차단.** `report_gate_by_risk`는 미해결 상태(`unresolved_statuses`, 기본 `FAIL`·`NOT TESTED`)가 남을 때 보고서 작성을 막을지 정합니다. **L3는 프로필 설정만으로 `advisory`로 완화할 수 없습니다.**
+- **예외 승인.** 필수 `NOT TESTED`를 예외로 처리하려면 사용자가 확인한 `sage acceptance-waiver grant`가 필요합니다. 정확한 사이클과 요구사항 ID에 지정하며, `FAIL`은 면제 대상에서 제외됩니다.
 
 `waiver`를 사용하는 프로젝트는 1.3.13부터 한글 `Cycle-Stem`과 Fast 합본의 필수 ID를 [발급 명령](cli-reference.md#인수-면제-발급)에 지정할 수 있습니다.
 
@@ -379,7 +402,9 @@ verification:
 
 ## Runner 결과와 소유권
 
-`verify-changes.sh`의 PASS는 실행한 check의 성공이며 전체 요구의 통과가 아닙니다. 0개 실행·profile 부재는 `NO_EVIDENCE`, 명령 실패는 FAIL입니다. 기존 exit는 성공·생략 0, 명령 실패 1, profile이 있는 상태의 잘못된 level 2를 유지합니다. 필수 증거 부재는 해당 ID의 `NOT TESTED`로, 원문 관측은 evidence/notes에 기록합니다. `verification.project_local_script`가 `sage_harness/verify-changes.sh` 또는 구 선언 `scripts/verify-changes.sh`이고 대상 파일이 있으면 force 설치도 보존합니다. 공유 YAML에는 `/` 표기를 사용하세요. Windows는 두 지원 경로의 native 표기도 인식하며 임의 경로 정규화는 하지 않습니다.
+`verify-changes.sh`의 PASS는 실행한 check의 성공이며 전체 요구의 통과가 아닙니다. 0개 실행·profile 부재는 `NO_EVIDENCE`, 명령 실패는 FAIL입니다. 기존 exit는 성공·생략 0, 명령 실패 1, profile이 있는 상태의 잘못된 level 2를 유지합니다.
+
+필수 증거 부재는 해당 ID의 `NOT TESTED`로, 원문 관측은 evidence/notes에 기록합니다. `verification.project_local_script`가 `sage_harness/verify-changes.sh` 또는 구 선언 `scripts/verify-changes.sh`이고 대상 파일이 있으면 force 설치도 보존합니다. 공유 YAML에는 `/` 표기를 사용하세요. Windows는 두 지원 경로의 native 표기도 인식하며 임의 경로 정규화는 하지 않습니다.
 
 복구 조건·단독 계획 확인·Windows 셸 제한은 [압축 복구 절차](context-recovery.md)를 따릅니다.
 

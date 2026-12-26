@@ -8,7 +8,9 @@ Fast-Review-Level: L3
 Fast-Minimum-Rounds: 1
 Fast-Lens-Count: 4
 Fast-Lenses: correctness, security, error_handling, api_contract
-Fast-Reason: 게이트 판정·경로 판정·선언 포착을 고치므로 L3. 각 변경은 함수 단위로 좁고, 풀리면 안 되는 갈래를 시험으로 고정할 수 있어 Fast 로 진행
+Fast-Reason: 게이트 판정·경로 판정·선언 포착을 고치므로 L3.
+
+각 변경은 함수 단위로 좁고, 풀리면 안 되는 갈래를 시험으로 고정할 수 있어 Fast 로 진행
 Fast-Audit-Run: pending
 Status: COMPLETED — 05 codex cross-review 6차 APPROVED, 06 작성(2026-10-22)
 Done-Criteria-Revision: 5
@@ -118,28 +120,36 @@ Done-Criteria-Revision: 5
    - 면제는 완결 차단(과 결정 8의 Fast 종료 검사)뿐이다. phase 문서가 섞인 변경은 뒤따르는 위험도 판정을 그대로 받는다.
    - profile 키로 열지 않는다: 키로 열면 `**/*` 같은 값이 완결 차단을 끄는 통로가 된다. sage-team 렌더·spec 의 경로가 상수와 같은지 시험으로 고정한다.
 4. **선언 원인 안내: 위험도 관문 차단 8종 + Fast 종료 차단, 판정 한 곳에서.**
-   - 목록: `block_cycle_binding`, `block_cycle_closed`, `block_document_language_conflict`, `block_cycle_risk_declaration`, `block_phase_incomplete`, `block_l3_no_plan`, `block_l3_strategy_unresolved`, `block_l3_review_evidence`, 그리고 결정 8의 `block_fast_cycle_terminal`. 모두 위험도가 연 분기 안의 차단이다. reconciliation 은 이미 출처별 안내가 있어 뺀다. 위험도와 무관한 차단(feedback·desktop·report 계열, 감사 손상)에는 붙이지 않는다.
+   - 목록: `block_cycle_binding`, `block_cycle_closed`, `block_document_language_conflict`, `block_cycle_risk_declaration`, `block_phase_incomplete`, `block_l3_no_plan`, `block_l3_strategy_unresolved`, `block_l3_review_evidence`, 그리고 결정 8의 `block_fast_cycle_terminal`.
+
+     모두 위험도가 연 분기 안의 차단이다. reconciliation 은 이미 출처별 안내가 있어 뺀다. 위험도와 무관한 차단(feedback·desktop·report 계열, 감사 손상)에는 붙이지 않는다.
    - 판정: `classify_risk()` 가 선언 반영 전 위험도 `computed_risk` 를 함께 돌려주고, `decide()` 공개 래퍼가 「목록의 차단 · `computed_risk ∈ {none, L0}` · phase 문서 쓰기 아님 · 선언이 실제로 상향함」이면 `declaration_only: true` 와 **`declared_risk`(선언 등급)** 를 싣는다. 차단 decision 의 `risk` 는 `PDCA`·`FAST` 같은 분류라 선언 등급을 담지 못한다(codex 1회차). `messages` 필드 계약에 `declared_risk` 를 더하고 양 호스트·양 언어 렌더를 시험한다.
    - 표시: `messages.gate_text` 한 곳에서 한 줄 더. 두 갈래 — 「선언이 잘못이면 '위험도 선언 해제' 또는 `SAGE-RISK: clear`, 실제 {level} 작업이면 위 안내대로」. 기본 템플릿 profile 은 위험 glob 이 비어 있어 진짜 작업도 `computed_risk = none` 이므로 해제만 권하면 안 된다.
    - `declared_l3` 의미는 바꾸지 않는다(선언 L3 + 내용 키워드 L3 + plan 없음 → `block_l3_no_plan`).
    - file 칸이 비면 첫 변경 경로를 채운다. `CONTRACT_VERSION` 은 올리지 않는다(선택 필드).
 5. **선언 포착: 지금 규칙 유지 + 호스트 봉투 제외 + 정확한 표식 추가.**
    - 자연어 포착·해제 규칙(`_LEVEL_PATTERN_1/2`, 의문·가정 필터, 「위험도 선언 해제」, 부정 처리, 모호 기각)은 **그대로** 둔다.
-   - **호스트 봉투 제거:** 프롬프트 **맨 앞**(앞 공백 제외 첫 줄, 0열)이 `<tag …>` 이면 그 줄부터 처음 나오는 0열 `</tag>` 줄까지를 지우고, 이어서 또 봉투로 시작하면 반복한 뒤 **남은 글만** 판정한다(`tag` ∈ `_HOST_ENVELOPES = ("agent-message", "task-notification")`). 호스트 봉투는 프롬프트 시작에 붙으므로 맨 앞만 본다 — 중간에 나온 태그(코드 블록 예시 등)는 봉투로 보지 않아 사람의 표식을 지우지 않는다(codex 1회차). claude 는 서브에이전트 보고의 모든 줄을 들여 써서 0열 줄은 호스트만 만들 수 있다 — 보고 본문이 닫는 태그를 흉내 내 구간을 일찍 끝낼 수 없다. 맨 앞 봉투가 닫히지 않으면 프롬프트 전체를 호스트 글로 보고 `noop` 이다(상태를 바꾸지 않는 방향). 봉투만 있으면 `noop`(출력 없음). 실측 형식(`agent-message`)을 시험 fixture 로 고정한다.
+   - **호스트 봉투 제거:** 프롬프트 **맨 앞**(앞 공백 제외 첫 줄, 0열)이 `<tag …>` 이면 그 줄부터 처음 나오는 0열 `</tag>` 줄까지를 지우고, 이어서 또 봉투로 시작하면 반복한 뒤 **남은 글만** 판정한다(`tag` ∈ `_HOST_ENVELOPES = ("agent-message", "task-notification")`). 호스트 봉투는 프롬프트 시작에 붙으므로 맨 앞만 본다 — 중간에 나온 태그(코드 블록 예시 등)는 봉투로 보지 않아 사람의 표식을 지우지 않는다(codex 1회차).
+
+     claude 는 서브에이전트 보고의 모든 줄을 들여 써서 0열 줄은 호스트만 만들 수 있다 — 보고 본문이 닫는 태그를 흉내 내 구간을 일찍 끝낼 수 없다. 맨 앞 봉투가 닫히지 않으면 프롬프트 전체를 호스트 글로 보고 `noop` 이다(상태를 바꾸지 않는 방향). 봉투만 있으면 `noop`(출력 없음). 실측 형식(`agent-message`)을 시험 fixture 로 고정한다.
    - **정확한 표식(추가):** 한 줄 전체가 `SAGE-RISK: L0`~`L3` 또는 `SAGE-RISK: clear` 인 줄(대소문자 무시, 앞뒤 공백 허용, 정규식 `^ {0,3}SAGE-RISK:[ \t]*(L[0-3]|clear)[ \t]*$` 줄 단위). 표식이 있는 프롬프트는 표식만 보고 자연어 규칙은 보지 않는다. 서로 다른 값의 표식 줄이 둘 이상이면 상태를 바꾸지 않고 모호 안내.
    - 표식 줄은 **프롬프트의 첫 코드 펜스보다 앞**에서만 인정한다(들여쓰기 코드 줄 제외, 앞 공백 3칸까지). 어느 줄이든 펜스 모양(``` · ~~~)이 처음 나오면 그 뒤 표식은 받지 않는다. 처음에는 펜스 안팎을 끝까지 추적했으나 05 1~3회차에서 닫는 펜스 판정(뒤 글자, 목록·인용 문맥, 상대 들여쓰기) 반례가 매번 나와 규칙을 단순화했다. 자연어 규칙은 지금처럼 전체를 본다. `cycle_binding.non_fenced_lines` 의 닫는 펜스 결함(Cycle-Stem 판정)은 별도 이슈로 보고한다. 문서의 표식 예시는 코드 블록이나 문장 속 인라인 코드로만 적는다.
    - **알림:** 포착 「[Risk 선언 포착] 이번 세션 작업 레벨: L3 … 해제: '위험도 선언 해제' 또는 `SAGE-RISK: clear`」. 모호 기각 안내에 「정확히 지정하려면 `SAGE-RISK: L3` 한 줄」을 덧붙인다. 문구는 i18n(ko/en)으로 옮긴다.
    - 저장 형식·위치(`<root>/.claude|.codex/logs/declared-risk-<session>.json`)·2일 정리·세션별 분리는 그대로다. 상태에 `source`(`explicit`/`natural`)를 더하되 읽는 쪽은 `level` 만 본다(기존 파일 그대로 유효).
 6. **불변식: 선언 세션의 판정은 같은 입력의 선언 없는 판정보다 느슨하지 않다.**
    - 입력 행렬(경로 종류 × 사이클 상태 × 00 위험도 × 리뷰 유무 × 사이클 모드) × 선언 등급(L0~L3)에서 엄격도(block > warn > ok)를 비교한다. 「선언 등급이 높을수록 같거나 엄격」도 함께 본다.
-   - 「선언 등급이 높을수록 같거나 엄격」(등급 단조)은 **이번 범위에서 보장하지 않는다(알려진 한계).** 래퍼는 미선언 판정과만 비교한다. 단조 profile 에서도 phase 작성 면제 때문에 깨진다 — 계산 L0 인 `02` 문서 작성, 00 만 존재, 필수 phase L1 `[00,01]`·L2·L3 `[00,01,02,03]` 에서 선언 L1 은 `warn`, L2·L3 는 `ok`(codex 4회차, 반례 메커니즘은 3회차와 같음). 영향은 「요구 문서를 쓰는 중」 경고 하나가 덜 나오는 것이고 차단이 풀리지는 않는다. 등급끼리 비교까지 구조로 막으려면 선언 등급마다 판정을 반복해야 해 범위를 넘는다. profile 검증의 단조성 규칙과 함께 **후속 과제**로 둔다.
+   - 「선언 등급이 높을수록 같거나 엄격」(등급 단조)은 **이번 범위에서 보장하지 않는다(알려진 한계).** 래퍼는 미선언 판정과만 비교한다. 단조 profile 에서도 phase 작성 면제 때문에 깨진다 — 계산 L0 인 `02` 문서 작성, 00 만 존재, 필수 phase L1 `[00,01]`·L2·L3 `[00,01,02,03]` 에서 선언 L1 은 `warn`, L2·L3 는 `ok`(codex 4회차, 반례 메커니즘은 3회차와 같음).
+
+     영향은 「요구 문서를 쓰는 중」 경고 하나가 덜 나오는 것이고 차단이 풀리지는 않는다. 등급끼리 비교까지 구조로 막으려면 선언 등급마다 판정을 반복해야 해 범위를 넘는다. profile 검증의 단조성 규칙과 함께 **후속 과제**로 둔다.
    - **현재 코드가 이미 깨는 사례(사용자 보고 대상):** ⓐ L0 경로 + L3 내용 키워드: 미선언 `warn_l0_l3_content` → 선언 L1 `ok`, L3 `ok_l3`(codex 1회차, 직접 재현). ⓑ 단조 profile 에서도 phase 작성 면제(`_missing_pre_impl_phases` 의 「바꾸는 phase 가 요구 목록 안이면 결핍 검사 생략」)가 선언으로 넓어진 요구 목록에서 켜져 미선언 `warn_phase_incomplete` 가 선언 `ok_l2` 가 된다(codex 3회차).
    - **조치: 불변식을 구조로 보장한다.** `decide()` 공개 래퍼가 선언이 실제로 상향한 경우에만 같은 입력을 선언 없이(`declared_max=None`) 한 번 더 판정하고, 엄격도(block > warn > ok)가 더 높은 쪽을 돌려준다. 같으면 선언 판정을 쓴다. core 는 순수 함수라 두 번 판정해도 부작용이 없다. 반례를 하나씩 막는 방식은 3회 리뷰에서 매번 새 반례가 나왔다(ⓐ·ⓑ·비단조 profile).
    - 이 래퍼는 불변식을 이미 지키는 입력의 결과를 바꾸지 않는다 — 바뀌는 것은 지금 「선언했더니 오히려 느슨해지는」 입력뿐이다. 미선언 판정이 선택되면 `declaration_only` 는 싣지 않는다(선언 때문에 막힌 것이 아니므로).
 7. **모든 수정은 선언 등급과 무관하다.** 시험은 등급별로 돌린다(`declared_l3` 시험만 L3 전용).
 8. **Fast run 이 종료된 사이클 (증상 4).**
    - `_fast_cycle_state` 에서 감사 파일 무결성 검사 **뒤**, 결속 불일치 판정 **앞**에서 대상 run 을 고른다: 같은 stem 의 active run 이 없고, 00 의 `Fast-Audit-Run` 이 가리키는 run 이 감사에 있고 `terminal` 이며 `cycle_stem` 이 같으면 그 run 을 대상으로 삼는다(종료 run). 그 밖은 지금 그대로.
-   - **종료 run 도 active run 과 같은 검증을 모두 거친다:** `opener_run_issues`(`clean`·`seq_ok`·`chain_ok is True`·opener 필드), `open_issues`(plan 대조), Phase 00 위험도 대조, 정책 하한. 통과 갈래(APPROVED)는 여기에 더해 `review_result == "APPROVED"` 와 `loop_run_id` 존재를 본다 — 기록기(`close_fast`)가 요구하는 「APPROVED 리뷰 뒤 close」 계약을 읽는 쪽도 확인한다(codex 2회차). 하나라도 걸리면 지금처럼 `block_fast_cycle_audit`(override 불가)다. `chain_ok is not False` 처럼 느슨하게 보면 체인이 없는 run(`None`)을 통과시키고, 무결성 손상을 override 가능한 차단으로 내리게 된다(codex 1회차).
+   - **종료 run 도 active run 과 같은 검증을 모두 거친다:** `opener_run_issues`(`clean`·`seq_ok`·`chain_ok is True`·opener 필드), `open_issues`(plan 대조), Phase 00 위험도 대조, 정책 하한. 통과 갈래(APPROVED)는 여기에 더해 `review_result == "APPROVED"` 와 `loop_run_id` 존재를 본다 — 기록기(`close_fast`)가 요구하는 「APPROVED 리뷰 뒤 close」 계약을 읽는 쪽도 확인한다(codex 2회차).
+
+     하나라도 걸리면 지금처럼 `block_fast_cycle_audit`(override 불가)다. `chain_ok is not False` 처럼 느슨하게 보면 체인이 없는 run(`None`)을 통과시키고, 무결성 손상을 override 가능한 차단으로 내리게 된다(codex 1회차).
    - 검증을 통과한 종료 run 은 다음으로 가른다.
      - **통과:** `result == "APPROVED"`, `_cycle_closed(stem)` 참, 변경이 `_closing_only_change`. 이때 `(state, None)` 을 돌려준다 — `None` 을 돌려주면 뒤의 missing phases 검사가 Fast 가상 phase(composite 00)를 인정하지 못해, 선언 L2·L3 세션의 06 수정이 `block_phase_incomplete`(01·02·03 누락)로 막힌다(codex 1회차 재현). state 에 `terminal: True` 가 있으므로 `warn_fast_cycle` 안내는 종료 run 일 때 「종료된 Fast run」 문구로 바꾼다.
      - **그 밖(ABORTED·완결 아님·문서 아닌 변경):** 새 키 `block_fast_cycle_terminal`. 문구는 「이 사이클의 Fast run {id} 은 이미 {APPROVED/ABORTED} 로 종료됨 — 이 사이클에서 새 작업을 하지 말고 `sage cycle clear` 후 새 사이클」. 감사 손상 문구와 섞지 않는다.

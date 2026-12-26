@@ -460,7 +460,9 @@ The canonical record is the terminal `loop_close` in the existing `.sage/loop_au
 separate grant/use/revoke file is created. The OS lock serializes the audit transition and repeats
 the audit-local terminal, round-count, severity-receipt, and lens-receipt checks immediately before
 append. Profile and Phase document I/O is intentionally outside that lock so filesystem latency
-does not hold the audit writer. Downstream Phase 06 and server-authority checks detect a persistent
+does not hold the audit writer.
+
+Downstream Phase 06 and server-authority checks detect a persistent
 document change, but a concurrent edit between the preflight check and append is not made atomic by
 this lock. That narrow same-user race is an accepted residual risk rather than a claim that external
 documents and the audit are one transaction.

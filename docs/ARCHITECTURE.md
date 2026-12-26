@@ -64,10 +64,13 @@ Claude Code와 Codex는 root 스킬 `sage-cycle`, `sage-plan`, `sage-team`, `sag
 `sage-cycle-fast`, `sage-plan-fast`, `sage-team-fast`의 공유/개인 원문을 schema 2 catalog로
 자동 공급합니다. SessionStart startup은 본문을 뒤따르는 UserPromptSubmit에 맡기며,
 resume/fork/compact는 사용자 메시지 없이도 진행할 수 있어 현재 묶음을 다시 공급합니다.
+
 검증한 호스트는 Claude Code 2.1.318과 Codex CLI 0.166.0입니다. 격리 consumer에서
 14개 source의 원문/hash 전달, 수동 압축·resume 경로와 한도/차단·외부 수리 복귀를 native
 호스트와 로컬 mock endpoint로 확인했습니다. mock가 유도한 Skill/read-tool 진입은 실제 도구
-경로의 전송 시험이며 실제 모델의 자발적 선택 시험은 아닙니다. 별도 실제 모델
+경로의 전송 시험이며 실제 모델의 자발적 선택 시험은 아닙니다.
+
+별도 실제 모델
 `claude-opus-5-5`/`gpt-6.1-sol`의 유한 표본에서는 표준 두 출처·Fast 네 출처의 적용,
 수동·자동 압축 뒤 현재 view 유지와 후속 검증 응답을 관측했습니다. 모든 호스트 버전·미래
 모델/세션의 준수, 임의 장기 안정성, 모든 worker의 자체 압축/fork 복구를 보장하지 않습니다.
@@ -76,7 +79,9 @@ source는 `skills/<id>/shared|personal`별 한 번만 실리고 target은 source
 표준은 공유 표준 → 개인 표준, Fast는 공유 표준 → 공유 Fast → 개인 표준 → 개인 Fast입니다.
 7종 모두 같은 root 문맥에 노출되지만 각 CORE는 자신의 고정 id view만 적용합니다.
 필수 CORE·프로젝트 정책·독립 gate > 공유 > 개인 우선순위이며 묶음의 존재는 호출·Fast
-전환·사람 승인이 아닙니다. 다른 target 적용 방지는 위 유한 모델 행동 표본의 범위에서 확인한 계약입니다.
+전환·사람 승인이 아닙니다.
+
+다른 target 적용 방지는 위 유한 모델 행동 표본의 범위에서 확인한 계약입니다.
 현재 경계의 빈 catalog도 이전 지침을 대체하며 다른 checkout의 개인 파일은 상속하지 않습니다.
 
 worker 4종의 공유 물리 합성과 역할별 본문/ref packet은 유지합니다. root 7종 묶음을 worker에
@@ -90,11 +95,14 @@ worker 4종의 공유 물리 합성과 역할별 본문/ref packet은 유지합�
 작업은 유효 입력 공급 전까지 보류하지만 일반 대화·읽기·진단·독립 규칙이 허용하는 원문 수리는
 계속할 수 있습니다. 생성물 쓰기 보호·profile/runtime 무결성·독립 phase/risk gate는 유지합니다.
 사용자가 문제 파일·원인·관측치·한도·단위를 확인해 내용을 직접 조정한 뒤 다음 요청에서
-재검사합니다. SAGE는 원문을 자동 이전·축약·분할하지 않습니다.
+재검사합니다.
+
+SAGE는 원문을 자동 이전·축약·분할하지 않습니다.
 `profile_yaml_json_mismatch` 같은 무결성 오류는 별도이며, 차단된 경우 외부 터미널에서
 `sage generate --kind hook --write --target <claude|codex|both>`로 YAML/compiled JSON을
 정합화합니다. 실제 설치 host를 유지하세요. `render_sync_required`는 기존 `sage sync-overlays`로
 동기화하며 profile도 바뀌었다면 generate 후 sync 순서입니다. `sage doctor`는 진단만 수행합니다.
+
 install/sync/upgrade 및 hook generate는 적용 전 shared/personal·크기·host를 같은 기준으로
 검사합니다. validate는 실제 설치 host의 전달 오류를 명시 검출하며 Codex-only에 Claude 한도를
 적용하지 않습니다. 진단에서0을 반환하는 doctor를 적용 가능 판정으로 사용하지 마세요.
@@ -102,13 +110,17 @@ install/sync/upgrade 및 hook generate는 적용 전 shared/personal·크기·ho
 공통 ceiling은 source별 UTF-8 10,000 bytes, wrapper·JSON escape를 포함한 catalog UTF-8
 49,152 bytes입니다. Claude에는 별도로 catalog 7,500 UTF-16 code units 한도를 적용하며,
 reentry·declared-risk용 2,500 units를 남깁니다. 최종 병합된 한 `additionalContext` 문자열도
-10,000 units 이하인지 검사합니다. 한글은 보통 1 unit, 이모지 등 astral 문자는 2 units이며
+10,000 units 이하인지 검사합니다.
+
+한글은 보통 1 unit, 이모지 등 astral 문자는 2 units이며
 bytes나 token 수와 같은 단위가 아닙니다. Codex는 공통 ceiling과 `additionalContextLimit=60000`을 유지합니다.
 
 이는 실제 Claude Code 2.1.318에서 기존 49,152-byte catalog가 파일 경로와 preview로
 대체된 관측을 반영한 호스트별 지원 예산입니다. [Claude 공식 문자열 제한](https://code.claude.com/docs/en/hooks#json-output)은
 각 필드별 10,000자이며 초과 시 파일/preview로 바뀌고 올릴 설정이 없습니다. 7,500은 SAGE가
-나머지 문맥 여유를 확보하는 한도입니다. 공통 source ceiling을 만족하는 단일 10,000-byte 입력도
+나머지 문맥 여유를 확보하는 한도입니다.
+
+공통 source ceiling을 만족하는 단일 10,000-byte 입력도
 Claude에서는 전체 직렬화 결과로 거부될 수 있습니다. 이는 기존 입력의 새 지원 제한입니다.
 `sage doctor`는 공통 입력 유효성과 각 호스트의 catalog 예산 충족을 구분합니다. 초과는 본문 없는
 진단과 현재 무효 상태로 처리하며 축약·분할·preview/fetch fallback으로 성공 처리하지 않습니다.
@@ -181,7 +193,9 @@ Claude에서는 전체 직렬화 결과로 거부될 수 있습니다. 이는 �
 - **완전 재계산 또는 legacy로 강등한 loop_audit 재작성** — run별 strict hash-chain은 키 순서와
   Unicode 표현을 고정한 canonical SHA-256으로 각 레코드와 직전 run 레코드를 self-verify합니다. v1
   체인 필드가 하나라도 남은 run에서는 hash를 다시 계산하지 않은 수정·삽입·중간 삭제·재정렬을
-  탐지하지만, 파일과 체인을 재계산할 수 있는 공격자를 인증하지는 않습니다. 또한 하위호환을 위해 체인
+  탐지하지만, 파일과 체인을 재계산할 수 있는 공격자를 인증하지는 않습니다.
+
+  또한 하위호환을 위해 체인
   필드가 전혀 없는 run을 legacy(`chain_ok=None`)로 허용하므로, run 전체에서 세 체인 필드를 모두
   제거한 downgrade는 정당한 legacy run과 구분할 수 없습니다. 비밀 키·서명된 head·별도 artifact의
   tip·Git 기준선·외부 witness가 없으므로 독립적인 tamper-resistance가 아니라 **자체 무결성
@@ -219,6 +233,7 @@ sidecar hash, finding id, claim hash를 따라 활성 지적과 확인 coverage�
 `sage/ci_authority.py`의 감사 직접 소비도 이를 확인합니다. 최종 결정은 origin·claim·최종 round hash에
 묶입니다. 일부 결정은 나머지 ASK를 유지하고, `fix` 선택은 수정 권한이며 실제 해결 증거가 아닙니다.
 버전 없는 legacy run의 즉시 ASK와 `all`·전 P2 `severity_block` 의미는 바꾸지 않습니다.
+
 여기서 `runtime/`은 `scripts/sage_harness/hooks/runtime/`입니다. [사용법](cross-review.md)과
 [검증 범위](plan_docs/06/critical-p2-final-review.md)를 함께 확인하세요.
 

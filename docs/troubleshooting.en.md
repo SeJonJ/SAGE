@@ -1,4 +1,4 @@
-<!-- sage-doc-source: troubleshooting.md sha256:9f59531d10a2345f8f3ff8c72b09fc77600d33a7062b23f3d7fb6f37ad112b3e -->
+<!-- sage-doc-source: troubleshooting.md sha256:e17505eb04a254092268120ac739ea4f5e5bd866c56c4e6cb244f3e75a0c9e1d -->
 # SAGE Troubleshooting
 
 [한국어](troubleshooting.md) | [Documentation index](README.en.md)
@@ -9,11 +9,15 @@ Claude Code and Codex automatically supply shared/personal bodies for seven root
 `sage-cycle`, `sage-plan`, `sage-team`, `sage-review`, `sage-cycle-fast`, `sage-plan-fast`, and
 `sage-team-fast`, using a schema-2 catalog. Startup SessionStart defers bodies to the following
 UserPromptSubmit; resume/fork/compact supplies the current catalog because continuation may
-occur without a new user message. Verified hosts are Claude Code 2.1.318 and Codex CLI 0.166.0.
+occur without a new user message.
+
+Verified hosts are Claude Code 2.1.318 and Codex CLI 0.166.0.
 Isolated-consumer tests used the native hosts and local mock endpoints to check delivery of all
 14 source bodies/hashes, manual compaction/resume paths, size/blocking behavior and external
 repair recovery. Mock-directed Skill/read-tool entry tests native transport, not a real model's
-spontaneous selection. Separate finite samples with actual `claude-opus-5-5`/`gpt-6.1-sol` models
+spontaneous selection.
+
+Separate finite samples with actual `claude-opus-5-5`/`gpt-6.1-sol` models
 observed standard two-source/Fast four-source application, current-view retention and subsequent
 verification responses after manual/automatic compaction. These results do not guarantee all
 host versions, future models/sessions, arbitrary long-term stability, or every worker's own
@@ -23,7 +27,9 @@ Each `skills/<id>/shared|personal` source appears once; targets are ordered sour
 Standard uses shared standard → personal standard. Fast uses shared standard → shared Fast →
 personal standard → personal Fast. Bodies for all seven targets are visible in the root context,
 but each CORE applies only its fixed-id view. Mandatory CORE/project policy/independent gates
-precede shared guidance, which precedes personal guidance. Catalog presence is no invocation,
+precede shared guidance, which precedes personal guidance.
+
+Catalog presence is no invocation,
 Fast conversion, or human approval. Scope compliance was observed within the finite model
 behavior samples described above.
 The current boundary's empty catalog also replaces earlier guidance; personal files never
@@ -40,12 +46,17 @@ Invalid input and size excess never produce a partial normal catalog. Recoverabl
 errors supply `SAGE_OVERLAY_UNAVAILABLE_V1`, invalidating earlier bodies for the current root/role.
 Pause the affected SAGE workflow until valid input is supplied, while allowing ordinary prompts,
 reading, diagnosis and user-directed source repair under the existing independent gates.
+
 Generated-file protection, profile/runtime integrity and independent phase/risk gates remain.
 The user adjusts the reported source after checking the cause, observed size, limit and unit;
 SAGE never migrates, shortens or splits user content automatically. The next request rechecks it.
-Integrity errors such as `profile_yaml_json_mismatch` remain distinct: if blocked, reconcile YAML
-and compiled JSON in an external terminal with
-`sage generate --kind hook --write --target <claude|codex|both>`, preserving the installed hosts.
+For an integrity error such as `profile_yaml_json_mismatch`, open an external terminal and
+regenerate the compiled profile for the installed hosts:
+
+```sh
+sage generate --kind hook --write --target <claude|codex|both>
+```
+
 Use existing `sage sync-overlays` for `render_sync_required`; generate first when the profile also
 changed. `sage doctor` only diagnoses; its exit0 is not an application-readiness verdict.
 Install/sync/upgrade and hook generation check shared/personal input, sizes and hosts before apply.
@@ -61,7 +72,9 @@ Claude Code 2.1.318 replaced the former maximum catalog with a file/preview.
 [The official reference](https://code.claude.com/docs/en/hooks#json-output) documents a 10,000-character
 per-field cap with no setting to raise it. Even a single 10,000-byte source can exceed Claude's
 serialized budget after wrapper and other sources: this is a new support restriction for existing
-inputs. Distinguish `catalog_input=VALID` from `[claude|codex] catalog_budget=SUPPORTED|EXCEEDED`
+inputs.
+
+Distinguish `catalog_input=VALID` from `[claude|codex] catalog_budget=SUPPORTED|EXCEEDED`
 in `sage doctor`, and check the active host's observed size, limit and unit. Let the user adjust inputs
 to fit, then recheck. Never truncate, split or fall back to preview/model fetch. Installation,
 configuration and budget checks do not prove actual delivery/application or accumulated compaction cost.
@@ -83,7 +96,9 @@ slash-based paths were treated as different documents.
 The follow-up fix normalizes comparison keys and reads files from their original paths.
 Unfinished items block with exit 2; completed checklists pass. A genuinely missing 03 document
 retains the existing warning policy. Different files colliding at one comparison key cause a
-diagnostic block instead of overwriting content. Native/Git Bash and installed-wheel hook
+diagnostic block instead of overwriting content.
+
+Native/Git Bash and installed-wheel hook
 entrypoints for Claude and Codex were checked on a Windows 11 device with Python 3.10, 3.11 and
 3.12. This does not establish full Windows regression or live model-app session coverage.
 
@@ -117,7 +132,9 @@ A Codex global-scope upgrade retains its global SAGE skill journal and lock thro
 hook generation, overlays, validation, and user-file restoration. A failure before that boundary
 restores existing global `SKILL.md` bytes, permissions, and existence, plus retired skill trees
 whose SAGE ownership was verified. Newly created files are removed; unrelated global skills and
-same-name skills without proven ownership are preserved. An existing symlink at `CODEX_HOME` itself is supported; changing its target during the upgrade is
+same-name skills without proven ownership are preserved.
+
+An existing symlink at `CODEX_HOME` itself is supported; changing its target during the upgrade is
 rejected. If the project and Codex global home overlap, upgrade stops before mutation. Choose a
 separate global home or project-local scope. Failure to write a global skill or remove an owned
 retired skill also fails the upgrade. Standalone `sage install` retains its existing
@@ -232,7 +249,9 @@ Layout migration is deferred for project extensions: hooks/my-guard
 On a valid legacy installation with a project hook or custom review strategy, **only the
 layout migration is deferred. Versions and managed assets are updated at the existing
 `scripts/sage_harness/` path.** Authored code is neither moved nor disabled. Inspect the
-plan and blockers with `sage upgrade --check`, then use `--apply`. If installed/generated
+plan and blockers with `sage upgrade --check`, then use `--apply`.
+
+If installed/generated
 version drift requires `--force`, review the plan and run `sage upgrade --apply --force`.
 The existing drift acknowledgement remains required; force does not bypass damage or path conflicts.
 
@@ -367,7 +386,9 @@ together with the folder path and the cause. Check that folder's owner and permi
 Up to 1.3.3 both commands were always rejected on Windows with `secure read failed ... Permission denied`. From 1.3.4 they work
 on Windows. If one is still rejected, the error ends with a `[report: os=… python=… stage=… error=… path=…]` line. Include that
 line when you open an issue — it carries only the project-relative path. The beginning of the error sentence contains an
-absolute path, so remove it before posting publicly. To switch the feature off for now, set
+absolute path, so remove it before posting publicly.
+
+To switch the feature off for now, set
 `context_management.compaction.enabled: false` in the profile. Switching hosts (Claude↔Codex) continues through the phase
 documents (Cycle-Stem).
 
@@ -376,7 +397,9 @@ documents (Cycle-Stem).
 On Windows, after every requested removal is done, the temporary backups uninstall created (`.sage-install-backup-<token>-*`)
 can remain in the project root and under `.claude\` and `.codex\`, and the result is `PARTIAL` with exit code 1 (known defect,
 [#30](https://github.com/SeJonJ/SAGE/issues/30)). The paths in the on-screen "you may delete these" list are copies of the
-removed files, so you can delete them yourself. Leaving them does not affect a later `sage install` or `upgrade`. If a script
+removed files, so you can delete them yourself.
+
+Leaving them does not affect a later `sage install` or `upgrade`. If a script
 judges uninstall by its exit code, account for this case.
 
 ## Missing `--host`, `--kind`, or `--skill-scope`
@@ -523,7 +546,9 @@ restores A's evaluation.
 Repair only the exact-stem Phase 00 first. Restore exactly one `## 5. Done Criteria`, a positive
 `Done-Criteria-Revision`, and valid `[ ]`, `[x]`, or reasoned `[~]` items. If criterion text or
 scope changed, increment the revision, record Changed-At, Reason, Affected-Phases, and Summary, then
-rerun affected phases in order. Do not reuse the previous Phase 05 approval. Run a new review loop
+rerun affected phases in order. Do not reuse the previous Phase 05 approval.
+
+Run a new review loop
 with `--cycle-stem`, then record its `Loop-Run` and the APPROVED close's `Phase00-Hash` in Phase 05.
 Write Phase 00 and later phases separately because one mixed write cannot prove post-write evidence.
 
@@ -537,7 +562,9 @@ does not close it and stays content.
 Up to 1.3.2 such a line closed the block and the example after it was read as a real declaration — a
 document was blocked for "two declarations" because of an example `Cycle-Stem`, or an example
 `Final Status: APPROVED` was read as approval. From 1.3.3 SAGE treats as code whatever GitHub shows as
-code, so a decision can change after upgrading. A 05 with only an example and no real approval line
+code, so a decision can change after upgrading.
+
+A 05 with only an example and no real approval line
 now blocks writing 06, and a document blocked for a duplicate example now passes. If something is
 blocked, write the real declaration line once outside the block.
 
@@ -625,7 +652,9 @@ converted run legitimately carries no `Fast-Audit-Run` line in its document; do 
 Early completion requires `pdca.review_loop.early_completion.enabled: true` and is available while
 `sage review-loop next` recommends `CONTINUE` or has stopped at a ceiling the user decides
 (`STOP BUDGET_ITER`, `ASK CYCLE_CAP`). A `CONVERGED` loop closes normally, and `BUDGET_TOK` or
-`BLOCKED_ARCH` cannot be closed by an authorization. A receipt-total error means `--survived-by-severity` does not sum to that round's
+`BLOCKED_ARCH` cannot be closed by an authorization.
+
+A receipt-total error means `--survived-by-severity` does not sum to that round's
 `--survived` — the check exists to stop a `P0=0`-only receipt from hiding a blocking finding, so
 there is no way around it.
 
@@ -658,12 +687,13 @@ default L3 5 · L2 3) counts every run of the same cycle together. Declare the c
   previous version, so the agent meets this refusal without knowing the rule. After upgrading, run
   `sage upgrade --apply` to refresh the assets too.
 
-When `next` prints `NEXT: ASK kind=CYCLE_CAP`, the cycle has reached its cap and `round` is refused
-until the user decides. To continue, `sage review-loop decide --run-id <id> --cycle continue
---extend <N> --reason <reason> --decided-by <name>`; to accept the remaining non-blocking findings,
-the early completion close; to stop, `close --result BLOCKED --reason CYCLE_CAP`. `decide` is accepted
-only once the cap is reached — raising it ahead of time would remove the "ask at the cap" contract.
-Runs opened without a cycle before the upgrade are not capped retroactively; `show` lists them apart.
+When `sage review-loop next` prints `NEXT: ASK kind=CYCLE_CAP`, the cycle has reached its round limit. The CLI refuses `sage review-loop round` until the user decides.
+
+- **Continue.** Run `sage review-loop decide --run-id <id> --cycle continue --extend <N> --reason <reason> --decided-by <name>`. This command is accepted only once the cap is reached.
+- **Accept the remaining non-blocking findings.** Follow [early completion](cli-reference.en.md#reviewer-results-and-early-completion).
+- **Stop.** Run `sage review-loop close --run-id ID --result BLOCKED --reason CYCLE_CAP --iterations N`.
+
+The cycle cap does not apply retroactively to runs opened without a cycle before the upgrade. `sage review-loop show` lists them separately.
 
 ## Rounds and closes are refused before a final critical P2 decision (`converge_on: blocking`)
 
@@ -672,43 +702,30 @@ Runs opened without a cycle before the upgrade are not capped retroactively; `sh
 [sage review-loop] Decide refused: Policy 2 --claim requires the displayed <claim>@<final-round> token (round prefix minimum 12). Show the current final snapshot and ask again.
 ```
 
-A run opened under `converge_on: blocking` never fixes a critical P2 on its own. Internal policy 2
-in new CLI runs first resolves P0/P1 and other automatic-rework blockers without requiring interim
-Critical user input. After a complete round with those blockers zero, perform one complete
-confirmation round. New P0/P1 or other blockers during confirmation return to rework; new Critical
-findings join the final list without automatically repeating confirmation. Carry and re-review all
-five origin fields of prior active Critical separately from new-discovery dedup: omissions or an
-empty list are not resolution evidence. Partial lenses, timeout, unexplored areas or pending
-refutation cannot complete confirmation, and Fast minimums still apply.
+New `blocking` runs that leave P2 out of `severity_block` use the policy-2 final decision procedure.
 
-When `next` prints `NEXT: ASK kind=CRITICAL_P2 findings=…`, report the final list to the developer
-and record each answer with `sage review-loop decide --run-id <id> --finding <id>
---claim <claimprefix>@<finalroundhashprefix> --fix|--accept --reason <user words> --decided-by <name>`.
-Copy the displayed 12@12 token; the final-round prefix must contain at least 12 characters.
-Decisions bind the exact origin, claim and final round, so stale answers are refused. Partial
-answers keep the remaining ASK open and do not permit arbitrary rounds or approval. Fix authority
-is not resolution evidence and needs independent verification; accept applies only to the same
-origin, claim and impact. While awaiting final decisions, keep the run open and do not write
-`Final Status: APPROVED`. If the user stops the review itself, use `review-loop abort` for a nonapproval stop.
+1. **Before confirmation.** Resolve P0/P1 and other automatic rework blockers. If a complete round clears them and active Critical P2 findings remain, run one confirmation round.
+2. **During confirmation.** Return to rework for any new automatic rework blocker. Add new Critical P2 findings to the final list. Carry and re-review all five origin fields for each active Critical P2. Resolve missing lens coverage, timeouts, unexplored areas, and pending refutations. Meet the Fast minimum where applicable.
+3. **At `NEXT: ASK kind=CRITICAL_P2`.** Show the user the final list. For each item, use the [decision command](cli-reference.en.md#reviews-and-loops) with the displayed `--claim <claimprefix>@<finalroundhashprefix>` and the user's answer. The token displays 12@12 characters and the round hash prefix must be at least 12 characters.
 
-For an actual repair of a carried Critical in policy-2 blocking (excluding all-P2 severity
-blocking), record `status: fixed` rather than `refuted`. The exact origin, claim and impact
-metadata must match the recorded user fix decision. Add `critical_review.resolution` with
-nonempty actual change evidence in `change` and a `verification` array. Each vote needs a unique
-`refuter`, `verdict: verified|unverified|uncertain` and nonempty `reason`. `verified` votes must
-be a strict majority of max(configured refuters, received unique verifiers), with that item's
-`refute_pending: false`. Fix selection, empty evidence, ties or duplicate verifiers are not resolution.
-Terminal `fixed` preserves resolution, verification evidence and the original decision; REFUTE
-votes are not repair verification. Ordinary findings and legacy behavior remain unchanged;
-generic counts conservatively count fixed as surviving until the v2 validator accepts the
-transition. Audit-only approval consumers also recheck the common verdict from the audit prefix
-immediately before close: an APPROVED label or valid hash chain alone cannot bypass blockers.
-An incidental-repair claim alone cannot resolve it automatically. Without exact fix authority,
-preserve the active item for final user judgment, then confirm it with the fixed evidence above.
+The decision binds the finding's origin, claim, and final round. A partial answer leaves the remaining items at `ASK`. Pause new rounds and approval while decisions are pending.
 
-If a cap is reached before confirmation, report the partial pending inventory and unverified scope,
-then follow the current `next` recommendation's permitted `BLOCKED BUDGET_ITER`/`BLOCKED CYCLE_CAP`
-path. Budgets/caps do not extend automatically. Version-absent legacy runs retain immediate ASK
+- **`fix`** — Independently verify the repair.
+- **`accept`** — Apply the decision to the same origin, claim, and impact.
+- **User stops the review** — Record the nonapproval stop with `sage review-loop abort`.
+
+If a repaired item still appears in the final list, check the **exact user fix decision, actual change
+evidence, and verified votes exceeding half of the larger of the configured refuter count and the number of distinct verifiers who voted**. A carried policy-2 Critical P2 may be recorded as `status: fixed` once the required evidence is accepted. Keep it active pending final judgment while that evidence is missing.
+See the [repair fields and validation rules](cli-reference.en.md#verify-a-carried-critical-p2-repair).
+
+If a cap is reached before confirmation, report the unresolved items and unverified scope.
+
+- **`STOP BUDGET_ITER`** — Close as `BLOCKED/BUDGET_ITER`.
+- **`ASK CYCLE_CAP`** — Close as `BLOCKED/CYCLE_CAP` if the user decides to stop.
+
+Budgets and caps do not extend automatically.
+
+Version-absent legacy runs retain immediate ASK
 and plain claim prefixes (8+ characters), without retroactive conversion. The default `all` and
 all-P2 blocking paths retain their existing rules; no new public configuration is added.
 
@@ -730,10 +747,14 @@ Review-Assurance 선언은 fence 밖에 정확히 1개여야 함(found 0)
 
 The test is the **value**, not the presence of a marker. Writing `REDUCED_BY_USER_AUTHORIZATION` or
 `REDUCED_BY_POLICY` in `Review-Assurance`, or `USER_AUTHORIZED_EARLY` or `CONVERGED_RESIDUAL` in
-`Review-Close-Reason`, claims reduced assurance. Once claimed — or once the audit closed with one of
+`Review-Close-Reason`, claims reduced assurance.
+
+Once claimed — or once the audit closed with one of
 those reasons (early completion, residual approval) — record all four markers (`Review-Assurance`,
 `Review-Close-Reason`, `Review-Rounds`, `Residual-Findings`) with values matching the audit record:
-`REDUCED_BY_USER_AUTHORIZATION` for an early completion, `REDUCED_BY_POLICY` for a residual approval. If the loop converged normally, do not write those two values. A neutral
+`REDUCED_BY_USER_AUTHORIZATION` for an early completion, `REDUCED_BY_POLICY` for a residual approval. If the loop converged normally, do not write those two values.
+
+A neutral
 line such as `Review-Rounds: 3` on a converged run is not blocked. The `(configured max: <max>)`
 part of `Review-Rounds` must match the audit too; a project with no ceiling configured writes
 `unbounded`, the same word the audit records.
@@ -747,7 +768,9 @@ The selected Phase 04 still carries an acceptance `FAIL`, or a required `NOT TES
 exact waiver. Early completion accepts residual review findings, not unverified requirements, so
 this state does not pass on a user confirmation either. Fill the Phase 04 evidence with `PASS`, or
 on an L3 cycle grant an explicit waiver for that ID with `sage acceptance-waiver grant`, then run
-the close again. The judgment uses the same policy as the Phase 06 report gate, so letting it
+the close again.
+
+The judgment uses the same policy as the Phase 06 report gate, so letting it
 through here would only move the block to 06 for the same reason.
 
 ## Grant fails for a Korean cycle name or Fast composite
@@ -994,7 +1017,9 @@ fixed per cycle with `Document-Language:`, and an active cycle does not change w
 
 ## Exit 0 without executed verification
 
-`NO_EVIDENCE` means a missing profile or zero commands executed for the selected level. Check the profile and `verification.commands`, prepare required verification and rerun. For partial PASS, inspect executed/skipped scope against the actual requirement IDs. Missing required execution evidence remains `NOT TESTED`; exit 0 cannot replace it. Non-force installs may retain old runners/docs or refuse changed CORE trust, so inspect installed assets and follow the explicit update procedure. Project-owned runners stay preserved. Portable `/` ownership protection on Windows is included from 1.3.8. Old runner bytes at a legacy path may safely remain when ownership proof is insufficient; inspect them before manual cleanup.
+`NO_EVIDENCE` means a missing profile or zero commands executed for the selected level. Check the profile and `verification.commands`, prepare required verification and rerun. For partial PASS, inspect executed/skipped scope against the actual requirement IDs. Missing required execution evidence remains `NOT TESTED`; exit 0 cannot replace it.
+
+Non-force installs may retain old runners/docs or refuse changed CORE trust, so inspect installed assets and follow the explicit update procedure. Project-owned runners declared in the profile are preserved. Portable `/` ownership protection on Windows is included from 1.3.8. Old runner bytes at a legacy path may safely remain when ownership proof is insufficient; inspect them before manual cleanup.
 
 ## Stopping a review or closing legitimately BLOCKED (1.3.12)
 

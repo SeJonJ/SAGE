@@ -11,7 +11,9 @@ Status: IMPLEMENTED (2026-08-04, 미커밋 · 독립 리뷰 PASS)
 
 **J-10 수용 — 단 회귀가 아니라 기존 오탐이다.** `extract_phase4_changes` 는 Move 시 목적지와 원본
 update 를 모두 남긴다. Phase 04 문서를 `04-analyze` **밖으로** 빼내는 작업이 Phase 04 작성으로
-오인돼 차단된다(실측: 원본 stem 의 base plan 누락으로 exit 2). 리뷰는 "J-8 수정이 만든 회귀"라
+오인돼 차단된다(실측: 원본 stem 의 base plan 누락으로 exit 2).
+
+리뷰는 "J-8 수정이 만든 회귀"라
 했으나 **구버전 추출기도 같은 입력에서 `04-analyze` update 를 남겼다** — v0.9.78 이전부터 있던
 오탐을 J-8 수정이 닫지 못한 것이다. 교훈은 유효하다: 지적된 입력(move-in 미탐)만 닫고 그 입력이
 속한 부류(move 의 양방향)를 닫지 않았다.

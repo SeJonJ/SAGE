@@ -24,7 +24,9 @@ Done-Criteria-Revision: 1
 
 ### 문제
 
-Fast 합본 00(`Cycle-Mode: FAST`)으로 진행하는 사이클에서 `converge_on: blocking` run 이 비차단 지적만 남기고 수렴하면 `next` 는 `STOP CONVERGED_RESIDUAL` 을 권하지만 `close` 가 `Phase 01 exact cycle selection failed` 로 거부한다. `review_loop._acceptance_blockers()` 가 01·04 를 실제 파일 glob 으로만 찾고 합본을 펼치지 않기 때문이다. 같은 함수를 쓰는 `USER_AUTHORIZED_EARLY` 조기 완료도 Fast 에서 같은 이유로 막힌다(0.9.90 부터). acceptance 정책이 꺼진 프로젝트에서는 재현되지 않는다.
+Fast 합본 00(`Cycle-Mode: FAST`)으로 진행하는 사이클에서 `converge_on: blocking` run 이 비차단 지적만 남기고 수렴하면 `next` 는 `STOP CONVERGED_RESIDUAL` 을 권하지만 `close` 가 `Phase 01 exact cycle selection failed` 로 거부한다. `review_loop._acceptance_blockers()` 가 01·04 를 실제 파일 glob 으로만 찾고 합본을 펼치지 않기 때문이다.
+
+같은 함수를 쓰는 `USER_AUTHORIZED_EARLY` 조기 완료도 Fast 에서 같은 이유로 막힌다(0.9.90 부터). acceptance 정책이 꺼진 프로젝트에서는 재현되지 않는다.
 
 관련 결함: Fast 에 묶인 run 의 `round` 가 렌즈 영수증 없이 기록되고 run 이 승인으로 닫힌 뒤에야 `sage fast-cycle review` 가 거부한다. 닫힌 run 은 되돌릴 수 없어 리뷰를 처음부터 다시 해야 한다.
 

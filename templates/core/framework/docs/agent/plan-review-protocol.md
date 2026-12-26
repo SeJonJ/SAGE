@@ -37,6 +37,7 @@ the final prompt/contract. Optional `--timeout` (30..1800) and `--max-input-byte
 No automatic retry, opposite-model fallback, or automatic plan edits are allowed.
 `model_observed` records the native CLI-reported name: an assistant-message name
 takes precedence over the init header, and an init-only name can still be an alias.
+
 This is an observation, not certification of the provider's inference model.
 Without tool IDs, audit counts conservatively describe observed events; the
 `tool_identity_unavailable` warning makes that uncertainty explicit.
@@ -48,7 +49,9 @@ The CLI creates the raw result directly in a new `.sage/plan-reviews/` JSON file
 `--output` selects a new file within that directory. It never overwrites a result.
 Use the returned `output_path`; do not ask an agent to transcribe JSON from stdout.
 If storage fails, preserve stdout before deciding whether to save it or retry.
-Inputs, paths and review text can contain private information. These raw results
+Inputs, paths and review text can contain private information.
+
+These raw results
 are local state and are ignored by the installer-managed Git rules; do not paste
 them into public logs/issues/docs without reviewing their contents.
 

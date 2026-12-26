@@ -1,4 +1,4 @@
-<!-- sage-doc-source: profile-reference.md sha256:491f5354bce7c883200d64ed4c0607f28709fcbf8d85e878a3f664b93ee78ab4 -->
+<!-- sage-doc-source: profile-reference.md sha256:8c98769b6340b7ef1209d4f212bd0d88bd5af1ef6a9804a25e970d06525625fc -->
 # SAGE Profile Reference
 
 [한국어](profile-reference.md) | [Documentation index](README.en.md)
@@ -28,7 +28,9 @@ It never reaches the shared profile, the compiled `project-profile.json`, a mani
 hash — a language preference behaves like a machine capability and stays local. For a single run,
 put the global `--lang` before the subcommand (`sage --lang en validate`). Resolution order is
 `--lang` → local profile → `ko`; hooks take no `--lang` and follow the local profile and the default
-only. An invalid value falls back to `ko` and `sage validate` reports it as a configuration failure,
+only.
+
+An invalid value falls back to `ko` and `sage validate` reports it as a configuration failure,
 but no gate verdict or exit code changes.
 
 ## Minimal workflow
@@ -97,7 +99,9 @@ Top-level `cross_model.on_unavailable` governs peer unavailability and only allo
 committed policy file never declares a standing relaxation. Under a policy other than `required`,
 explicitly choose `sage cross-check --packet-file <packet> --on-peer-failure same-runtime` for an
 invocation to attempt a same-runtime replacement for eligible peer failures. The command calls the
-peer again first, then attempts at most one fallback per invocation. Even a successful fallback is
+peer again first, then attempts at most one fallback per invocation.
+
+Even a successful fallback is
 recorded as degraded; policy `required` never allows it. `effort` is the reasoning effort passed to
 the peer CLI and defaults to `high`. Eligible failure reasons and execution and measurement details
 are in [Cross review](cross-review.en.md).
@@ -137,7 +141,9 @@ pdca:
 A missing key or `off` preserves existing behavior. `advisory` reports malformed completion
 criteria, invalid revisions, stale affected phases, and stale Phase 05 approval without blocking.
 `enforce` blocks those conditions at phase transitions, APPROVED, and Phase 06. Normal unresolved
-`[ ]` items remain allowed during Phases 01-04. A new Phase 00 starts with
+`[ ]` items remain allowed during Phases 01-04.
+
+A new Phase 00 starts with
 `Done-Criteria-Revision: 1`; changing criterion text or scope records a new revision, reason, and
 affected phases. `sage-init` and `sage-profile-modify` collect this shared policy; `sage-init-local`
 does not modify it.
@@ -183,51 +189,74 @@ pdca:
       minimum_completed_rounds: 1
 ```
 
-The Phase 05 find→refute→triage→rework adversarial loop. Disabled by default. `lenses` are the
-perspectives each round searches from, `refuters` is how many reviewers challenge the round's findings (each judges all of them in one batch; a finding is dropped only when a strict majority refutes it, so a tie survives),
-`max_iterations` caps the rounds, and `dry_rounds` is how many consecutive rounds with zero new
-findings count as convergence. `max_cycle_rounds` caps the rounds of every run of the same cycle
-together; at the cap `sage review-loop next` asks the user (`ASK`) to continue, approve the residual,
-or stop. Without the key the default (L3 5 · L2 3) applies. `converge_on` is the convergence rule. The
-default `all` converges only when no finding survives. `blocking` (opt-in) records the non-blocking
-residuals and approves with `CONVERGED_RESIDUAL` once no blocking finding is left — survivors at P0/P1
-(always) or another `severity_block` severity and undecided critical P2 — and that approval is kept as reduced assurance
-`REDUCED_BY_POLICY`. Critical P2 is never auto-fixed. New blocking CLI runs pin internal policy 2:
-continue automatic rework without demanding Critical user input; after a complete round with P0/P1
-and other automatic-rework blockers zero, perform one complete confirmation round, then ask for
-the final pending list. New P0/P1/other blockers return to rework; new Critical does not restart
-confirmation. New-discovery dedup never removes active Critical; carry/review all five origin fields.
-At final ASK, copy `--claim <claimprefix>@<finalroundhashprefix>` (displayed 12@12; round prefix
-minimum 12) into each existing `decide --finding`. Partial answers keep the remaining ASK open
-and forbid arbitrary rounds/approval. Fix authorization needs independent verification; accept
-applies only to the same origin/claim/impact. Before confirmation a cap exit reports partial inventory
-and unverified areas, with BLOCKED BUDGET_ITER/CYCLE_CAP available. Fast minimums and budgets/caps
-are not waived or automatically extended. Version-absent legacy runs retain immediate ASK/plain
-claim prefixes and are not rewritten. No new public configuration is added. `critical_p2` (a list of lowercase ids) replaces the categories; without it they
-are `unauthenticated_crash`, `exposure_or_traversal`, `wrong_content_served`, `deploy_breakage`,
-`security_setting_regression` and `silent_data_corruption`. Both keys apply to a run as they were when
-it opened. `blocking` is **experimental**: it makes the review do less, so it stays opt-in until real L3
-cycles show it does not miss defects.
+Phase 05 proceeds through finding, refutation, triage, and rework. The review loop is off by default.
 
-Only verified repair of a carried policy-2 Critical uses `status: fixed` and
-`critical_review.resolution`: exact user fix authority, actual change evidence and a strict
-majority of unique verifiers are required. Fix selection or an incidental-repair claim alone
-cannot resolve it; preserve it as active for final user judgment. Ordinary findings and legacy
-behavior stay unchanged. Audit-only approval also checks the common verdict immediately before
-close. Follow the [repair-input and validation contract](cli-reference.en.md).
+#### Round settings
 
-`termination_enforce`/`report_gate_enforce` are
-`off | advisory | enforce`; `enforce` actually blocks writing Phase 06. This is the standard cycle's
-full procedure — the compressed variant for explicitly allowed L2/L3 work is Fast Cycle, below.
+| Setting | Behavior |
+| --- | --- |
+| `lenses` | Perspectives used to look for findings in each round. |
+| `refuters` | Number of refuters per round. Each judges the full batch. A finding is dropped only if a strict majority refutes it. A tie keeps it active. |
+| `max_iterations` | Round cap for a single review run. |
+| `dry_rounds` | For close paths that support `DRY`, the required consecutive rounds with zero new findings. Policy 2 uses the approval reason returned by `next`. |
+| `max_cycle_rounds` | Combined round cap across all runs in a cycle. Defaults to 5 for L3 and 3 for L2. When `sage review-loop next` returns `ASK CYCLE_CAP`, follow the [cycle cap options](troubleshooting.en.md#a-review-loop-does-not-open-or-a-round-is-refused-cycle-binding-and-cap). |
 
-`early_completion` is the opt-in that lets an explicit user authorization close the loop before
-convergence; it is off by default, and an absent block reads as off. `minimum_completed_rounds` has
-an engine floor of 1 that a project may only raise — allowing 0 would open "approved after zero
-review rounds" through a single configuration line. This opt-in **loosens** the gate, so while the
-verdict token stays `APPROVED`, Phase 05 also carries
-`Review-Assurance: REDUCED_BY_USER_AUTHORIZATION` so a later reader and the CI authority can tell it
-apart from a converged approval. **Enabling the setting is not the authorization for any individual
-run** — the reason, approver, and confirmation token come from the user at close time.
+#### Convergence
+
+- **`all` (default).** The loop converges when no findings remain.
+- **`blocking` (experimental opt-in).** Approval with residuals requires zero open P0/P1 findings, zero open findings at other `severity_block` severities, and no Critical P2 awaiting a decision or repair verification. All configured lenses and refutations must be complete. Convergence with residual findings is approved as `CONVERGED_RESIDUAL` with assurance `REDUCED_BY_POLICY`.
+
+Keep `blocking` opt-in until real L3 cycles establish whether it misses defects.
+A run uses the values of `converge_on` and `critical_p2` from when it opened.
+Set `critical_p2` to a list of lowercase category IDs to replace these defaults.
+
+- `unauthenticated_crash`, `exposure_or_traversal`, `wrong_content_served`
+- `deploy_breakage`, `security_setting_regression`, `silent_data_corruption`
+
+#### When Critical P2 needs a decision
+
+New `blocking` CLI runs use internal policy 2 without a separate public setting. The steps below apply when `severity_block` does not block all P2 findings.
+
+1. Resolve P0/P1 and other blockers that require automatic rework first. Keep Critical P2 findings active for final user judgment. Never fix them automatically.
+2. **Run a confirmation round.** Start one when a complete round clears every automatic rework blocker and active Critical P2 findings remain. Cover all configured lenses and settle unexplored areas and pending refutations.
+   - Return to rework for any new automatic rework blocker.
+   - Add newly discovered Critical P2 findings to the final list without restarting confirmation for that discovery alone.
+   - Review active findings separately and carry all five origin fields forward. Deduplicate new discoveries.
+3. Meet the Fast round minimum where applicable. At final `ASK CRITICAL_P2`, copy the displayed `--claim <claimprefix>@<finalroundhashprefix>` into `decide --finding` for each item. The displayed format is 12@12, and the round hash prefix must contain at least 12 characters. Partial decisions leave the remaining ASK open and hold approval and further rounds.
+4. Independently verify any change authorized by `fix`. An `accept` decision applies only to the same origin, claim, and impact.
+
+If the run reaches a cap before confirmation, report the unresolved items and unverified scope.
+Close as `BLOCKED/BUDGET_ITER` if `next` returns `STOP BUDGET_ITER`. At `ASK CYCLE_CAP`,
+use `BLOCKED/CYCLE_CAP` if the user decides to stop.
+
+Fast minimums, budgets, and caps remain in force. Any extension permitted by the policy requires an explicit decision. Legacy runs without a policy version keep immediate ASK and plain claim prefixes. Existing audit runs retain their original policy.
+
+#### Evidence of a verified repair
+
+Only a carried Critical P2 repair in policy 2 uses `status: fixed` and `critical_review.resolution`.
+It requires all three of the following.
+
+- The user's exact fix authorization for the finding
+- Evidence of the actual change
+- Verified votes exceeding half of the larger of the configured refuter count and the number of distinct verifiers who voted
+
+A fix selection or incidental-repair description without this evidence leaves the finding active
+for user judgment. Ordinary findings and legacy runs follow their existing procedures. Audit-only
+approval also rechecks the common verdict before close. See the
+[repair input and validation contract](cli-reference.en.md#verify-a-carried-critical-p2-repair).
+
+#### Phase 06 and early completion
+
+`termination_enforce` and `report_gate_enforce` accept `off`, `advisory`, or `enforce`.
+The `enforce` mode blocks writing Phase 06 when the check fails. These are the standard review rules.
+Explicitly permitted L2/L3 work can use the shorter [Fast Cycle](#fast-cycle).
+
+`early_completion` lets the user authorize closing a run before convergence. It is off by default
+and when the block is absent.
+
+- `minimum_completed_rounds` is at least 1. A project can raise it.
+- The verdict remains `APPROVED`, with `Review-Assurance: REDUCED_BY_USER_AUTHORIZATION` recorded in Phase 05.
+- Enabling the setting opens an early-approval path. Approval for a specific run still requires the user to supply the reason, approver, and confirmation token at close time.
 
 ### Fast Cycle
 
@@ -248,14 +277,18 @@ pdca:
 Fast Cycle is a separate compressed L2/L3 protocol, not a generic override. `enabled` is shared
 policy and defaults to false. `reason_required` is fixed at true. Minimum rounds must be at least
 one, minimum lenses at least two, and each candidate list must satisfy its floor. The operator
-enters Fast level, lens count, and a one-line reason through `sage-cycle-fast`. Actual Risk Level
+enters Fast level, lens count, and a one-line reason through `sage-cycle-fast`.
+
+Actual Risk Level
 remains in the composite Phase 00 and cannot be lowered by Fast level. `sage-init` and
 `sage-profile-modify` collect this shared policy conversationally.
 
 `standard_transition` is a separate opt-in that lets a Standard Cycle already in progress move to
 the Fast contract through `sage fast-cycle convert`; it is off by default, and an absent block reads
 as off. With it on, a run can reach the Fast review minimums without a composite plan, so the audit
-record rather than a document becomes the only evidence of how that run entered Fast. The conversion
+record rather than a document becomes the only evidence of how that run entered Fast.
+
+The conversion
 writes no document, and a converted run waives only the pre-implementation phases the recorded phase
 list can show. **Enabling the setting is not the confirmation for any individual conversion** —
 `--confirm FAST-CONVERTED`, the reason, and the approver come from the user at conversion time.
@@ -373,13 +406,11 @@ verification:
 The project owns its verification commands. SAGE connects commands and evidence declared in the
 profile and phase documents, but does not guess the project's build system.
 
-`acceptance` is the per-requirement evidence matrix. It rests on the premise that a passing build
-and test suite is not the same claim as "the feature the user asked for actually works." With the
-default `enabled: true`, any risk tier listed in `require_for_risk` must record
-`PASS/FAIL/NOT TESTED/N/A` for every requirement in Phase 04. `report_gate_by_risk` decides whether
-an `unresolved_statuses` entry (FAIL or NOT TESTED by default) blocks writing Phase 06 — **L3 cannot
-be lowered to advisory from the profile alone.** An exception requires an explicit CLI-issued waiver
-matched exactly to the cycle and requirement ID; there is no silent pass.
+`acceptance` records whether each requested behavior works. Even when the build and test suite pass, record evidence that each requested behavior works.
+
+- **Phase 04 records.** The default is `enabled: true`. For each risk tier in `require_for_risk`, record one of `PASS`, `FAIL`, `NOT TESTED`, or `N/A` for every requirement. With acceptance enabled, L3 is required even if the list omits it.
+- **Phase 06 gate.** `report_gate_by_risk` controls whether the report is blocked by an entry in `unresolved_statuses` (by default, `FAIL` or `NOT TESTED`). **The profile alone cannot lower L3 to `advisory`.**
+- **Waivers.** An exception for a required `NOT TESTED` requires an explicit, user-confirmed `sage acceptance-waiver grant` for the exact cycle and requirement ID. A waiver never covers `FAIL`.
 
 Projects using `waiver` can [grant a waiver](cli-reference.en.md#granting-an-acceptance-waiver) for a Korean `Cycle-Stem` and a required ID in a Fast composite as of 1.3.13.
 
@@ -399,7 +430,9 @@ Projects using `waiver` can [grant a waiver](cli-reference.en.md#granting-an-acc
 
 ## Runner outcomes and ownership
 
-Runner PASS means that checks which ran succeeded, not that every requirement passed. Zero executions or a missing profile yield `NO_EVIDENCE`; a failed command remains FAIL. Existing exits remain 0 for success/skip, 1 for command failure, and 2 for an invalid level when a profile exists. Map missing required evidence to the affected ID's `NOT TESTED`, retaining raw observations in evidence/notes. When `verification.project_local_script` declares `sage_harness/verify-changes.sh` or legacy `scripts/verify-changes.sh` and the target exists, even force installation preserves it. Use `/` in shared YAML. Windows also recognizes native spelling of these two supported paths; arbitrary paths are not normalized.
+Runner PASS means that checks which ran succeeded, not that every requirement passed. Zero executions or a missing profile yield `NO_EVIDENCE`; a failed command remains FAIL. Existing exits remain 0 for success/skip, 1 for command failure, and 2 for an invalid level when a profile exists. Map missing required evidence to the affected ID's `NOT TESTED`, retaining raw observations in evidence/notes.
+
+When `verification.project_local_script` declares `sage_harness/verify-changes.sh` or legacy `scripts/verify-changes.sh` and the target exists, even force installation preserves it. Use `/` in shared YAML. Windows also recognizes native spelling of these two supported paths; arbitrary paths are not normalized.
 
 See the [recovery procedure](context-recovery.en.md) for recovery conditions, standalone planning confirmation and Windows shell limits.
 

@@ -1,4 +1,4 @@
-<!-- sage-doc-source: README.md sha256:f0cd504660a28adfcdc07dcc95e56a7638c83eb79b5db8d8788bae60fd8fb74c -->
+<!-- sage-doc-source: README.md sha256:f293c730732ae0ee8a28a7630f1c760f7a13766f7cb341d4f7ac68dc1a65f68b -->
 # SAGE - System for Agentic Governance & Engineering
 
 [한국어](README.md)
@@ -22,11 +22,6 @@ Telling an agent "plan first, be careful with risky files, always get a review" 
 - **Cross-review and review loops raise token usage as much as you use them.**
 
 These checks are not the AI's "judgment" — they are code that decides **deterministically**. The same situation always produces the same result, so nobody has to re-explain the rules.
-
-**1.3.14 fixes checkpoint selection after compaction and rework.** Recovery uses the checkpoint that matches the current phase documents and review state. See [recovery steps](docs/context-recovery.en.md) and [verification scope](docs/plan_docs/04/compact-reentry-snapshot-selection.md).
-
-Follow the [upgrade steps](#upgrade) to update both the package and the installed project hooks.
-Earlier highlights: [1.3.13 Korean cycle and Fast waivers](docs/plan_docs/06/acceptance-waiver-grant.md), [1.3.12 review closure and user stops](docs/plan_docs/06/review-termination-abort.md), [1.3.11 final Critical P2 decisions](docs/plan_docs/06/critical-p2-final-review.md), [1.3.10 cycle continuity and compaction recovery](docs/context-recovery.en.md), [1.3.9 EGM plan-context review](docs/cli-reference.en.md#preimplementation-plan-context-review), and [1.3.8 requirements, verification evidence and Windows runner preservation](docs/plan_docs/06/q00-evidence-adoption.md).
 
 ## Quickstart
 
@@ -126,6 +121,7 @@ sage status
 
 Review the plan with `--check`. If the only warnings are expected version differences in installed and generated assets, confirm the plan and run `sage upgrade --apply --force` to update them together. An unsuccessful apply restores managed changes. A valid 1.0 installation with
 user hooks or review strategies **updates its version and managed assets in place while deferring layout migration**.
+
 Without those extensions, it verifies a new `sage_harness/` tree before deleting proven-owned old files.
 Damage and path conflicts still block; see [troubleshooting](docs/troubleshooting.en.md) for global Codex skill rollback guarantees and limits.
 
@@ -171,6 +167,7 @@ fail-open/fail-closed policy.
 - **Profile and overlays** separate shared and personal settings and guidance. Shared guidance lives in `sage/asset_overrides/`;
   personal guidance stays in Git-ignored `sage/asset_overrides.local/`. Both hosts automatically receive current sources
   for seven root skills at message and reentry boundaries. Standard uses shared→personal; Fast uses shared Standard→shared Fast→personal Standard→personal Fast.
+
   Input problems report causes/limits for user adjustment; ordinary diagnosis and permitted repair remain available.
   Personal text stays out of shared renders ([delivery, limits, and recovery](docs/ARCHITECTURE.en.md#target-specific-overlay-context-delivery)).
 - **Fast Cycle** reduces document count only when enabled and records the transition in the audit.
