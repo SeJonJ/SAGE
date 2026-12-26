@@ -1,4 +1,4 @@
-<!-- sage-doc-source: release-readiness.md sha256:d4eb91f02095db775e6a8f98ff9b7ceeb774b8ea9b80af4768acc54f3f7e1fd8 -->
+<!-- sage-doc-source: release-readiness.md sha256:0ae08ecfc3e9075ef37880ac036d249965f7d1d8e6e00e757adc81230e3c3d95 -->
 # Release readiness
 
 This document records **how readiness is decided**, not what it currently is. The current answer
@@ -81,11 +81,22 @@ with one platform unverified.
 
 ## Regular CI and pre-release macOS checks
 
-Regular PR/main uninstall CI covers four combinations: Ubuntu Python3.10/3.11/3.12 and macOS Python3.12. The macOS3.10/3.11 tests remain in the two manual combinations in `.github/workflows/macos-compat.yml`. Hook regressions, packaging, platform smoke, publish preflight and Windows approval conditions remain. Fewer runner requests do not guarantee GitHub macOS capacity.
+Regular PR/main CI runs uninstall checks on Ubuntu with Python 3.10, 3.11, and 3.12.
+All three macOS uninstall combinations run before release in `.github/workflows/macos-compat.yml`.
+Runner allocation issues for the macOS uninstall jobs appear in that workflow's results and
+notifications. Regular CI retains hook regressions, packaging, Linux and macOS platform smoke,
+publish preflight, and the Windows approval conditions.
 
-After the workflow reaches main, open Actions → **macOS compatibility (release precheck)** → **Run workflow** and supply the release candidate's full 40-character lowercase commit SHA. Both Python versions sequentially run the existing uninstall smoke/race/core checks, after input validation and checkout identity verification. Branch/tag names and short SHAs are rejected. A maintainer with repository write access runs it; the workflow token has only `contents: read`.
+Open Actions → **macOS uninstall compatibility (release precheck)** → **Run workflow** and supply
+the release candidate's full 40-character lowercase commit SHA. The workflow verifies the checkout
+and runs the uninstall smoke, race injection, and core contract checks sequentially on Python 3.10,
+3.11, and 3.12. A maintainer with repository write access starts it. The workflow token has
+`contents: read` permission.
 
-Before release, verify regular CI and both manual checks succeeded for the same candidate commit, then tag that commit. This workflow does not publish, and the existing publish workflow does not automatically inspect these results as a new blocking gate. The new button is unavailable until the workflow reaches main. Local script verification is not a successful GitHub-hosted execution.
+Before tagging the candidate, confirm regular CI and all three manual checks passed on that same
+commit. The maintainer checks both workflow results. If runner allocation times out, check the
+job details and rerun the affected job for the same commit. Record local checks separately from
+GitHub-hosted results.
 
 ## Hosted runners cannot produce the Windows evidence
 

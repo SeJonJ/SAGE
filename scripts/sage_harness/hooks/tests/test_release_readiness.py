@@ -712,16 +712,10 @@ class TestTheHostedMatricesKeepTheirPosixCoverage(unittest.TestCase):
         matrix = self.jobs["platform"]["strategy"]["matrix"]
         self.assertEqual(matrix["os"], ["ubuntu-latest", "macos-latest"])
 
-    def test_the_uninstall_matrix_still_covers_ubuntu_and_macos_on_three_pythons(self):
-        matrix = self.jobs["uninstall_matrix"]["strategy"]["matrix"]
-        self.assertEqual(matrix["os"], ["ubuntu-latest", "macos-latest"])
-        self.assertEqual(matrix["python-version"], ["3.10", "3.11", "3.12"])
-
     def test_the_hosted_matrices_no_longer_claim_windows_evidence(self):
         """server SKU 러너의 초록을 데스크톱 증거로 읽는 자리를 아예 없앤다."""
-        for name in ("platform", "uninstall_matrix"):
-            matrix = self.jobs[name]["strategy"]["matrix"]
-            self.assertNotIn("windows-latest", matrix["os"])
+        self.assertNotIn("windows-latest", self.jobs["platform"]["strategy"]["matrix"]["os"])
+        self.assertNotEqual(self.jobs["uninstall_matrix"]["runs-on"], "windows-latest")
 
     def test_the_hook_regression_and_release_jobs_are_untouched(self):
         self.assertEqual(self.jobs["test"]["runs-on"], "ubuntu-latest")
@@ -892,23 +886,21 @@ class TestSplitMacosCompatibility(unittest.TestCase):
         return workflow, workflow["jobs"]["macos_compat"]
 
     def _regular_cases(self):
-        matrix = _ci_workflow()["jobs"]["uninstall_matrix"]["strategy"]["matrix"]
-        return {(host, py) for host in matrix["os"] for py in matrix["python-version"]
-                if not any(all({"os": host, "python-version": py}.get(k) == value
-                               for k, value in excluded.items())
-                           for excluded in matrix.get("exclude", []))}
+        job = _ci_workflow()["jobs"]["uninstall_matrix"]
+        return {(job["runs-on"], py) for py in job["strategy"]["matrix"]["python-version"]}
 
-    def test_regular_removal_ci_keeps_four_required_combinations(self):
+    def test_regular_removal_ci_runs_all_three_python_versions_on_ubuntu(self):
         self.assertEqual(self._regular_cases(), {
             ("ubuntu-latest", "3.10"), ("ubuntu-latest", "3.11"),
-            ("ubuntu-latest", "3.12"), ("macos-latest", "3.12")})
+            ("ubuntu-latest", "3.12")})
 
     def test_manual_run_restores_exactly_the_deferred_combinations(self):
         workflow, job = self._manual()
         self.assertEqual(set(_workflow_triggers(workflow)), {"workflow_dispatch"})
         deferred = {(job["runs-on"], py)
                     for py in job["strategy"]["matrix"]["python-version"]}
-        self.assertEqual(deferred, {("macos-latest", "3.10"), ("macos-latest", "3.11")})
+        self.assertEqual(deferred, {
+            ("macos-latest", "3.10"), ("macos-latest", "3.11"), ("macos-latest", "3.12")})
         self.assertFalse(self._regular_cases() & deferred)
         self.assertEqual(self._regular_cases() | deferred, {
             ("ubuntu-latest", "3.10"), ("ubuntu-latest", "3.11"),
@@ -930,6 +922,7 @@ class TestSplitMacosCompatibility(unittest.TestCase):
             self.assertEqual(str(commands[command]["env"]["SAGE_UNINSTALL_REQUIRE_MUTATION"]), "1")
         self.assertFalse(job.get("continue-on-error", False))
         self.assertFalse(job["strategy"]["fail-fast"])
+        self.assertEqual(job["strategy"]["max-parallel"], 1)
 
     def test_bad_candidate_inputs_are_rejected_before_checkout(self):
         workflow, job = self._manual()

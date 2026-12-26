@@ -80,11 +80,19 @@ overlay·#36 통합과 후속 복구 후보의 플랫폼 결과·한계는 [검�
 
 ## 일반 CI와 배포 전 macOS 검사
 
-일반 PR/main CI의 제거 검증은 Ubuntu Python3.10·3.11·3.12와 macOS Python3.12의4조합입니다. macOS3.10·3.11의 테스트를 삭제하지 않고 `.github/workflows/macos-compat.yml`의 수동 검사2조합으로 분리했습니다. hook 회귀·패키징·platform smoke·publish preflight와 Windows 승인 조건은 유지합니다. 이 분리는 runner 요청을 줄이며 GitHub의 macOS 용량을 보장하지 않습니다.
+일반 PR/main CI의 제거 검증은 Ubuntu에서 Python 3.10·3.11·3.12로 실행합니다.
+macOS 제거 검증 세 조합은 `.github/workflows/macos-compat.yml`에서 배포 직전에 실행합니다.
+이렇게 하면 macOS 제거 작업의 러너 배정 문제가 별도 워크플로의 결과와 알림에 기록됩니다.
+일반 CI의 hook 회귀, 패키징, Linux·macOS 플랫폼 스모크, 게시 사전 점검과 Windows 승인 조건은 유지합니다.
 
-workflow가 main에 반영된 뒤 Actions → **macOS compatibility (release precheck)** → **Run workflow**에서 배포할 후보의40자리 소문자 commit SHA를 입력합니다. 두 Python에서 기존 uninstall smoke/race/core를 순차 실행하며 입력 형식과 실제 checkout SHA가 일치해야 검사합니다. maintenance branch/tag 이름이나 짧은 SHA는 거부합니다. 저장소를 쓸 수 있는 유지관리자가 실행하는 절차이며 `contents: read`만 사용합니다.
+Actions → **macOS uninstall compatibility (release precheck)** → **Run workflow**에서 배포할
+후보의 40자리 소문자 커밋 SHA를 입력합니다. Python 3.10·3.11·3.12에서 제거 스모크, 경합 주입,
+핵심 계약 검사를 순차 실행합니다. 검사는 체크아웃한 SHA가 입력과 일치할 때 진행합니다.
+저장소를 쓸 수 있는 유지관리자가 실행하며 워크플로 권한은 `contents: read`입니다.
 
-배포 전에는 일반 CI와 이 수동 검사2개가 모두 같은 후보 commit에서 성공했는지 확인한 뒤 그 commit을 tag로 지정합니다. 이 workflow는 배포하지 않으며 기존 publish workflow가 결과를 자동 조회해 차단하는 새 gate도 아닙니다. main 반영 전에는 새 수동 버튼을 사용할 수 없고, 로컬 스크립트 검증을 GitHub-hosted 실행 성공으로 기록하지 않습니다.
+일반 CI와 수동 검사 세 조합이 모두 같은 후보 커밋에서 성공했는지 확인한 뒤 태그를 지정합니다.
+유지관리자가 두 실행의 결과를 직접 대조합니다. 러너 배정이 시간 초과된 경우 Actions 작업 기록을
+확인하고 해당 작업을 같은 커밋에서 재실행합니다. 로컬 검사는 GitHub 호스팅 결과와 별도로 기록합니다.
 
 ## Windows 증거는 hosted 러너가 만들 수 없다
 
